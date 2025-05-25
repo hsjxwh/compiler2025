@@ -1,7 +1,6 @@
 package table;
 
 import AntlrGenerate.CompilerParser;
-import org.bytedeco.llvm.LLVM.LLVMValueRef;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -22,7 +21,7 @@ public class Function {
     //函数的形参是否可变
     boolean canChangeParam=false;
     //函数地址
-    LLVMValueRef address;
+    String address;
     //当前函数作用域
     Scope scope;
     //本文件中遇到的可编译时求值的参数和对应的结果
@@ -116,14 +115,6 @@ public class Function {
 
     public void setFinalRes(HashMap<ArrayList<Ident>, Ident> finalRes) {
         this.finalRes = finalRes;
-    }
-
-    public LLVMValueRef getAddress() {
-        return address;
-    }
-
-    public void setAddress(LLVMValueRef address) {
-        this.address = address;
     }
 
     public CompilerParser.BlockContext getBlock() {

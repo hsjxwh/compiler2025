@@ -2,8 +2,6 @@ package table;
 
 import AntlrGenerate.CompilerParser;
 import Tool.Tool;
-import org.bytedeco.llvm.LLVM.LLVMTypeRef;
-import org.bytedeco.llvm.LLVM.LLVMValueRef;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +15,7 @@ public class Ident {
     //为true则当前标识符为常量
     boolean isFinal=false;
     //当前标识符的地址
-    LLVMValueRef address;
+    String address;
 
     //为true则当前标识符代表的常量或者变量为数组
     boolean isArray=false;
@@ -141,9 +139,6 @@ public class Ident {
         }
     }
 
-    public LLVMTypeRef getLLVMTypeRef(){
-        return type.getLlvmTypeRef();
-    }
 
     /*
         get,set方法
@@ -160,15 +155,6 @@ public class Ident {
     public void setType(Type type) {
         this.type = type;
     }
-
-    public LLVMValueRef getAddress() {
-        return address;
-    }
-
-    public void setAddress(LLVMValueRef address) {
-        this.address = address;
-    }
-
 
     public List<Integer> getRealParams() {
         return realParams;
