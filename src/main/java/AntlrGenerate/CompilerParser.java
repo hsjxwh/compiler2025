@@ -17,7 +17,7 @@ public class CompilerParser extends Parser {
 	protected static final PredictionContextCache _sharedContextCache =
 		new PredictionContextCache();
 	public static final int
-		INT_CONST=1, FLOAT_CONST=2, VOID=3, INT=4, FLOAT=5, IF=6, ELSE=7, WHILE=8, 
+		FLOAT_CONST=1, INT_CONST=2, VOID=3, INT=4, FLOAT=5, IF=6, ELSE=7, WHILE=8, 
 		BREAK=9, CONTINUE=10, RETURN=11, CONST=12, IDENT=13, WS=14, SL_COMMENT=15, 
 		DOC_COMMENT=16, LPAREN=17, RPAREN=18, COMMA=19, LBRACK=20, RBRACK=21, 
 		LBRACE=22, RBRACE=23, ASSIGN=24, SEMI=25, OR=26, AND=27, EQUAL_EQUAL=28, 
@@ -55,7 +55,7 @@ public class CompilerParser extends Parser {
 	private static final String[] _LITERAL_NAMES = makeLiteralNames();
 	private static String[] makeSymbolicNames() {
 		return new String[] {
-			null, "INT_CONST", "FLOAT_CONST", "VOID", "INT", "FLOAT", "IF", "ELSE", 
+			null, "FLOAT_CONST", "INT_CONST", "VOID", "INT", "FLOAT", "IF", "ELSE", 
 			"WHILE", "BREAK", "CONTINUE", "RETURN", "CONST", "IDENT", "WS", "SL_COMMENT", 
 			"DOC_COMMENT", "LPAREN", "RPAREN", "COMMA", "LBRACK", "RBRACK", "LBRACE", 
 			"RBRACE", "ASSIGN", "SEMI", "OR", "AND", "EQUAL_EQUAL", "NOT_EQUAL", 
@@ -697,8 +697,8 @@ public class CompilerParser extends Parser {
 				decl();
 				}
 				break;
-			case INT_CONST:
 			case FLOAT_CONST:
+			case INT_CONST:
 			case IF:
 			case WHILE:
 			case BREAK:
@@ -1997,8 +1997,8 @@ public class CompilerParser extends Parser {
 			setState(279);
 			_errHandler.sync(this);
 			switch (_input.LA(1)) {
-			case INT_CONST:
 			case FLOAT_CONST:
+			case INT_CONST:
 			case IDENT:
 			case LPAREN:
 			case ADD:
@@ -2286,8 +2286,8 @@ public class CompilerParser extends Parser {
 			setState(311);
 			_errHandler.sync(this);
 			switch (_input.LA(1)) {
-			case INT_CONST:
 			case FLOAT_CONST:
+			case INT_CONST:
 			case IDENT:
 			case LPAREN:
 			case ADD:
@@ -2859,8 +2859,8 @@ public class CompilerParser extends Parser {
 				lVal();
 				}
 				break;
-			case INT_CONST:
 			case FLOAT_CONST:
+			case INT_CONST:
 				_localctx = new NumContext(_localctx);
 				enterOuterAlt(_localctx, 3);
 				{
@@ -3185,20 +3185,20 @@ public class CompilerParser extends Parser {
 			setState(379);
 			_errHandler.sync(this);
 			switch (_input.LA(1)) {
-			case INT_CONST:
-				_localctx = new IntConstContext(_localctx);
+			case FLOAT_CONST:
+				_localctx = new FloatConstContext(_localctx);
 				enterOuterAlt(_localctx, 1);
 				{
 				setState(377);
-				match(INT_CONST);
+				match(FLOAT_CONST);
 				}
 				break;
-			case FLOAT_CONST:
-				_localctx = new FloatConstContext(_localctx);
+			case INT_CONST:
+				_localctx = new IntConstContext(_localctx);
 				enterOuterAlt(_localctx, 2);
 				{
 				setState(378);
-				match(FLOAT_CONST);
+				match(INT_CONST);
 				}
 				break;
 			default:

@@ -540,18 +540,6 @@ public interface CompilerListener extends ParseTreeListener {
 	 */
 	void exitLVal(CompilerParser.LValContext ctx);
 	/**
-	 * Enter a parse tree produced by the {@code IntConst}
-	 * labeled alternative in {@link CompilerParser#number}.
-	 * @param ctx the parse tree
-	 */
-	void enterIntConst(CompilerParser.IntConstContext ctx);
-	/**
-	 * Exit a parse tree produced by the {@code IntConst}
-	 * labeled alternative in {@link CompilerParser#number}.
-	 * @param ctx the parse tree
-	 */
-	void exitIntConst(CompilerParser.IntConstContext ctx);
-	/**
 	 * Enter a parse tree produced by the {@code FloatConst}
 	 * labeled alternative in {@link CompilerParser#number}.
 	 * @param ctx the parse tree
@@ -563,4 +551,16 @@ public interface CompilerListener extends ParseTreeListener {
 	 * @param ctx the parse tree
 	 */
 	void exitFloatConst(CompilerParser.FloatConstContext ctx);
+	/**
+	 * Enter a parse tree produced by the {@code IntConst}
+	 * labeled alternative in {@link CompilerParser#number}.
+	 * @param ctx the parse tree
+	 */
+	void enterIntConst(CompilerParser.IntConstContext ctx);
+	/**
+	 * Exit a parse tree produced by the {@code IntConst}
+	 * labeled alternative in {@link CompilerParser#number}.
+	 * @param ctx the parse tree
+	 */
+	void exitIntConst(CompilerParser.IntConstContext ctx);
 }

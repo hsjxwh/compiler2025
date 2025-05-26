@@ -42,8 +42,8 @@ null
 
 token symbolic names:
 null
-INT_CONST
 FLOAT_CONST
+INT_CONST
 VOID
 INT
 FLOAT

@@ -16,10 +16,28 @@ import java.nio.file.Paths;
 
 public class Compiler {
     public static void main(String[] args) {
+//        try {
+//            String filePath="E:\\compiler\\测试用例\\compiler2025-main\\compiler2025-main\\functional\\functional_recover\\funcional\\84_long_array2.sy";
+//            Path path = Paths.get(filePath);
+//            InputStream inputStream= Files.newInputStream(path);
+//            CharStream charStream = CharStreams.fromStream(inputStream);
+//            Lexer lexer = new CompilerLexer(charStream);
+//            CommonTokenStream commonTokenStream = new CommonTokenStream(lexer);
+//            CompilerParser parser = new CompilerParser(commonTokenStream);
+//            ParseTree tree=parser.prog();
+//            SymbolTable symbolTable=new SymbolTable();
+//            SemanticAnalysis semanticAnalysis=new SemanticAnalysis(symbolTable);
+//            semanticAnalysis.visit(tree);
+//            symbolTable.toString();
+//        } catch (IOException e) {
+//            throw new RuntimeException(e);
+//        }
         String inputFile=null;
         String outputFile=null;
         boolean generateRISCV=false;
+        StringBuffer sb=new StringBuffer();
         for(int i=0;i<args.length;) {
+            sb.append(args[i]);
             switch (args[i]){
                 case "-S":
                     generateRISCV=true;

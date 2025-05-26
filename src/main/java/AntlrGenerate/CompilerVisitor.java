@@ -325,17 +325,17 @@ public interface CompilerVisitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitLVal(CompilerParser.LValContext ctx);
 	/**
-	 * Visit a parse tree produced by the {@code IntConst}
-	 * labeled alternative in {@link CompilerParser#number}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitIntConst(CompilerParser.IntConstContext ctx);
-	/**
 	 * Visit a parse tree produced by the {@code FloatConst}
 	 * labeled alternative in {@link CompilerParser#number}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
 	T visitFloatConst(CompilerParser.FloatConstContext ctx);
+	/**
+	 * Visit a parse tree produced by the {@code IntConst}
+	 * labeled alternative in {@link CompilerParser#number}.
+	 * @param ctx the parse tree
+	 * @return the visitor result
+	 */
+	T visitIntConst(CompilerParser.IntConstContext ctx);
 }

@@ -200,6 +200,8 @@ public class Tool {
     //默认初始化全局数值变量
     public static void initialArray(Ident ident,int level){
         List<String> v=ident.getValues();
+        if(v==null)
+            v=new ArrayList<>();
         String type=ident.getType();
         int time=Tool.getGroupSize(ident.getDimensionList(),level);
         for(int i=0;i<time;i++){
