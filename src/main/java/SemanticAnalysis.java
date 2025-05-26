@@ -1,11 +1,13 @@
 import Tool.Tool;
 import org.antlr.v4.runtime.ParserRuleContext;
+import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.tree.ParseTree;
 import org.antlr.v4.runtime.tree.TerminalNode;
 import AntlrGenerate.CompilerBaseVisitor;
 import AntlrGenerate.CompilerParser;
 import table.*;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 //此类用于语义分析,需要用到自写工具类Tool中的静态方法,Ident为自定义的节点，可以表示标识符信息，也可以表示数字常量信息
@@ -129,6 +131,38 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         return v;
     }
 
+    //为避免加减法递归深度过高，可以把数字前是-的加起来，数字前是+的加起来，后来统一加减
+    public Ident calculateAddSub(CompilerParser.AddSubContext ctx){
+        Ident res,addV,subV;
+        if(ctx.op.getText().equals("+")){
+            addV=visit(ctx.r_value);
+            subV=new Ident("int","0");
+        }
+        else {
+            subV=visit(ctx.r_value);
+            addV=new Ident("int","0");
+        }
+        CompilerParser.AddExpContext addExpContext=ctx.addExp();
+        while(addExpContext!=null){
+            if(addExpContext instanceof CompilerParser.AddSubContext){
+                ctx=(CompilerParser.AddSubContext)addExpContext;
+                if(ctx.op.getText().equals("+")){
+                    addV=Tool.calculateTwoNum(visit(ctx.r_value),addV,"+");
+                }
+                else {
+                    subV=Tool.calculateTwoNum(visit(ctx.r_value),subV,"+");
+                }
+                addExpContext=ctx.l_value;
+            }
+            else if(addExpContext instanceof CompilerParser.AddExpNoAddContext){
+                addV=Tool.calculateTwoNum(visit(((CompilerParser.AddExpNoAddContext)addExpContext).mulExp()),addV,"+");
+                addExpContext=null;
+            }
+        }
+        res=Tool.calculateTwoNum(addV,subV,"-");
+        return res;
+    }
+
     //声明部分，对于左值是否有被定义过的检查，需注意局部常量/变量可以和全局常量/变量的标识符相等，没有定义过则加入对应的列表，否则抛出异常
     private void declLCheck(Ident ident){
         //标识符
@@ -239,7 +273,6 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
             }
         }
     }
-
 
     //函数声明上下文访问入口
     @Override
@@ -499,13 +532,12 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         return null;
     }
 
+
     //g4文件中addExp规则的分支AddSub分支，代表此层是加减运算中的一种
     @Override
     public Ident visitAddSub(CompilerParser.AddSubContext ctx) {
-        //分别获取访问左右操作数的返回值
-        Ident l_node=visit(ctx.l_value);
-        Ident r_node=visit(ctx.r_value);
-        return Tool.calculateTwoNum(l_node,r_node,ctx.op.getText());
+        //防止递归层数过高，提前计算能计算的值
+        return calculateAddSub(ctx);
     }
 
     //g4文件中addExp规则的分支AddExpNoAdd分支,代表此层不是加减运算

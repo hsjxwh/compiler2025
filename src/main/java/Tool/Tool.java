@@ -163,6 +163,7 @@ public class Tool {
         }
     }
 
+
     //获取维度为level的中的分组的大小，包括所有往后的维度，如arr[2][3][4],level为0的时候，此函数的返回值为12，即3*4
     public static int getGroupSize(List<Integer> list, int level){
         int size=list.size();

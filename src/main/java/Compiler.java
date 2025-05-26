@@ -17,7 +17,7 @@ import java.nio.file.Paths;
 public class Compiler {
     public static void main(String[] args) {
 //        try {
-//            String filePath="E:\\compiler\\测试用例\\compiler2025-main\\compiler2025-main\\functional\\functional_recover\\funcional\\84_long_array2.sy";
+//            String filePath="E:\\ideaTry\\Compiler2025-gogogo\\src\\main\\testAddSub.sy";
 //            Path path = Paths.get(filePath);
 //            InputStream inputStream= Files.newInputStream(path);
 //            CharStream charStream = CharStreams.fromStream(inputStream);
@@ -73,6 +73,10 @@ public class Compiler {
             SymbolTable symbolTable=new SymbolTable();
             SemanticAnalysis semanticAnalysis=new SemanticAnalysis(symbolTable);
             semanticAnalysis.visit(tree);
+            File file=new File(outputFile);
+            if(!file.exists()){
+                file.createNewFile();
+            }
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
