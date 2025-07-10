@@ -1,10 +1,12 @@
 package table;
 
-import AntlrGenerate.CompilerParser;
-import Tool.Tool;
+import antlr.generate.CompilerParser;
+import ir.type.LLVMType;
+import ir.value.Value;
+import tool.Tool;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.Map;
 
 //变量/常量在符号表中的存储的类型
 public class Ident {
@@ -12,11 +14,18 @@ public class Ident {
     Type type;
     //标识符名字
     String name;
+    //是否是参数
+    boolean isArg=false;
+    //是参数的化存索引
+    int argsIndex=-1;
     //为true则当前标识符为常量
     boolean isFinal=false;
-    //当前标识符的地址
-    String address;
-
+    //全局标识符的地址,或者局部大数组的地址
+    Value address;
+    //局部数组对应的具体值的语法树，用于懒加载数组的元素值
+    CompilerParser.InitValContext initVal=null;
+    //局部数组初始化的时候所使用的数据
+    Map<String,Value> ssaVersion;
     //为true则当前标识符代表的常量或者变量为数组
     boolean isArray=false;
     //为数组时，列表中的值一次是数组的维度的分组数目，arr[2][3][4]对应{2，3，4}
@@ -27,13 +36,20 @@ public class Ident {
      */
     List<Integer> realParams=new ArrayList<>();
     //当此标识符表示一个数组时的值
-    List<String> values;
-    //当此标识符代表常量的时候，存储它的值，也用于辅助判断获取数组元素时[]是否是负数
+    ArrayList<String> values;
+    //当此标识符代表常量的时候，存储它的值，也用于辅助判断获取数组元素时[]是否是负数，也用于用于全局标识符初始化存储访问数组得到的临时值
     String value;
     //判断运算结果是否使用了！单目运算符
     boolean useBang=false;
-    //当此标识符未函数的形参数组的其中一维，且不能编译时求值
-    ArrayList<CompilerParser.ExpContext> dimensionWhichNeedToCalculate=new ArrayList<>();
+    //是否是全局标识符
+    boolean isGlobal=false;
+    //中间代码对应的类型类
+    LLVMType irTy;
+    //是否是大数组，大数组会把内存分配指令存在当前的address成员中,此变量对局部数组有效
+    boolean isBigArray=false;
+//    //延迟初始化
+//    boolean lazyInit=false;
+
 
     public Ident(String type,List<Integer> dimensionList){
         this.type=new Type(type);
@@ -60,11 +76,11 @@ public class Ident {
         this.type = new Type(type);
     }
 
-    public Ident(String type, String name, List<Integer> dimensionList,ArrayList<CompilerParser.ExpContext> dimensionWhichNeedToCalculate) {
+    public Ident(String type, String name, List<Integer> dimensionList) {
         this.type = new Type(type);
         this.name = name;
-        this.dimensionWhichNeedToCalculate = dimensionWhichNeedToCalculate;
         this.dimensionList = dimensionList;
+
     }
 
     public Ident(Type type, boolean isFinal) {
@@ -81,7 +97,7 @@ public class Ident {
     }
 
     //数组标识符
-    public Ident(String type, String name,boolean isFinal,List<String> values) {
+    public Ident(String type, String name,boolean isFinal,ArrayList<String> values) {
         this.type = new Type(type);
         this.name = name;
         this.isFinal = isFinal;
@@ -143,6 +159,14 @@ public class Ident {
     /*
         get,set方法
     */
+
+    public Value getAddress() {
+        return address;
+    }
+
+    public void setAddress(Value v) {
+        this.address = v;
+    }
 
     public boolean isUseBang() {
         return useBang;
@@ -212,13 +236,74 @@ public class Ident {
         this.value = value;
     }
 
-    public List<String> getValues() {
+    public ArrayList<String> getValues() {
         return values;
     }
 
-    public void setValues(List<String> values) {
+    public void setValues(ArrayList<String> values) {
         this.values = values;
     }
+
+    public void setIsGlobal() {
+        isGlobal=true;
+    }
+
+    public boolean getIsGlobal() {
+        return isGlobal;
+    }
+
+    public LLVMType getIrTy() {
+        return irTy;
+    }
+
+    public void setIrTy(LLVMType irTy) {
+        this.irTy = irTy;
+    }
+
+    public CompilerParser.InitValContext getInitVal() {
+        return initVal;
+    }
+
+    public void setInitVal(CompilerParser.InitValContext initVal) {
+        this.initVal = initVal;
+    }
+
+    //浅拷贝，防止后续string对应的value被修改
+    public void setSsaVersion(Map<String, Value> ssaVersion) {
+        this.ssaVersion = new HashMap<>(ssaVersion);
+    }
+
+    public boolean isBigArray() {
+        return isBigArray;
+    }
+
+    public void setBigArray(boolean bigArray) {
+        isBigArray = bigArray;
+    }
+
+    public boolean isArg() {
+        return isArg;
+    }
+
+    public void setArg(boolean arg) {
+        isArg = arg;
+    }
+
+    public int getArgsIndex() {
+        return argsIndex;
+    }
+
+    public void setArgsIndex(int argsIndex) {
+        this.argsIndex = argsIndex;
+    }
+
+    //    public boolean isLazyInit() {
+//        return lazyInit;
+//    }
+//
+//    public void setLazyInit(boolean lazyInit) {
+//        this.lazyInit = lazyInit;
+//    }
 
     @Override
     public String toString() {

@@ -1,23 +1,20 @@
 package table;
-
-import Tool.Tool;
-
 import java.util.*;
 
 //符号表类
 public class SymbolTable {
     //函数
-    private final HashMap<String, Function> functions=new HashMap<>();
+    private final HashMap<String, FunctionTb> functions=new HashMap<>();
     //语义分析用的栈
-    Stack<Scope> scopes=new Stack<>();;
+    Stack<Scope> scopes=new Stack<>();
     public SymbolTable(){
         //最外层的整个文件作用域，再无父作用域
         scopes.push(new Scope(null,"global"));
         globalVars=scopes.get(0).getVars();
         globalFinalVars=scopes.get(0).getFinalVars();
     }
-    HashMap<String,Ident> globalVars;
-    HashMap<String,Ident> globalFinalVars;
+    LinkedHashMap<String,Ident> globalVars;
+    LinkedHashMap<String,Ident> globalFinalVars;
     public int getScopeCount(){
         return scopes.size();
     }
@@ -51,14 +48,17 @@ public class SymbolTable {
         scopes.push(scope);
     }
     //添加函数
-    public void addFunction(String funcName,Function fun){
+    public void addFunction(String funcName, FunctionTb fun){
         functions.put(funcName,fun);
     }
 
     //给当前作用域添加常量
     public void addFinalVar(String varName,Ident var){
-        if(searchFinalIdent(varName)==null&&searchVar(varName)==null)
+        if(searchFinalIdent(varName)==null&&searchVar(varName)==null){
             scopes.peek().addFinalVar(varName,var);
+            if(scopes.size()==1)
+                var.setIsGlobal();
+        }
         else
             throw new IllegalArgumentException(varName+"已定义");
     }
@@ -67,6 +67,8 @@ public class SymbolTable {
     public void addVar(String varName,Ident var){
         if(searchVar(varName)==null&&searchFinalIdent(varName)==null){
             scopes.peek().addVar(varName,var);
+            if(scopes.size()==1)
+                var.setIsGlobal();
         }
         else
             throw new IllegalArgumentException(varName+"已定义");
@@ -101,7 +103,7 @@ public class SymbolTable {
     }
 
     //获取函数信息
-    public Function getFunction(String funcName){
+    public FunctionTb getFunction(String funcName){
         return functions.get(funcName);
     }
 
@@ -128,7 +130,7 @@ public class SymbolTable {
 
     @Override
     public String toString() {
-        for(Function fun:functions.values()){
+        for(FunctionTb fun:functions.values()){
             if(set.contains(fun.getName()))
                 continue;
             System.out.println(fun.getName());
@@ -160,15 +162,19 @@ public class SymbolTable {
         return "";
     }
 
-    public HashMap<String, Ident> getGlobalFinalVar() {
+    public int getDepth(){
+        return scopes.size();
+    }
+
+    public LinkedHashMap<String, Ident> getGlobalFinalVar() {
         return globalFinalVars;
     }
 
-    public HashMap<String, Ident> getGlobalVars() {
+    public LinkedHashMap<String, Ident> getGlobalVars() {
         return globalVars;
     }
 
-    public HashMap<String, Function> getFunction() {
+    public HashMap<String, FunctionTb> getFunction() {
         return functions;
     }
 }

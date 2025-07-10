@@ -6,8 +6,10 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="Compiler2025-gogogo" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="Compiler2025-gogogo" target="21" />
+    </bytecodeTargetLevel>
   </component>
 </project>

@@ -1,0 +1,65 @@
+package ir.value.instruction.terminator;
+
+import ir.LLVMContext;
+import ir.identity.Opcode;
+import ir.value.BasicBlock;
+import ir.value.Value;
+import ir.value.instruction.Instruction;
+import ir.value.instruction.PHINode;
+
+//返回值指令
+//指令本神不产生值，是一条终止指令
+public class ReturnInst extends Instruction {
+    //retV是返回值
+    ReturnInst(ReturnInst returnInst) {
+        super(returnInst.getType(),Opcode.Ret,returnInst.getNumberUseOperate());
+        if(returnInst.numberUseOperate>0)
+            initOperand(returnInst.getOperand(0),0);
+        setSubClassData(getSubClassId());
+    }
+
+    ReturnInst(LLVMContext context, Value retV,Instruction insertBefore) {
+        super(context.getVoidType(), Opcode.Ret,retV==null?0:1,insertBefore);
+        if(retV!=null)
+            initOperand(retV,0);
+    }
+
+    ReturnInst(LLVMContext context, Value retV, BasicBlock insertAtEnd) {
+        super(context.getVoidType(), Opcode.Ret,retV==null?0:1,insertAtEnd);
+        if(retV!=null)
+            initOperand(retV,0);
+    }
+
+    ReturnInst(LLVMContext context, BasicBlock insertAtEnd) {
+        super(context.getVoidType(), Opcode.Ret,0,insertAtEnd);
+    }
+
+    //创建返回值指令的工厂方法
+    public static ReturnInst create(LLVMContext context,Value retV,BasicBlock insertAtEnd) {
+        if(retV==null)
+            return new ReturnInst(context,insertAtEnd);
+        return new ReturnInst(context,retV,insertAtEnd);
+    }
+
+    public static ReturnInst create(LLVMContext context,BasicBlock insertAtEnd) {
+        return new ReturnInst(context,insertAtEnd);
+    }
+
+    public static ReturnInst create(LLVMContext context,Value retV,Instruction insertBefore) {
+        return new ReturnInst(context,retV,insertBefore);
+    }
+
+    @Override
+    public String printInform() {
+        if(numberUseOperate==0){
+            return "ret void";
+        }
+        Value value=getOperand(0);
+        if(value instanceof PHINode){
+            return "ret "+value.getType().printInform()+" %"+value.getName();
+        }
+        else{
+            return "ret "+value.getType().printInform()+" "+value.printInform();
+        }
+    }
+}

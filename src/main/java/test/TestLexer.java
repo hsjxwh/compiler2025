@@ -1,6 +1,6 @@
 package test;
 
-import AntlrGenerate.CompilerLexer;
+import antlr.generate.CompilerLexer;
 import org.antlr.v4.runtime.*;
 
 import java.io.IOException;

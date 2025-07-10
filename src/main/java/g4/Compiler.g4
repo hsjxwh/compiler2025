@@ -207,14 +207,14 @@ fragment HEXADECIMAL_FRACTIONAL_CONSTANT:HEXADECIMAL_DIGIT_SEQUENCE? '.' HEXADEC
                                     |HEXADECIMAL_DIGIT_SEQUENCE '.'
                                     ;
 
-//十六进制数字序列
+//十六进制数字序列，有？
 fragment HEXADECIMAL_DIGIT_SEQUENCE:HEXADECIMAL_DIGIT+;
-//十进制科学计数法后缀
+//十进制科学计数法后缀，有？
 fragment BINARY_EXPONENT_PART:'p' SIGN? DIGIT_SEQUENCE
                             |'P' SIGN? DIGIT_SEQUENCE;
 //十进制数字序列
 fragment DIGIT_SEQUENCE:DIGIT+;
-//十六禁止科学计数法后最
+//十六进制  科学计数法后最
 fragment EXPONENT_PART:'E' SIGN? DIGIT_SEQUENCE
                     |'e' SIGN? DIGIT_SEQUENCE;
 //科学计数法中后缀指数的正负

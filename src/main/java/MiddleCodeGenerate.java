@@ -1,0 +1,1478 @@
+import antlr.generate.CompilerBaseVisitor;
+import antlr.generate.CompilerParser;
+import ir.IRBuilder;
+import ir.Module;
+import ir.LLVMContext;
+import ir.SmallVector;
+import ir.identity.Linkage;
+import ir.identity.Opcode;
+import ir.identity.ValueType;
+import ir.type.ArrayType;
+import ir.type.FunctionType;
+import ir.type.LLVMType;
+import ir.type.PointerType;
+import ir.value.BasicBlock;
+import ir.value.Value;
+import ir.value.constant.*;
+import ir.value.function.Function;
+import ir.value.instruction.GetElementPtrInst;
+import ir.value.instruction.Instruction;
+import ir.value.instruction.PHINode;
+import ir.value.instruction.store.AllocaInst;
+import ir.value.instruction.terminator.BranchInst;
+import table.*;
+import tool.MyFunctionInterface;
+import tool.Tool;
+
+import java.util.*;
+
+//此类用于中间代码生成
+public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
+    Module module;
+    LLVMContext llvmContext;
+    IRBuilder irBuilder;
+    SymbolTable symbolTable;
+    public final HashMap<String, FunctionTb> functionTbs;
+    //当前所处作用域
+    Scope scope;
+    //当前所属函数
+    Function function;
+    //函数返回值类型，用于给return的访问方法提供类型，懒加载形式
+    LLVMType returnType=null;
+    //当前作用域要进入的子作用域的索引
+    int index=0;
+    //浮点常量0
+    final Constant fZero;
+    //整数常量0
+    final Constant iZero;
+    //决定局部数组地址存在符号表的ident类中还是basicBlock块的分界大小，大于则存放在ident中
+    private final int arrayStoreWayLine;
+    //当前函数的结束块
+    BasicBlock funcEndBlock=null;
+    //if..else..语句的出口块
+    BasicBlock ifEndBlock=null;
+    //while语句的出口块
+    BasicBlock whileEndBlock=null;
+    //while的判断语句块
+    BasicBlock whileJudgeBlock=null;
+    //StmtBlock所属结构的入口块的前驱块，用于从StmtBlock的控制流的基本块中出去的时候辅助生成另外一个基本快的入口ssa映射
+    //注意它指的不是判断，而是if...else...整体的开头的前驱、while...整体的开头的前驱和Block内的内嵌作用域stmtBlock的前驱
+    BasicBlock beforeStmtBlock=null;
+    //一个存放beforeStmtBlock的结构,维护beforeStmtBlock的顺序，以便正确完成变量遮罩的分析
+    ArrayList<BasicBlock> beforeStmtBlockStack=new ArrayList<>();
+    //每个stmtBlock和它的原始前驱的map
+    Map<BasicBlock,BasicBlock> stmtBlockPredecessor=null;
+    //while结构中判断的来自非while结构中的基本块前驱，只有一个，即原始前驱，因为break会直接跳到循环出口，加入当前被if..else包围，是不会经过If..else...出口的
+    BasicBlock beforeWhileJudeBlock=null;
+    //存放的时每个块对应的最新的没被变量遮蔽的标识符的对应的ssa值，即每个块的beforeCover
+    Map<BasicBlock,Map<String,Value>> beforeCoverMap=new HashMap<>();
+    //当前基本块对应的最新的没被变量遮蔽的标识符的对应的ssa值
+    //需要注意的是，一个函数块的出口ssa映射其实就是它出块的时候最新的ssa映射表，是BasicBlock的成员变量，和beforeCover不是同一个东西
+    Map<String,Value> beforeCover=null;
+
+    public MiddleCodeGenerate(Module module, LLVMContext llvmContext, IRBuilder irBuilder, SymbolTable symbolTable,int arrayStoreWayLine) {
+        this.module=module;
+        this.llvmContext=llvmContext;
+        this.irBuilder=irBuilder;
+        this.symbolTable=symbolTable;
+        functionTbs=symbolTable.getFunction();
+        //生成全局标识符，并加入到模块中
+        //全局常量
+        init(symbolTable.getGlobalFinalVar(),true);
+        //全局变量
+        init(symbolTable.getGlobalVars(),false);
+        fZero=llvmContext.getConstFloat(32,0.0f);
+        iZero=llvmContext.getConstInt(32,1);
+        this.arrayStoreWayLine=arrayStoreWayLine;
+    }
+
+    //如果函数名代表库函数，初始化对应库函数
+    Function initLibFunction(String functionName){
+        Function func;
+        FunctionType funcTy;
+        SmallVector<LLVMType> vector=new SmallVector<>();
+        switch (functionName){
+            case "getint":
+            case "getch":
+                funcTy=llvmContext.getFunctionType(llvmContext.getInt32(),vector,0);
+                break;
+            case "getfloat":
+                funcTy=llvmContext.getFunctionType(llvmContext.getFloat32(),vector,0);
+                break;
+            case "getarray":
+                vector.add(llvmContext.getPointerType(llvmContext.getInt32()));
+                funcTy=llvmContext.getFunctionType(llvmContext.getInt32(),vector,0);
+                break;
+            case "getfarray":
+                vector.add(llvmContext.getPointerType(llvmContext.getFloat32()));
+                funcTy=llvmContext.getFunctionType(llvmContext.getInt32(),vector,0);
+                break;
+            case "putint":
+            case "putch":
+                vector.add(llvmContext.getInt32());
+                funcTy=llvmContext.getFunctionType(llvmContext.getVoidType(),vector,0);
+                break;
+            case "putfloat":
+                vector.add(llvmContext.getFloat32());
+                funcTy=llvmContext.getFunctionType(llvmContext.getVoidType(),vector,0);
+                break;
+            case "putarray":
+                vector.add(llvmContext.getInt32());
+                vector.add(llvmContext.getPointerType(llvmContext.getInt32()));
+                funcTy=llvmContext.getFunctionType(llvmContext.getVoidType(),vector,0);
+                break;
+            case "putfarray":
+                vector.add(llvmContext.getInt32());
+                vector.add(llvmContext.getPointerType(llvmContext.getFloat32()));
+                funcTy=llvmContext.getFunctionType(llvmContext.getVoidType(),vector,0);
+                break;
+            case "putf":
+                vector.add(llvmContext.getPointerType(llvmContext.getInt32()));
+                vector.add(llvmContext.getInt32());
+                funcTy=llvmContext.getFunctionType(llvmContext.getVoidType(),vector,1);
+                break;
+            case "starttime":
+            case "stoptime":
+                funcTy=llvmContext.getFunctionType(llvmContext.getVoidType(),vector,0);
+                break;
+            default:
+                throw new IllegalArgumentException("未定义函数");
+        }
+        func=new Function(funcTy,module,Linkage.ExternalLinkage,functionName,true);
+        return func;
+    }
+
+
+    //初始化所有全局标识符
+    void init(LinkedHashMap<String,Ident> map,boolean isConstant){
+        for(Ident ident : map.values()){
+            LLVMType type=getType(ident);
+            String name=ident.getName();
+            Constant constant;
+            if(ident.isArray()){
+                constant=getConstArray((ArrayType) type,ident.getValues(),ident.getDimensionList());
+            }
+            else{
+                constant=getInitialVal(type,ident.getValue());
+                if(isConstant){
+                    //全局常量直接存储数值而不是创建GlobalVariable
+                    module.addGlobalVariable(name,constant);
+                    continue;
+                }
+            }
+            //构造方法自动加入到当前模块的全局变/常量队列队尾，由于全局标识符初始化都是用常量，因此可以一次性生成
+            //注意构造函数已经自动把全局标识符加入到module维护的全局标识符hashmap中
+            ident.setAddress(new GlobalVariable(module,type,ident.isFinal(),constant,name));
+        }
+    }
+
+    //创造一个初始索引列表，即创造一个长度为数组维度+1的SmallVector，并存放号第一个元素0，此0对应对数组基指针的偏移
+    public SmallVector<Value> getArrayInitialIndices(List<Integer> dimensions){
+        SmallVector<Value> indices=new SmallVector<>(dimensions.size());
+        indices.add(iZero);
+        return indices;
+    }
+
+    //填充二元数组
+    public void fillTwoDimensionsArray(CompilerParser.InitValContext ctx,Ident ident){
+        List<Integer> dimensions=ident.getDimensionList();
+        fillTwoDimensionsArray(ctx,getArrayInitialIndices(dimensions),dimensions,ident.getIrTy(),ident.getAddress(),ident.getName(),0);
+    }
+
+    public int fillTwoDimensionsArray(CompilerParser.InitValContext ctx,SmallVector<Value> indices,List<Integer> dimensions,LLVMType type,Value address,String name,int initialIndex){
+        List<CompilerParser.InitValContext> list=ctx.initVal();
+        for(CompilerParser.InitValContext initValCtx:list){
+            if(initValCtx.exp()!=null){
+                Value value=visit(ctx.exp());
+                getIndex(indices,initialIndex,dimensions);
+                Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()));
+                ifNeedSetFunNAloca(gep);
+                irBuilder.createStore(value,gep);
+                initialIndex++;
+            }
+            else{
+                initialIndex=fillTwoDimensionsArray(initValCtx,indices,dimensions,type,address,name,initialIndex);
+            }
+        }
+        return initialIndex;
+    }
+
+    //检查是否需要设置指令value为函数入口块的第一条非alloca类型指令
+    public void ifNeedSetFunNAloca(Instruction instruction){
+        if(instruction==null)
+            return;
+        if(function.notAlloca==null&&irBuilder.isFunctionEntry(function)){
+            function.notAlloca=instruction;
+        }
+    }
+
+    //填充超过两个维度的数组
+    public void fillMoreDimensionsArray(List<CompilerParser.InitValContext> list, Ident ident){
+        List<Integer> dimensions=ident.getDimensionList();
+        //数组是指针PointerType类型，刚开始需要存储偏移量，因此加1
+        SmallVector<Value> indices=getArrayInitialIndices(dimensions);
+        //扁平赋值
+        if(list.size()>dimensions.size()){
+            Value address=ident.getAddress();
+            LLVMType type=ident.getIrTy();
+            for(int i=0,len=list.size();i<len;i++){
+                CompilerParser.InitValContext ctx=list.get(i);
+                Value value=visit(ctx.exp());
+                getIndex(indices,i,dimensions);
+                Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()));
+                ifNeedSetFunNAloca(gep);
+                irBuilder.createStore(value,gep);
+            }
+        }
+        //嵌套赋值
+        else
+            nestedAssign(list,indices,ident,0);
+    }
+
+    //单值常量二元运算计算，如果操作数都是常量的情况可以直接计算而无需生成指令，后续应该优化成还能处理常量数组?
+    public Value ifCanConstCalculateBinary(Value left,Value right,String op){
+        //其余符号暂不支持，后续需要优化
+        switch(op){
+            case "+":
+            case "-":
+            case "*":
+            case "/":
+            case "%":
+                break;
+            default:
+                return null;
+        }
+        if(left instanceof ConstantInt leftV){
+            if(right instanceof ConstantInt rightV){
+                return constICalculate(leftV,rightV,op);
+            }
+            else if(right instanceof ConstantFloat rightV){
+                return constFCalculate(leftV.getValue(),rightV.getValue(),op);
+            }
+            else
+                return null;
+        }
+        else if(left instanceof ConstantFloat leftV){
+            if(right instanceof ConstantFloat rightV){
+                return constFCalculate(leftV.getValue(),rightV.getValue(),op);
+            }
+            else if(right instanceof ConstantInt rightV){
+                return constFCalculate(leftV.getValue(),rightV.getValue(),op);
+            }
+            else
+                return null;
+        }
+        else
+            return null;
+    }
+
+    public Value constICalculate(ConstantInt left,ConstantInt right,String op){
+        return switch (op){
+            case "+"->llvmContext.getConstInt(32,left.getValue()+right.getValue());
+            case "-"->llvmContext.getConstInt(32,left.getValue()-right.getValue());
+            case "*"->llvmContext.getConstInt(32,left.getValue()*right.getValue());
+            case "/"->llvmContext.getConstInt(32,left.getValue()/right.getValue());
+            case "%"->llvmContext.getConstInt(32,left.getValue()%right.getValue());
+            default -> throw new RuntimeException("暂时不支持"+op);
+        };
+    }
+
+    public Value constFCalculate(float left,float right,String op){
+        return switch(op){
+            case "+"->llvmContext.getConstFloat(32,left+right);
+            case "-"->llvmContext.getConstFloat(32,left-right);
+            case "*"->llvmContext.getConstFloat(32,left*right);
+            case "/"->llvmContext.getConstFloat(32,left/right);
+            default -> throw new RuntimeException("暂时不支持"+op);
+        };
+    }
+
+    //二元指令
+    Value getBinaryOperatorRes(Value left,Value right,String op,String name){
+        Value res=ifCanConstCalculateBinary(left,right,op);
+        if(res!=null){
+            return res;
+        }
+        left=dereferenceGep(left,String.valueOf(function.getTempCounter()));
+        right=dereferenceGep(right,String.valueOf(function.getTempCounter()));
+        Instruction instruction;
+        if(judgeTypeIsFloat(left)&&judgeTypeIsFloat(right)){
+            instruction= getFBinaryOperatorRes(left,right,op,name);
+        }
+        //只有一个是浮点数需要隐式类型转换
+        else if(judgeTypeIsFloat(left)){
+            Instruction v=irBuilder.createIToFP(llvmContext.getFloat32(),right,String.valueOf(function.getTempCounter()));
+            ifNeedSetFunNAloca(v);
+            return getFBinaryOperatorRes(left,v,op,name);
+        }
+        else if(judgeTypeIsFloat(right)){
+            Instruction v=irBuilder.createIToFP(llvmContext.getFloat32(),left,String.valueOf(function.getTempCounter()));
+            ifNeedSetFunNAloca(v);
+            return getFBinaryOperatorRes(v,right,op,name);
+        }
+        else{
+            instruction= getIBinaryOperatorRes(left,right,op,name);
+        }
+        ifNeedSetFunNAloca(instruction);
+        return instruction;
+    }
+
+    //计算的时候，所用的value要么是一个数字常量，要么是一条指令的计算结果
+    public boolean judgeTypeIsFloat(Value value){
+        if(value instanceof Instruction){
+            return Opcode.isFloat(value.getSubClassId());
+        }
+        else {
+            return value.getSubClassId()== ValueType.ConstantFPVal;
+        }
+    }
+
+    Instruction getIBinaryOperatorRes(Value v1,Value v2,String op,String name){
+        Instruction instruction= switch(op){
+            case "+"->irBuilder.createAdd(v1,v2,name);
+            case "-"->irBuilder.createSub(v1,v2,name);
+            case "*"->irBuilder.createMul(v1,v2,name);
+            case "/"->irBuilder.createDiv(v1,v2,name);
+            case "%"->irBuilder.createMod(v1,v2,name);
+            case ">"->irBuilder.createIGt(v1,v2,String.valueOf(function.getTempCounter()));
+            case ">="->irBuilder.createIGe(v1,v2,String.valueOf(function.getTempCounter()));
+            case "<"->irBuilder.createILt(v1,v2,String.valueOf(function.getTempCounter()));
+            case "<="->irBuilder.createILe(v1,v2,String.valueOf(function.getTempCounter()));
+            case "=="->irBuilder.createICmpEq(v1,v2,String.valueOf(function.getTempCounter()));
+            case "!="->irBuilder.createINEq(v1,v2,String.valueOf(function.getTempCounter()));
+            default -> throw new IllegalArgumentException("不支持"+op+"整型运算");
+        };
+        ifNeedSetFunNAloca(instruction);
+        return instruction;
+    }
+
+    Instruction getFBinaryOperatorRes(Value v1,Value v2,String op,String name){
+        Instruction instruction= switch (op){
+            case "+"->irBuilder.createFAdd(v1,v2,name);
+            case "-"->irBuilder.createFSub(v1,v2,name);
+            case "*"->irBuilder.createFMul(v1,v2,name);
+            case "/"->irBuilder.createFDiv(v1,v2,name);
+            case ">"->irBuilder.createFGt(v1,v2,String.valueOf(function.getTempCounter()));
+            case ">="->irBuilder.createFGe(v1,v2,String.valueOf(function.getTempCounter()));
+            case "<"->irBuilder.createFLt(v1,v2,String.valueOf(function.getTempCounter()));
+            case "<="->irBuilder.createFLe(v1,v2,String.valueOf(function.getTempCounter()));
+            case "=="->irBuilder.createFCmpEq(v1,v2,String.valueOf(function.getTempCounter()));
+            case "!="->irBuilder.createFNEq(v1,v2,String.valueOf(function.getTempCounter()));
+            default -> throw new IllegalArgumentException("不支持"+op+"浮点运算");
+        };
+        ifNeedSetFunNAloca(instruction);
+        return instruction;
+    }
+
+    //单值常量一元运算计算，如果操作数是常量的情况可以直接计算而无需生成指令，后续应该优化成还能处理常量数组?
+    public Value ifCanConstCalculateUnary(Value value,String op){
+        if(value instanceof ConstantInt constant){
+            return constICalculate(constant,op);
+        }
+        else if(value instanceof ConstantFloat constant){
+            return constFCalculate(constant,op);
+        }
+        else
+            return null;
+    }
+
+    //隐式类型转换
+    public Value implicitTypeChange(LLVMType needTy,Value value){
+        if(value.getType()==needTy)
+            return value;
+        else{
+            if(needTy.isFloat()){
+                return irBuilder.createIToFP(needTy,value,String.valueOf(function.getTempCounter()));
+            }
+            else{
+                return irBuilder.createFPToSI(needTy,value,String.valueOf(function.getTempCounter()));
+            }
+        }
+    }
+
+    public Value constICalculate(ConstantInt value,String op){
+        return switch(op){
+            case "+"->value;
+            case "-"->llvmContext.getConstInt(32,value.getValue());
+            default -> throw new IllegalArgumentException("暂时不支持这个符号");
+        };
+    }
+
+    public Value constFCalculate(ConstantFloat value,String op){
+        return switch (op){
+            case "+"->value;
+            case "-"->llvmContext.getConstFloat(32,value.getValue());
+            default -> throw new IllegalArgumentException("暂时不支持这个符号");
+        };
+    }
+
+    //一元运算
+    Value getUnaryOperatorRes(Value value,String op,String name){
+        Value res=ifCanConstCalculateUnary(value,op);
+        if(res!=null){
+            return res;
+        }
+        value=dereferenceGep(value,String.valueOf(function.getTempCounter()));
+        if(op.equals("+"))
+            return value;
+        Instruction instruction;
+        if(judgeTypeIsFloat(value)){
+            instruction=getFUnaryOperatorRes(value,op,name);
+        }
+        else{
+            instruction=getIUnaryOperatorRes(value,op,name);
+        }
+        ifNeedSetFunNAloca(instruction);
+        return instruction;
+    }
+
+    Instruction getIUnaryOperatorRes(Value value,String op,String name){
+        return switch(op){
+            case "-" -> irBuilder.createINeg(value,function.getName(name));
+            case "!" -> irBuilder.createNot(value,function.getName(name));
+            default -> throw new IllegalArgumentException("非法");
+        };
+    }
+
+    Instruction getFUnaryOperatorRes(Value value,String op,String name){
+        if(op.equals("-"))
+            return irBuilder.createFNeg(value,function.getName(name));
+        throw new IllegalArgumentException("非法单运算符");
+    }
+
+    //计算的时候果果value对象实际上是一个指针，需要先取出他的值
+    public Value dereferenceGep(Value v,String name){
+        if(v instanceof GetElementPtrInst gep){
+            v= irBuilder.createLoad(gep.getSourceType(),gep,name);
+            ifNeedSetFunNAloca((Instruction) v);
+        }
+        //全局单值变量，因为全局数组返回的是指向具体元素的gep指令,而全局变量返回的是地址
+        else if(v instanceof GlobalVariable globalVariable){
+            v=irBuilder.createLoad(globalVariable.getValueType(),globalVariable,globalVariable.getName());
+        }
+        return v;
+    }
+
+    //获取一个数组的具体索引，其中dereference代表对基指针的偏移数，例如，为0是当前数组，为1是紧挨着当前数组的下一个相同数组类型和规模的数组
+    public SmallVector<Value> getVisitArrayIndices(List<CompilerParser.ExpContext> list,int dereference){
+        SmallVector<Value> indices=new SmallVector<>(list.size()+1);
+        indices.add(llvmContext.getConstInt(32,dereference));
+        for (CompilerParser.ExpContext ctx : list) {
+            Value value = visit(ctx);
+            indices.add(value);
+        }
+        return indices;
+    }
+
+    //扁平初始话，获取指定位置的索引
+    public void getIndex(SmallVector<Value> indices,int index,List<Integer> dimensions){
+        //将索引长度恢复为1
+        indices.setSize(1);
+        int dimension=dimensions.size();
+        Value[] indexes=new Value[dimension];
+        for(int i=dimension-1;i>=0;i--){
+            int groupSize=dimensions.get(i);
+            indexes[i]=llvmContext.getConstInt(32,index%groupSize);
+            index/=groupSize;
+            if(index==0){
+                while (--i>=0) {
+                    indexes[i]=iZero;
+                }
+                break;
+            }
+        }
+        indices.addAll(indexes);
+    }
+
+    //仅适用于数组大小超过两维的
+    //处理数组嵌套初始化的赋值方式
+    public void nestedAssign(List<CompilerParser.InitValContext> list, SmallVector<Value> indices,Ident ident,int layer){
+        List<Integer> dimension=ident.getDimensionList();
+        Value address=ident.getAddress();
+        LLVMType type=ident.getIrTy();
+        boolean recursion=dimension.size()==layer+1;
+        for(int i=0;i<list.size();i++){
+            CompilerParser.InitValContext ctx=list.get(i);
+            //更新当前维度的索引
+            indices.add(llvmContext.getConstInt(32,i));
+            //更新索引
+            if(recursion){
+                //访问下一个维度
+                nestedAssign(ctx.initVal(),indices,ident,layer+1);
+            }
+            else {
+                Value value=visitExp(ctx.exp());
+                //计算元素地址
+                Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()));
+                ifNeedSetFunNAloca(gep);
+                //存值
+                irBuilder.createStore(value,gep);
+            }
+            //恢复索引长度,layer对应数组维度，+1的原因是有个基指针
+            indices.setSize(layer+1);
+        }
+    }
+
+    //获得类型
+    LLVMType getType(Ident ident){
+        String identType=ident.getType();
+        //基础类型
+        LLVMType baseType = getBaseType(identType);
+        if(ident.isArray()){
+            List<Integer> dimensionList=ident.getDimensionList();
+            int dimensionCount=dimensionList.size();
+            //从数组最内层开始创造数组类型
+            ArrayType arrayType=llvmContext.getArrayType(baseType,dimensionList.get(dimensionCount-1));
+            for(int i=dimensionCount-2;i>=0;i--){
+                arrayType=llvmContext.getArrayType(arrayType,dimensionList.get(i));
+            }
+            return arrayType;
+        }
+        else
+            return baseType;
+    }
+
+    public LLVMType getBaseType(String type){
+        return switch (type) {
+            case "int" -> llvmContext.getInt32();
+            case "float" -> llvmContext.getFloat32();
+            case "boolean" -> llvmContext.getInt1();
+            default -> throw new IllegalArgumentException("检查标识符类型");
+        };
+    }
+
+    //根据基本类型获取ident存储的string形式的值对应整型常量的方式
+    public Constant getInitialVal(LLVMType type,String value){
+        if(type.isInteger()){
+            return llvmContext.getConstInt(type.getBitNum(),geIntV(value));
+        }
+        else if(type.isFloat()){
+            return llvmContext.getConstFloat(type.getBitNum(),Float.parseFloat(value));
+        }
+        else if(type.isDouble()){
+            return llvmContext.getConstInt(type.getBitNum(),Integer.parseInt(value));
+        }
+        else
+            throw new IllegalArgumentException("没有这个基础类型");
+    }
+
+
+
+    //获取常量数组
+    public ConstArray getConstArray(ArrayType arrayType,ArrayList<String> list,List<Integer> dimensionList){
+        //一维数组
+        if(dimensionList.size()==1)
+            return getSimpleConstArray(arrayType,list,0);
+        //多维数组
+        else {
+            return llvmContext.getConstArray(arrayType,getAllSubConstArray((ArrayType) arrayType.getElementType(),list,dimensionList,1));
+        }
+    }
+
+    //检查是否有发生变量遮罩的问题
+    public void checkIfCover(BasicBlock block,String name){
+        //对于存放在Ident的大数组地址不用管理的原因时不同作用域中的Ident对象时不同的
+        //{}内才有beforeCover，全局标识符是不用管理ssa的，因为它从内存存取
+        if(beforeCover!=null){
+            Map<String,Value> currentSSA=block.getCurrentBlock();
+            //如果当前变量在声明前，已经有一个ssa，说明时变量遮蔽，存入当前的存放变量遮蔽前最新值的ssa映射beforeCover中
+            if(currentSSA.containsKey(name)){
+                beforeCover.put(name,currentSSA.get(name));
+            }
+        }
+    }
+
+    /*
+        获取后继块的初始ssa映射
+        对于continue直接跳转到循环的条件块，break直接跳转到循环的结束块以及单次循环体结束会忽略中间的if..else...的控制结构，
+        因此需要从beforeStmtBlockStack的尾部开始，逐个往前分析变量遮蔽的情况，知道找到当前块的前驱进行最后一次的变量遮蔽分析
+    */
+    //firstBeforeStmtBlock是目标控制结构的前驱,block是当前控制块
+    public Map<String,Value> initSSAMapping(BasicBlock firstBeforeStmtBlock,BasicBlock block){
+        Map<String,Value> currenSSAMap=block.getCurrentBlock();
+        for(int i=beforeStmtBlockStack.size()-1;i>=0;i--){
+            //直接前驱块
+            BasicBlock predecessor=beforeStmtBlockStack.get(i);
+            currenSSAMap=initSSAMapping(predecessor,currenSSAMap,beforeCoverMap.get(block));
+            block=predecessor;
+            if(predecessor==firstBeforeStmtBlock){
+                break;
+            }
+        }
+        return currenSSAMap;
+    }
+
+    /*
+        例子:{
+                ....(1)
+                {
+                    ....(2)
+                }
+                ....(3)
+             }
+             上面的例子中(2)有自己的变量遮罩前最新ssa值的ssa映射beforeCover（MiddleCodeGenerate成员变量）和自己的出口块映射currentBlock
+             此时（3）需要根据（2）的beforeCover、currentBlock以及（1）的currentBlock来生成入口块作用域
+             由于（1）和（3）实际上处于同一个作用域，不会定义当前作用域中定义语句定义过的标识符，因此（3）的beforeCover实际上是（1）的beforeCover的发展,
+             但由于每个基本快的beforeCover在基本块遍历结束的时候不应该被别的基本块影响，因此（3）的入口块会浅拷贝（1）的beforeCover
+        但上面的例子是block里面嵌套一个stmtBlock的简单情况，
+     */
+    //根据stmtBlock的控制流上某个块的出口ssa映射preStmtBlock和它对应的变量遮罩前最新ssa值的ssa映射nowBlockBeforeCover还有当前块的一个来源currentBlockSSAMap来确认新的基本快的入口ssa
+    public Map<String,Value> initSSAMapping(BasicBlock preStmtBlock,Map<String,Value> currentBlockSSAMap,Map<String,Value> nowBlockBeforeCover){
+        Map<String,Value> res=new HashMap<>();
+        //遍历入口块的前驱块的ssa映射，以便忽略新定义的非变量遮蔽的标识符也加入当前生成的ssa入口映射中
+        Map<String,Value> preSSAMap=preStmtBlock.getCurrentBlock();
+        for(Map.Entry<String,Value> entry:preSSAMap.entrySet()){
+            String key=entry.getKey();
+            //小的局部数组放在ssa里面，不用变
+            Value value=entry.getValue();
+            if(Tool.judgeIsArray(value)){
+                res.put(key,value);
+                continue;
+            }
+            if(nowBlockBeforeCover.containsKey(key)){
+                //当变量被遮蔽，取被遮蔽前的最新值
+                res.put(key,nowBlockBeforeCover.get(key));
+            }
+            else {
+                //否则直接取最新的ssa版本值
+                res.put(key,currentBlockSSAMap.get(key));
+            }
+        }
+        return res;
+    }
+
+    //给循环判断块的phiNode节点增加来源，因为创建的时候已经是PhiNode的形式，因此可直接添加操作数
+    public void changWhileJudgePhiNode(){
+        BasicBlock block=irBuilder.getBlock();
+        Map<String,Value> SSAMap=initSSAMapping(beforeWhileJudeBlock,block);
+        whileJudgeBlock.addPhiNodeSource(block,SSAMap);
+    }
+
+    //根据函数结束块的前驱来生成返回值的PhiNode指令，然后返回
+    public void initFunctionEndBlock(){
+        LLVMType returnTy=((FunctionType)function.getValueType()).getReturnType();
+        if(returnTy==llvmContext.getVoidType()){
+            irBuilder.createReturn();
+        }
+        SmallVector<BasicBlock> predecessors=funcEndBlock.getAllPredecessors();
+        irBuilder.setBlock(funcEndBlock);
+        PHINode phiNode=(PHINode) irBuilder.createPhiNode(returnTy,"result");
+        predecessors.createPhiNode(MyFunctionInterface.createProcessor(block->{
+            BranchInst terminator=(BranchInst) block.getTerminator();
+            Value value=terminator.getValue();
+            if(value==null){
+                throw new IllegalArgumentException("有路径没有返回值");
+            }
+            phiNode.addIncoming(value,block);
+            return false;
+        }));
+        irBuilder.createReturn(phiNode);
+    }
+
+    //根据当前while的第一个前驱块，也就是非当前while的控制流接口的基本块的出口ssa映射来生成循环判断入口块的ssa映射表
+    public void initWhileJudge(BasicBlock whileJudge,BasicBlock predecessor){
+        Map<String,Value> ssaVersion=predecessor.getCurrentBlock();
+        Map<String,Value> initialSSAVersion=new HashMap<>();
+        irBuilder.setBlock(whileJudge);
+        for(String key:ssaVersion.keySet()){
+            Value value=ssaVersion.get(key);
+            //小的局部数组放在ssa里面，不用变
+            if(Tool.judgeIsArray(value)){
+                initialSSAVersion.put(key,value);
+                continue;
+            }
+            PHINode phiNode=(PHINode) irBuilder.createPhiNode(value.getType(),function.getName(key));
+            phiNode.addIncoming(value,predecessor);
+            initialSSAVersion.put(key,phiNode);
+        }
+        whileJudge.setCurrentBlock(initialSSAVersion);
+    }
+
+    //获取多维数组数组的元素。多维数组的子元素的对应类型是ArrayType类型
+    public ConstArray[] getAllSubConstArray(ArrayType arrayType,ArrayList<String> list,List<Integer> dimensionList,int layer){
+        ConstArray[] array=new ConstArray[arrayType.getElementNums()];
+        ArrayType elementType=(ArrayType) arrayType.getElementType();
+        int num=0;
+        //第二维
+        if(layer==dimensionList.size()-1){
+            //子元素维度元素数量
+            int elementSize=elementType.getElementNums();
+            int listSize=list.size();
+            for(int i=0;i<listSize;i+=elementSize){
+                array[num++]=getSimpleConstArray(elementType,list,i);
+            }
+            return array;
+        }
+        else{
+            return getAllSubConstArray(elementType,list,dimensionList,layer+1);
+        }
+    }
+
+    //获取一维数组
+    public ConstArray getSimpleConstArray(ArrayType type,ArrayList<String> list,int index){
+        //当前维度元素数量
+        int size=type.getElementNums();
+        LLVMType elementType=type.getElementType();
+        Constant[] constants=new Constant[size];
+        for(int i=index;i<index+size;i++){
+            constants[i-index]=getInitialVal(elementType,list.get(i));
+        }
+        return llvmContext.getConstArray(type,constants);
+    }
+
+    //初始化函数返回值不可变参数类型
+    public SmallVector<LLVMType> initParams(List<Ident> params){
+        //无参函数
+        if(params==null){
+            return new SmallVector<>(0);
+        }
+        SmallVector<LLVMType> res=new SmallVector<>(params.size());
+        LLVMType type;
+        for(Ident ident : params){
+           if(ident.isArray()){
+               //当形参是数组，需要进行降维处理，LVal还可能出现在变量的左值或者右值中，因此在此处接收到的返回值的是统一标识符内容直接地址的形式。需要再进行一次gep操作，后续需要优化
+                type=setFArgsType(ident.getDimensionList(),ident);
+           }
+           else
+               type=getBaseType(ident.getType());
+           res.add(type);
+        }
+        return res;
+    }
+
+    //当形参是数组的时候，获取形参原本类型降维后的类型
+    public LLVMType setFArgsType(List<Integer> dimensions, Ident ident){
+        int size=dimensions.size();
+        //基础元素类型
+        LLVMType baseType=getBaseType(ident.getType());
+        if(size==1){
+            return llvmContext.getPointerType(baseType);
+        }
+        else{
+            //忽略第一个维度，降维处理，参数在语义分析的时候，没有填写维数的维度补了0
+            //从最后一维开始创造数组类型
+            ArrayType arrayType=llvmContext.getArrayType(baseType,dimensions.get(size-1));
+            for(int i=size-2;i>0;i--){
+                arrayType=llvmContext.getArrayType(arrayType,dimensions.get(i));
+            }
+            return llvmContext.getPointerType(arrayType);
+        }
+    }
+
+    //当变量是函数形参数组的时候获取索引的方式
+    //当非传递实参使用数组的时候，sysy看起来是索引数必须与维数相等？待测试
+    public Instruction getArgArrayIndices(List<CompilerParser.ExpContext> list,Value address,String name){
+        int len=list.size();
+        SmallVector<Value> indices=new SmallVector<>(len);
+        if(len==1){
+            indices.add(visit(list.getFirst()));
+        }
+        else{
+            for(int i=0;i<len;i++){
+                indices.add(visit(list.get(i)));
+            }
+        }
+        return irBuilder.createGep((((PointerType)address.getType()).getPointType()),address,indices,name);
+    }
+
+    //将不同进制的整数数转为十进制整数
+    public int geIntV(String v){
+        if(v.startsWith("0x")||v.startsWith("0X")){
+            return Integer.parseInt(v.substring(2), 16);
+        }
+        else if(v.startsWith("0")&&v.length()>1){
+            return Integer.parseInt(v.substring(1), 16);
+        }
+        else
+            return Integer.parseInt(v);
+    }
+
+    public int getScopeIndex(){
+        return index;
+    }
+
+    public void setScopeIndex(int index){
+        this.index=index;
+    }
+
+    public BasicBlock getFuncEndBlock() {
+        return funcEndBlock;
+    }
+
+    public void setFuncEndBlock(BasicBlock funcEndBlock) {
+        this.funcEndBlock = funcEndBlock;
+    }
+
+    @Override
+    public Value visitFuncDef(CompilerParser.FuncDefContext ctx) {
+        FunctionTb functionTb=symbolTable.getFunction(ctx.IDENT().getText());
+        //将当前作用域调整位函数的作用域
+        scope=functionTb.getScope();
+        //初始化参数类型
+        SmallVector<LLVMType> params=initParams(functionTb.getParams());
+        //创造函数信息类
+        FunctionType functionType=llvmContext.getFunctionType(getType(functionTb.getReturnVar()),params,0);
+        //创造函数
+        this.function=new Function(functionType,module, Linkage.ExternalLinkage,functionTb.getName(),false);
+        //创造和设置函数的出口块和入口块
+        BasicBlock entry=irBuilder.createBasicBlock("entry",function,null);
+        BasicBlock funcEndBlock=irBuilder.createBasicBlock("endBlock",function,null);
+        setFuncEndBlock(funcEndBlock);
+        function.setEntry(entry);
+        irBuilder.setBlock(entry);
+        //初始化参数
+        function.initialArgument(entry);
+        //创建属于新函数的存放stmtBlock的原始前驱的map
+        stmtBlockPredecessor=new HashMap<>();
+        //访问函数
+        visitBlock(ctx.block(),funcEndBlock);
+        irBuilder.setBlock(funcEndBlock);
+        //在函数的出口块根据需要生成phiNode，并return
+        initFunctionEndBlock();
+        this.function=null;
+        this.funcEndBlock=null;
+        this.returnType=null;
+        return null;
+    }
+
+    @Override
+    public Value visitVarDecl(CompilerParser.VarDeclContext ctx) {
+        //全局标识符不再访问，已经初始化完了
+        if(function==null)
+            return null;
+        LLVMType baseType=getBaseType(ctx.bType().getText());
+        List<CompilerParser.VarDefContext> list=ctx.varDef();
+        for(CompilerParser.VarDefContext p:list){
+            visitVarDef(p,baseType);
+        }
+        return null;
+    }
+
+    @Override
+    public Value visitConstDecl(CompilerParser.ConstDeclContext ctx) {
+        //全局标识符不再访问，已经初始化完了
+        if(function==null)
+            return null;
+        List<CompilerParser.ConstDefContext> list=ctx.constDef();
+        for(CompilerParser.ConstDefContext p:list){
+            visitConstDef(p);
+        }
+        return null;
+    }
+
+    public void visitVarDef(CompilerParser.VarDefContext ctx, LLVMType baseType) {
+        BasicBlock block=irBuilder.getBlock();
+        String name=ctx.IDENT().getText();
+        //检查变量遮蔽
+        checkIfCover(block,name);
+        Ident ident=scope.getIdent(name);
+        LLVMType type=getType(ident);
+        ident.setIrTy(type);
+        if(type instanceof ArrayType arrayType){
+            //创建alloca指令的时候，它的type会被包装成一个PointerType指针类
+            AllocaInst allocaInst=irBuilder.createAlloca(function,type,function.getName(name));
+            if(arrayType.getSmallestElementSize()>arrayStoreWayLine){
+                ident.setAddress(allocaInst);
+            }
+            else{
+                //小数组的地址存到当前块维护的ssa映射中，要访问直接从次数获取基地址，再用gep指令生成具体地址
+                 block.addSSA(name,allocaInst);
+            }
+            if(ctx.initVal()!=null){
+                visitInitVal(ctx.initVal(),ident,baseType);
+            }
+        }
+        else{
+            //新建ssa值
+            if(ctx.initVal()!=null){
+                Value value=visitInitVal(ctx.initVal(),baseType);
+                block.addSSA(function.getName(name),value);
+            }
+        }
+    }
+
+    //此处返回的是if..else..执行完毕后将要跳转到的基本块
+    public void visitIfElse(CompilerParser.IfElseContext ctx,BasicBlock end) {
+        beforeStmtBlock=irBuilder.getBlock();
+        beforeStmtBlockStack.add(beforeStmtBlock);
+        List<CompilerParser.StmtContext> list=ctx.stmt();
+        int size=list.size();
+        //存储上一层if..else..的出口块，因为当前if..else..会生成新的出口块，生成完换回来就好
+        BasicBlock store=ifEndBlock;
+        BasicBlock ifTrue=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
+        BasicBlock ifFalse=null;
+        if(size>1){
+            ifFalse=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
+        }
+        //创建出口块
+        ifEndBlock=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
+        visitCond(ctx.cond(),ifTrue,ifFalse==null?ifEndBlock:ifFalse);
+        if(ifFalse==null){
+            ifEndBlock.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
+        }
+        for(int i=0;i<size;i++){
+            irBuilder.setBlock(i==0?ifTrue:ifFalse);
+            visitStmt(list.get(i),ifEndBlock);
+        }
+        irBuilder.setBlock(ifEndBlock);
+        end.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
+        irBuilder.createBr(end);
+        //恢复状态
+        ifEndBlock=store;
+        beforeStmtBlockStack.removeLast();
+        beforeStmtBlock=beforeStmtBlockStack.getLast();
+    }
+
+    //while条件为假和break都会跳转到新的whileEndBlock块，即while的出口，return语句会直接跳转到函数的出口快，continue会跳转到当前while的whileJudgeBlock，即while条件的判断块
+    public void visitWhile(CompilerParser.WhileContext ctx,BasicBlock end) {
+        //保存上一个while控制结构的信息，没有的话保存的是null
+        BasicBlock preWhileEndBlock=whileEndBlock;
+        BasicBlock preWhileJudge=whileJudgeBlock;
+        BasicBlock preWhilePredecessor=beforeWhileJudeBlock;
+        beforeStmtBlock=irBuilder.getBlock();
+        beforeStmtBlockStack.add(beforeStmtBlock);
+        beforeWhileJudeBlock=beforeStmtBlock;
+        BasicBlock judge=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
+        irBuilder.createBr(judge);
+        whileJudgeBlock=judge;
+        //while的判断快需要特殊对待，对于前驱块的出口映射需要要全部变成PhiNode指令，以方便后续插入来源块和值，后续也可以尝试只有一个来源的时候优化？
+        initWhileJudge(whileJudgeBlock,beforeStmtBlock);
+        BasicBlock ifTrue=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
+        //创建出口块并初始化它的ssa映射，因为当前判断条件快是一开始就创建phinode节点，因此直接使用即可
+        whileEndBlock=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
+        whileEndBlock.initSSAMapping(judge.getCurrentBlock());
+        //访问条件判断块
+        visitCond(ctx.cond(),ifTrue,whileEndBlock);
+        //访问循环体
+        irBuilder.setBlock(ifTrue);
+        visitStmt(ctx.stmt(),whileEndBlock);
+        //访问完循环体之后，跳到循环统一结束块，另其跳转到下一个块，也就是end，并初始化它的ssa映射
+        irBuilder.setBlock(whileEndBlock);
+        irBuilder.createBr(end);
+        end.initSSAMapping(whileEndBlock.getCurrentBlock());
+        //将irBuilder的定位切换到下一个块
+        irBuilder.setBlock(end);
+        //恢复信息
+        whileJudgeBlock=preWhileJudge;
+        whileEndBlock=preWhileEndBlock;
+        beforeWhileJudeBlock=preWhilePredecessor;
+        beforeStmtBlockStack.removeLast();
+        if(beforeStmtBlockStack.isEmpty()){
+            beforeStmtBlock=null;
+        }
+        else
+            beforeStmtBlock=beforeStmtBlockStack.getLast();
+    }
+
+    /*
+        nextBlock是当前stmtBlock整体控制流的所有正常控制流的终点，当前stmtBlock的正常证明周期在nextBlock块后结束
+        非正常情况指的是：
+                    （1）return，return不会返回到控制流的统一出口块，而是返回到函数的统一出口块
+                    （2）break，break只会返回到循环的统一出口块，对于if...else...的统一出口块是不经过的
+                    （3）continue，continue只会回到循环的判断入口块，对于if...else...的统一出口块是不经过的
+        特殊情况：while的循环体的最后一个基本块是返回到条件判断块，而不是跳转到正常出口nextBlock
+     */
+    public void visitStmtBlock(CompilerParser.StmtBlockContext ctx,BasicBlock nextBlock) {
+        //记录旧信息
+        int preSubScope=getScopeIndex();//当前应当访问的子作用域的索引
+        Scope preScope=scope;//当前作用域
+        BasicBlock preBlock=irBuilder.getBlock();
+        beforeCover=new HashMap<>();//StmtBlock入口基本块的beforeCoverMap
+        //此时需要根据当前所处基本块的出口ssa映射生成即将访问的StmtBlock的初始ssa映射,此时直接浅拷贝preBlock的出口SSA映射就行,
+        // 对于while的stmtBlock入口快，虽然它不能定义标识符，但是它的前驱块后续一般会增加，需要设置成phiNode节点，
+        //因此它的stmtBlock比较特殊，需要依赖条件判断来建立入口ssa映射
+        if(beforeWhileJudeBlock==beforeStmtBlock)
+            preBlock.initSSAMapping(whileJudgeBlock.getCurrentBlock());
+        else
+            preBlock.initSSAMapping(beforeStmtBlock.getCurrentBlock());
+        //进入子作用域的符号表
+        scope=scope.getScope(preSubScope);
+        //访问StmtBlock的内容
+        visitBlock(ctx.block(),nextBlock);
+        //存储当前的StmtBlock最后一个控制流上最后一个基本块，也就是irBuilder当前的基本块(入口块和出口块对应的基本基本块可能是同一个基本块，当前讲的是逻辑上的入口块和出口块)
+        BasicBlock lastBlock=irBuilder.getBlock();
+        beforeCoverMap.put(lastBlock,beforeCover);
+        //改变下一个作用域的ssa映射
+        //由于while的末尾块需要返回到条件判断，已经统一处理过了不用再处理
+        if(nextBlock!=whileEndBlock){
+            irBuilder.createBr(nextBlock);
+            irBuilder.setBlock(nextBlock);
+            /*
+             当前的stmtBlock，它可能是:
+                                1)if..else..的其中一个stmtBlock，
+                                2)也可能是while的stmtBlock
+                                3)也可能是Block的一个内嵌作用域stmtBlock
+             当前的nextBlock，它可能是
+                                1)if...else...的统一出口块
+                                2)while...的统一出口块
+                                3)Block中嵌套的stmtBlock的下一个基本块
+            */
+            if(nextBlock.getCurrentBlock().isEmpty()){
+            /*对于下一个块的初始ssa映射（String->Value的关系，即BasicBlock的currentBlock成员）,会依赖前驱块的出口块ssa映射和前驱块的前驱块的出口块ssa映射
+                访问完内嵌作用域的时候，需要根据新的block的出口ssa映射中的ssa的键对应的标识符是否是新的block的新定义的同名变量和新定义的变量，对进行不同的操作，以确保下一个块能获取正确的初始ssa映射
+                对于新的block的出口ssa映射生成步骤：
+                    （1）查看StmBlock的出口块ssa映射，对于这些映射：
+                            1）如果是StmBlock新定义的同名标识符，即是变量遮罩的情况，
+                                此时新Block块对应的ssa值应该会退到stmtBlock的前驱块中此标识符的ssa值状态，
+                                也就是将标识符->StmtBlock的前驱块中此标识符的ssa映射值加入到当前新block的ssa映射中
+                            2）如果是StmBlock的新定义的变量，应当直接忽略
+                    （2）查看StmBlock的前驱块的出口映射表，对于这些映射：
+                            1）如果当前新的Block的ssa映射中不存在此标识符：直接加入
+                            2）如果当前新的Block的ssa映射中存在此标识符，忽略，因为此时新的block的ssa已经是他在StmtBlock更新过后最新版本的ssa映射值
+            */
+                nextBlock.setCurrentBlock(initSSAMapping(beforeStmtBlock,lastBlock.getCurrentBlock(),beforeCover));
+            }
+            else{
+                //当nextBlock的ssa映射不为空，说明它是有多个前驱，已经有前去块为他初始化过一次或者多次，因此我们需要根据当前提供的ssa映射结合目前nextBlock的ssa映射，生成phiNode指令或者修改旧的phiNode指令的操作数
+                nextBlock.initSSAMapping(irBuilder,function,lastBlock,initSSAMapping(beforeStmtBlock,lastBlock.getCurrentBlock(),beforeCover));
+            }
+        }
+        else {
+            irBuilder.createBr(whileJudgeBlock);
+            //修改循环判断块的PhiNode
+            changWhileJudgePhiNode();
+            irBuilder.setBlock(whileJudgeBlock);
+        }
+        //恢复信息
+        scope=preScope;
+        //更新下一个该访问的自作用域索引
+        setScopeIndex(preSubScope+1);
+    }
+
+    /*
+        end是当前stmtBlock整体控制流的所有正常控制流的终点，当前stmtBlock的正常证明周期在nextBlock块后结束
+        非正常情况指的是：
+                    （1）return，return不会返回到控制流的统一出口块，而是返回到函数的统一出口块
+                    （2）break，break只会返回到循环的统一出口块，对于if...else...的统一出口块是不经过的
+                    （3）continue，continue只会回到循环的判断入口块，对于if...else...的统一出口块是不经过的
+        特殊情况：while的循环体的最后一个基本块是返回到条件判断块，而不是跳转到正常出口end
+        因此需要判断end是否和当前所处while的出口块是同一个对象创造跳转指令
+     */
+    //此end代表当前控制结构的出口块或者所处Block的下一个基础块，比如说if...else...的出口块，while..的出口块，注意出口块只进行phiNode节点的创建，如果是end是函数出口块会由一个返回值指令，但都在if..else..,while..,FuncDef的访问方法中实现对出口快的操作
+    public void visitBlock(CompilerParser.BlockContext ctx,BasicBlock end) {
+        BasicBlock nextBlock = null;
+        Map<String,Value> continueBeforeCover=null;
+        //对于内嵌作用域的前驱，用于维护作用中不同块的变量遮蔽前最新SSA，也就是beforeCover
+        List<CompilerParser.BlockItemContext> list = ctx.blockItem();
+        for (CompilerParser.BlockItemContext item : list) {
+            if (item.stmt() != null) {
+                CompilerParser.StmtContext stmt = item.stmt();
+                //block执行完此stmt会跳转到会跳转到再block的整体控制流中stmt的下一个基本块
+                if (stmt instanceof CompilerParser.StmtBlockContext||stmt instanceof CompilerParser.IfElseContext || stmt instanceof CompilerParser.WhileContext) {
+                    //进入内嵌块的话会吧当所属块设置为的beforeStmtBlock,并加入beforeStmtBlockStack中,并在访问完之后取出
+                    if(stmt instanceof CompilerParser.StmtBlockContext){
+                        //要到新块的时候把当前基本块的beforeCover保存，为防止嵌套作用域之后的基本块的变量定义影响当前块的遮罩前最新ssa映射，采用浅拷贝当前beforeCover存储，stmtBlock后继续使用beforeCover即可
+                        beforeCoverMap.put(irBuilder.getBlock(),new HashMap<>(beforeCover));
+                        continueBeforeCover=beforeCover;
+                        //新的stmtBlock有自己的作用域，因此要建立新的beforeCover
+                        beforeCover=new HashMap<>();
+                        BasicBlock next=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()), function, end);
+                        irBuilder.createBr(next);
+                        beforeStmtBlock=irBuilder.getBlock();
+                        beforeStmtBlockStack.add(beforeStmtBlock);
+                    }
+                    nextBlock = irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()), function, end);
+                    visitStmt(stmt, nextBlock);
+                    irBuilder.setBlock(nextBlock);
+                    if(stmt instanceof CompilerParser.StmtBlockContext){
+                        beforeStmtBlockStack.removeLast();
+                        beforeStmtBlock=beforeStmtBlockStack.getLast();
+                        beforeCover=continueBeforeCover;
+                    }
+                }
+                //如果出现break和continue，那么当前结构和嵌套当前结构的一系列结构中一定有一个是while结构
+                else if(stmt instanceof CompilerParser.BreakContext||stmt instanceof CompilerParser.ContinueContext||stmt instanceof CompilerParser.ReturnContext) {
+                    visit(stmt);
+                    //如果执行到return、break、语句，那么它一定是当前Block结构中的最后一句，那么后续代码就不用继续了
+                    //就算不是最后一句，也应该不再扫描了，因为不可到达
+                    return;
+                }
+                else
+                    visit(item);
+            }
+            else{
+                visit(item);
+            }
+        }
+        //while循环的出口块的前一个块应该指向判断节点.if...else...出口块会在stmtBlock方法处理,函数出口块在函数统一处理
+        if(end==funcEndBlock){
+            //跳转到函数结尾
+            irBuilder.getBlock().setTerminator(irBuilder.createBr(funcEndBlock));
+            end.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
+        }
+    }
+
+    public void visitStmt(CompilerParser.StmtContext ctx,BasicBlock nextBlock) {
+        switch (ctx) {
+            case CompilerParser.StmtBlockContext context -> visitStmtBlock(context, nextBlock);
+            case CompilerParser.IfElseContext context->visitIfElse(context, nextBlock);
+            case CompilerParser.WhileContext context -> visitWhile(context, nextBlock);
+            default->{
+                //但是简单的stmt语句而没有新的StmtBlock，其实就是相同的作用域，但在控制流上表现为新的一个基本块
+                BasicBlock block=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,nextBlock);
+                block.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
+                irBuilder.createBr(block);
+                irBuilder.setBlock(block);
+                switch (ctx) {
+                    case CompilerParser.BreakContext breakContext -> visitBreak();
+                    case CompilerParser.ContinueContext continueContext -> visitContinue();
+                    case CompilerParser.ReturnContext context -> visitReturn(context);
+                    default -> visit(ctx);
+                }
+            }
+        }
+    }
+
+    @Override
+    public Value visitAssign(CompilerParser.AssignContext ctx) {
+        String name=ctx.lVal().IDENT().getText();
+        Value left=visitLVal(ctx.lVal());
+        Ident ident=scope.getIdent(name);
+        Value value=implicitTypeChange(getBaseType(ident.getType()),visitExp(ctx.exp(),name));
+        BasicBlock block=irBuilder.getBlock();
+        if(!ident.isArray()&&!ident.getIsGlobal()&&(block.getSSA(name)!=null||ident.getAddress()==null||!(left instanceof Instruction))){
+            block.addSSA(name,value);
+        }
+        else{
+            irBuilder.createStore(value,left);
+        }
+        return null;
+    }
+
+    @Override
+    public Value visitReturn(CompilerParser.ReturnContext ctx) {
+        //跳转到当前直接跳转到函数的出口块,如果有返回值的内容，br跳转指令需要携带返回值信息
+        Instruction instruction=irBuilder.createBr(funcEndBlock);
+        //有返回值的情况下需要携带返回值，以给出口块创建phiNode指令提供操作数
+        if(ctx.exp()!=null){
+            Value returnV=visit(ctx.exp());
+            //dereferenceGep的作用是如果returnV是个地址，那么将会取值
+            BranchInst branchInst=(BranchInst) instruction;
+            returnV=dereferenceGep(returnV,String.valueOf(function.getTempCounter()));
+            branchInst.setValue(returnV);
+        }
+        irBuilder.getBlock().setTerminator(instruction);
+        return null;
+    }
+
+
+    @Override
+    public Value visitInside(CompilerParser.InsideContext ctx) {
+        return visit(ctx.exp());
+    }
+
+    public Value visitExp(CompilerParser.ExpContext ctx,String initialName) {
+        if(ctx.addExp() instanceof CompilerParser.AddSubContext context)
+            return visitAddSub(context, initialName);
+        else
+            return visitAddExpNoAdd((CompilerParser.AddExpNoAddContext) ctx.addExp(), initialName);
+    }
+
+    @Override
+    public Value visitAddSub(CompilerParser.AddSubContext ctx) {
+        Value left=visit(ctx.l_value);
+        Value right=visit(ctx.r_value);
+        return getBinaryOperatorRes(left,right,ctx.op.getText(),String.valueOf(function.getTempCounter()));
+    }
+
+    public Value visitAddSub(CompilerParser.AddSubContext ctx,String initialName) {
+        Value left=visit(ctx.l_value);
+        Value right=visit(ctx.r_value);
+        return getBinaryOperatorRes(left,right,ctx.op.getText(),function.getName(initialName));
+    }
+
+    public Value visitAddExpNoAdd(CompilerParser.AddExpNoAddContext ctx,String initialName) {
+        if(ctx.mulExp() instanceof CompilerParser.MulDivExpContext context)
+            return visitMulDivExp(context,initialName);
+        else
+            return visitMulDivExpNoMulDiv((CompilerParser.MulDivExpNoMulDivContext)ctx.mulExp(),initialName);
+    }
+
+    @Override
+    public Value visitMulDivExp(CompilerParser.MulDivExpContext ctx) {
+        Value left=visit(ctx.l_value);
+        Value right=visit(ctx.r_value);
+        return getBinaryOperatorRes(left,right,ctx.op.getText(),String.valueOf(function.getTempCounter()));
+    }
+
+    public Value visitMulDivExp(CompilerParser.MulDivExpContext ctx,String initialName) {
+        Value left=visit(ctx.l_value);
+        Value right=visit(ctx.r_value);
+        return getBinaryOperatorRes(left,right,ctx.op.getText(),function.getName(initialName));
+    }
+
+    public Value visitMulDivExpNoMulDiv(CompilerParser.MulDivExpNoMulDivContext ctx,String initialName) {
+        CompilerParser.UnaryExpContext sub=ctx.unaryExp();
+        if(sub instanceof CompilerParser.PrimaryEContext context)
+            return visitPrimaryE(context,initialName);
+        else if(sub instanceof CompilerParser.FunctionCallContext context)
+            return visitFunctionCall(context,initialName);
+        else
+            return visitUnaryOperator((CompilerParser.UnaryOperatorContext) sub,initialName);
+    }
+
+    public Value visitPrimaryE(CompilerParser.PrimaryEContext ctx,String initialName) {
+        if(ctx.primaryExp() instanceof CompilerParser.InsideContext context)
+            return visitInside(context,initialName);
+        else
+            return visit(ctx.primaryExp());
+    }
+
+    public Value visitInside(CompilerParser.InsideContext ctx, String initialName){
+        return visitExp(ctx.exp(),initialName);
+    }
+
+    //循环出口块会根据当前循环出口块的前驱的个数生成和调整phiNode
+    public void visitBreak() {
+        Map<String,Value> map=initSSAMapping(beforeWhileJudeBlock,irBuilder.getBlock());
+        //生成跳转指令到while的出口块
+        Instruction instruction=irBuilder.createBr(whileEndBlock);
+        irBuilder.getBlock().setTerminator(instruction);
+        SmallVector<BasicBlock> vector=whileEndBlock.getAllPredecessors();
+        if(vector.getSize()==1){
+            whileEndBlock.initSSAMapping(map);
+        }
+        //出口块有多个前驱的时候创建或者更新PhiNode节点
+        else{
+            BasicBlock block=irBuilder.getBlock();
+            irBuilder.setBlock(whileEndBlock);
+            whileEndBlock.initSSAMapping(irBuilder,function,block,map);
+        }
+    }
+
+    public void visitContinue() {
+        //直接跳转到while循环的判断块
+        Instruction instruction=irBuilder.createBr(whileJudgeBlock);
+        irBuilder.getBlock().setTerminator(instruction);
+        //修改循环判断块的PhiNode
+        changWhileJudgePhiNode();
+    }
+
+    public void visitCond(CompilerParser.CondContext ctx, BasicBlock ifTrue, BasicBlock ifFalse) {
+        visitLOrOrNot(ctx.lOrExp(),ifTrue,ifFalse);
+    }
+
+    //根据当前是否有“&&”来决定访问方式，决定cmp1&&cmp2的ir生成
+    public void visitLAndOrNot(CompilerParser.LAndExpContext ctx, BasicBlock ifTrue,BasicBlock ifFalse) {
+        //有&&的时候，判断成功需要判断下一个判断点，失败就失败
+        if(ctx instanceof CompilerParser.LAndContext context){
+            BasicBlock nextJudge=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,ifTrue);
+            nextJudge.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
+            visitLAndOrNot(context.l_value,nextJudge,ifFalse);
+            irBuilder.setBlock(nextJudge);
+            irBuilder.createBr(ifTrue,ifFalse,visit(context.r_value));
+        }
+        else if(ctx instanceof CompilerParser.LAndNotAndContext context){
+            irBuilder.createBr(ifTrue,ifFalse,visit(context.eqExp()));
+        }
+    }
+
+    //根据当前有没有“||”决定如何访问节点，决定cmp1||cmp1的ir生成
+    public void visitLOrOrNot(CompilerParser.LOrExpContext ctx,BasicBlock ifTrue,BasicBlock ifFalse) {
+        //有||判断失败访问下一个判断条件，成功就成功
+        if(ctx instanceof CompilerParser.LOrContext context){
+            BasicBlock nextJudge=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,ifTrue);
+            nextJudge.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
+            visitLOrOrNot(context.l_value,ifTrue,nextJudge);
+            irBuilder.setBlock(nextJudge);
+            visitLAndOrNot(context.r_value,ifTrue,ifFalse);
+        }
+        //无则取查看是否有“&&”
+        else if(ctx instanceof CompilerParser.LOrNotOrContext context){
+            visitLAndOrNot(context.lAndExp(),ifTrue,ifFalse);
+        }
+    }
+
+    @Override
+    public Value visitConstDef(CompilerParser.ConstDefContext ctx) {
+        BasicBlock block=irBuilder.getBlock();
+        String name=ctx.IDENT().getText();
+        Ident ident=scope.getIdent(name);
+        LLVMType type=getType(ident);
+        ident.setIrTy(type);
+        //检查变量遮蔽
+        checkIfCover(block,name);
+        if(ident.isArray()){
+            Instruction address=irBuilder.createAlloca(function,type,function.getName(name));
+            ident.setAddress(address);
+            List<String> values=ident.getValues();
+            List<Integer> dimensions=ident.getDimensionList();
+            //获取初始索引
+            SmallVector<Value> indices=getArrayInitialIndices(dimensions);
+            for(int i=0;i<values.size();i++){
+                getIndex(indices,i,dimensions);
+                Instruction gep=irBuilder.createAlloca(function,type,function.getName(name));
+                ifNeedSetFunNAloca(gep);
+                irBuilder.createStore(getInitialVal(type,values.get(i)),gep);
+            }
+        }
+        else {
+            //增加ssa常量版本
+            block.addSSA(function.getName(name),getInitialVal(type,ident.getValue()));
+        }
+        return null;
+    }
+
+    public Value visitInitVal(CompilerParser.InitValContext ctx,LLVMType baseType) {
+        return getInitialVal(baseType,ctx.exp().getText());
+    }
+
+    //诸逐个元素初始化数组
+    public void visitInitVal(CompilerParser.InitValContext ctx,Ident ident,LLVMType baseType) {
+        List<Integer> dimensionList=ident.getDimensionList();
+        List<CompilerParser.InitValContext> initValList=ctx.initVal();
+        //考虑如果多个零的话后续写ir循环来初始化，以及查看能否单个具体值的懒加载，但是得要存计算方式和当状态，需衡量
+        //二维数组特殊处理
+        if(dimensionList.size()==2){
+            fillTwoDimensionsArray(ctx,ident);
+        }
+        else
+            fillMoreDimensionsArray(ctx.initVal(),ident);
+    }
+
+    @Override
+    public Value visitMulDivExpNoMulDiv(CompilerParser.MulDivExpNoMulDivContext ctx) {
+        if(ctx.unaryExp() instanceof CompilerParser.FunctionCallContext context)
+            return visitFunctionCall(context,null);
+        else
+            return visit(ctx.unaryExp());
+    }
+
+    //由于返回值类型只支持int,float还有void，因此如果函数有返回值，那么调用函数指令本身就是这个返回值
+    public Value visitFunctionCall(CompilerParser.FunctionCallContext ctx,String initialName) {
+        String functionName=ctx.IDENT().getText();
+        Function callFunction=module.getFunction(functionName);
+        if(callFunction==null)
+            callFunction=initLibFunction(functionName);
+        FunctionTb functionTb=symbolTable.getFunction(functionName);
+        Instruction instruction;
+        if(ctx.funcRParams()==null){
+            instruction= irBuilder.createFunctionCall(callFunction,initialName==null?String.valueOf(function.getTempCounter()):initialName);
+            return instruction;
+        }
+        else {
+            instruction=visitFuncRParams(ctx.funcRParams().exp(),functionTb.getParams(),callFunction,initialName);
+        }
+        ifNeedSetFunNAloca(instruction);
+        return instruction;
+    }
+
+    @Override
+    public Value visitEq(CompilerParser.EqContext ctx) {
+        Value left=visit(ctx.l_value);
+        Value right=visit(ctx.r_value);
+        return getBinaryOperatorRes(left,right,ctx.op.getText(),String.valueOf(function.getTempCounter()));
+    }
+
+    @Override
+    public Value visitRel(CompilerParser.RelContext ctx) {
+        Value left=visit(ctx.l_value);
+        Value right=visit(ctx.r_value);
+        return getBinaryOperatorRes(left,right,ctx.op.getText(),String.valueOf(function.getTempCounter()));
+    }
+
+    @Override
+    public Value visitUnaryOperator(CompilerParser.UnaryOperatorContext ctx) {
+        Value value=visit(ctx.unaryExp());
+        return getUnaryOperatorRes(value,ctx.unaryExp().getText(),String.valueOf(function.getTempCounter()));
+    }
+
+    public Value visitUnaryOperator(CompilerParser.UnaryOperatorContext ctx,String initialName){
+        Value value=visit(ctx.unaryExp());
+        return getUnaryOperatorRes(value,initialName,function.getName(initialName));
+    }
+
+    public Instruction visitFuncRParams(List<CompilerParser.ExpContext> exps, ArrayList<Ident> argsTb, Function callFunction,String initialName) {
+        //没有实参则传过来的exps会是空
+        Instruction instruction;
+        if(exps==null){
+            instruction=irBuilder.createFunctionCall(callFunction,initialName==null?String.valueOf(function.getTempCounter()):initialName);
+            ifNeedSetFunNAloca(instruction);
+        }
+        else{
+            int size=exps.size();
+            SmallVector<Value> args=new SmallVector<>(1);
+            for(int i=0;i<size;i++){
+                Value value=visit(exps.get(i));
+                Ident arg=argsTb.get(i);
+                //数组传过来的时候是指针，需要进行降维处理,此时再指令链将会有两条连续的gep指令，后续需要注意优化
+                if(arg.isArray()){
+                    //降维处理，让传过来的地址偏移0位，得到它的第一个子元素的地址
+                    SmallVector<Value> indices=new SmallVector<>(1);
+                    indices.add(iZero);
+                    value=irBuilder.createGep(((PointerType)value.getType()).getPointType(),value,indices,String.valueOf(function.getTempCounter()));
+                    ifNeedSetFunNAloca((Instruction) value);
+                }
+                //单值变量检查是不是地址，是的话需要调用load指令取值
+                else{
+                    if(value.getType().isPointerType()){
+                        value=irBuilder.createLoad(arg.getIrTy(),value,String.valueOf(function.getTempCounter()));
+                        ifNeedSetFunNAloca((Instruction) value);
+                    }
+                }
+                args.add(value);
+            }
+            instruction=irBuilder.createFunctionCall(callFunction,args,initialName==null?String.valueOf(function.getTempCounter()):initialName);
+        }
+        return instruction;
+    }
+
+    /*
+         返回值的情况：
+            当使用的标识符是形参，且是一个基本类型的基础变量
+            当使用的标识符是单值局部常量和单值局部变量的时候，返回的也是一个值，但是是代表表值的常量类或者说是代表值的指令
+         其余的情况都是返回地址，也就是一个指针
+         返回结果由调用者决定如何使用
+    */
+    @Override
+    public Value visitLVal(CompilerParser.LValContext ctx) {
+        String name=ctx.IDENT().getText();
+        Ident ident=scope.getIdent(name);
+        BasicBlock block=irBuilder.getBlock();
+        List<CompilerParser.ExpContext> exps=ctx.exp();
+        //当使用局部的变量是形参的时候，由于数组类型的实参实际上是一个数组降维处理后的指针，因此需要特殊处理
+        //需要注意进入这里的形参都是在使用他，函数声明阶段已经对形参的类型进行了绑定
+        if(ident.isArg()){
+            Value v=block.getSSA(name);
+            //使用的形参是数组的时候，形参数组实际上是一个指针，我们想要一个确定的地址需要根据索引生成对应的gep指令
+            if(ident.isArray()){
+                v=getArgArrayIndices(exps,v,name);
+                ifNeedSetFunNAloca((Instruction) v);
+            }
+            return v;
+        }
+        //使用的是非形参的局部变量
+        //注意当前标识符可能用法是作为一个实参，此时其实该对数组指针进行降维处理，但是当前方法并不处理此处的降维，而是由调用者处理
+        else{
+            if(ident.isArray()){
+                SmallVector<Value> indices=getVisitArrayIndices(exps,0);
+                Value address=ident.getIsGlobal()?ident.getAddress():(ident.isBigArray()?ident.getAddress():block.getSSA(name));
+                Instruction instruction= irBuilder.createGep(ident.getIrTy(),address,indices,name);
+                ifNeedSetFunNAloca(instruction);
+                return instruction;
+            }
+            else {
+                if(ident.getIsGlobal()){
+                    return module.getGlobalVariable(name);
+                }
+                else{
+                    Value value=irBuilder.getBlock().getSSA(name) ;
+                    return value;
+                }
+            }
+        }
+    }
+
+    @Override
+    public Value visitNum(CompilerParser.NumContext ctx) {
+        String value=ctx.getText();
+        if(ctx.number() instanceof CompilerParser.FloatConstContext){
+            float v=Float.parseFloat(value);
+            return llvmContext.getConstFloat(32,v);
+        }
+        else{
+            int v=geIntV(value);
+            return llvmContext.getConstInt(32,v);
+        }
+    }
+}

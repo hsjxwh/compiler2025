@@ -29,7 +29,7 @@
           <option name="outputDir" value="E:\ideaTry\Compiler2025-gogogo\src\main\java" />
           <option name="libDir" value="" />
           <option name="encoding" value="" />
-          <option name="pkg" value="AntlrGenerate" />
+          <option name="pkg" value="antlr.generate" />
           <option name="language" value="Java" />
           <option name="generateVisitor" value="true" />
         </PerGrammarGenerationSettings>

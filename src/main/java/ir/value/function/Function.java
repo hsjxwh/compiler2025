@@ -1,0 +1,206 @@
+package ir.value.function;
+
+import ir.Module;
+import ir.identity.ValueType;
+import ir.type.FunctionType;
+import ir.type.LLVMType;
+import ir.value.BasicBlock;
+import ir.identity.Linkage;
+import ir.value.Value;
+import ir.value.constant.GlobalValue;
+import ir.value.instruction.Instruction;
+import table.FunctionTb;
+import table.Ident;
+import table.Scope;
+import tool.MyFunctionInterface;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Stack;
+
+import static ir.GlobalStore.symbolTable;
+
+public class Function extends GlobalValue {
+    //物理的块链表链表头head和链表尾tail
+    BasicBlock head=null;
+    BasicBlock tail=null;
+    public Instruction notAlloca=null;
+    //标记是否为库函数
+    private boolean isLibFunction;
+    LLVMType returnType;
+    //变量名对应的版本号
+    Map<String,Integer> varCounter=new HashMap<>();
+    //不可变形参列表参数名字
+    private ArrayList<String> arguments;
+    int numArgs;
+    //链接类型
+    int linkage;
+    //块命名计数器
+    private int blockCounter=0;
+    //入口块
+    public BasicBlock entry;
+    //临时ssa计数器，用于技术
+    int tempCounter=0;
+
+    public Function(FunctionType functionType, Module parent, int linkage, String name, boolean isLibFunction) {
+        super(functionType, ValueType.FunctionVal,0, Linkage.ExternalLinkage,name);
+        this.parent=parent;
+        this.isLibFunction=isLibFunction;
+        this.linkage=linkage;
+        numArgs=functionType.getNumParams();
+        setSubClassData(functionType.getNumParams());
+        if(parent!=null){
+            parent.addFunction(name,this);
+        }
+        returnType=functionType.getParam(0);
+        subClassData=0;
+        setName(name);
+    }
+
+    //初始化参数
+    public void initialArgument(BasicBlock block){
+        FunctionType functionType = (FunctionType) getValueType();
+        if(numArgs>0){
+            arguments=new ArrayList<>();
+            Function function=this;
+            if(!isLibFunction){
+                FunctionTb funcTb = symbolTable.getFunction(function.getName());
+                ArrayList<Ident> parameters=funcTb.getParams();
+                functionType.operateArgument(MyFunctionInterface.createProcessor((type, index) -> {
+                    Ident ident = parameters.get(index);
+                    String name=ident.getName();
+                    arguments.add(getName(name));
+                    Argument argument=new Argument(type,arguments.getLast(),function,index);
+                    block.addSSA(name,argument);
+                    return false;
+                }));
+            }
+            else
+                functionType.operateArgument(MyFunctionInterface.createProcessor((type, index) -> {
+                    String name="arg"+index;
+                    arguments.add(getName(name));
+                    Argument arg=new Argument(type,arguments.getLast(),function,index);
+                    block.addSSA(name,arg);
+                    return false;
+                }));
+        }
+    }
+
+
+
+    public boolean isEntry(BasicBlock block){
+        return block==entry;
+    }
+
+//    public Value visitVariable(Ident ident,String name){
+//        if(!initialArgs)
+//            initialArgument();
+//        Value v=ident.getAddress();
+//        if(v!=null)
+//            return v;
+//        v=parent.getGlobalVariable(name);
+//        if(v!=null)
+//            return v;
+//        throw new IllegalArgumentException("找不到标识符"+name);
+//    }
+
+//    public Value getArgument(Scope scope, String name) {
+//        if(!initialArgs)
+//            initialArgument();
+//        Ident ident=scope.getCurrentScopeIdent(name);
+//        if(ident==null)
+//            return null;
+//        return ident.getAddress();
+//    }
+
+    //在target前插入block，仅改变链表关系，不改变def-use链
+    public void addBlockBefore(BasicBlock block, BasicBlock target) {
+        block.preBlock=target.preBlock;
+        block.nextBlock=target;
+        //更新基本块物理链表的头节点
+        if(target.preBlock==null){
+            head=block;
+        }
+        //更新target的前一个块的nextBlock
+        else {
+            block.preBlock.nextBlock=block;
+        }
+        target.preBlock=block;
+    }
+
+    //往函数的末尾添加基本快
+    public void addTail(BasicBlock block) {
+        if(tail == null) {
+            tail=block;
+            head=block;
+        }
+        else {
+            block.preBlock=tail;
+            tail.nextBlock=block;
+            tail=block;
+        }
+    }
+
+    //工厂方法
+    public static Function create(FunctionType functionType,int linkage,String name,Module parent,boolean isLibFunction) {
+        return new Function(functionType,parent,linkage,name,isLibFunction);
+    }
+
+    public static Function create(FunctionType functionType,int linkage,String name,boolean isLibFunction) {
+        return new Function(functionType,null,linkage,name,isLibFunction);
+    }
+
+    //获取新ssa名字
+    public String getName(String name){
+        return name+"."+varCounter.compute(name,(k,v)->v==null?1:v+1);
+    }
+
+    public boolean isLibFunction() {
+        return isLibFunction;
+    }
+
+    public void setLibFunction(boolean libFunction) {
+        isLibFunction = libFunction;
+    }
+
+    public BasicBlock getEntry() {
+        return entry;
+    }
+
+    public void setEntry(BasicBlock entry) {
+        this.entry = entry;
+    }
+
+    public int getBlockCounter(){
+        return blockCounter++;
+    }
+
+    public int getTempCounter() {
+        return tempCounter++;
+    }
+
+    @Override
+    public String printInform() {
+        StringBuilder stringBuilder=new StringBuilder("define ");
+        stringBuilder.append(returnType.printInform()).append(" @").append(getName()).append("(");
+        FunctionType functionType=(FunctionType) getValueType();
+        LLVMType[] types=functionType.getAllType();
+        for(int i=1;i<types.length;i++){
+            stringBuilder.append(types[i].printInform()).append(" %");
+            stringBuilder.append(arguments.get(i-1));
+            if(i!=types.length-1){
+                stringBuilder.append(", ");
+            }
+        }
+        stringBuilder.append("){");
+        System.out.println(stringBuilder.toString());
+        BasicBlock waitToPrint=head;
+        while(waitToPrint!=null){
+            waitToPrint.printInform();
+            waitToPrint=waitToPrint.nextBlock;
+        }
+        System.out.println("}");
+        return null;
+    }
+}

@@ -1,91 +1,97 @@
-import Tool.Tool;
+import tool.Tool;
 import org.antlr.v4.runtime.ParserRuleContext;
-import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.tree.ParseTree;
 import org.antlr.v4.runtime.tree.TerminalNode;
-import AntlrGenerate.CompilerBaseVisitor;
-import AntlrGenerate.CompilerParser;
+import antlr.generate.CompilerBaseVisitor;
+import antlr.generate.CompilerParser;
 import table.*;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Stack;
 
 //此类用于语义分析,需要用到自写工具类Tool中的静态方法,Ident为自定义的节点，可以表示标识符信息，也可以表示数字常量信息
 public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
     SymbolTable symbolTable;
-    //当前局部常量的所处函数，若不在函数中，则值为null
     public String funcName=null;
+    private void addScope(Scope parent){
+        Scope scope=new Scope(parent,"scope"+symbolTable.getFunction(funcName).getCount());
+        parent.addScope(scope);
+        symbolTable.enterScope(scope);
+    }
+    private void removeScope(){
+        symbolTable.removeScope();
+    }
     public SemanticAnalysis(SymbolTable symbolTable) {
         this.symbolTable=symbolTable;
         Scope topScope=symbolTable.getScope();
         Ident voidIdent=new Ident("void");
         //将sys库函数的函数信息注入到符号表中
         //getint
-        symbolTable.addFunction("getint",new Function(new Scope(topScope,"getint"),"getint",new Ident("int"),false));
+        symbolTable.addFunction("getint",new FunctionTb(new Scope(topScope,"getint"),"getint",new Ident("int"),false));
         //getch
-        symbolTable.addFunction("getch",new Function(new Scope(topScope,"getch"),"getch",new Ident("int"),false));
+        symbolTable.addFunction("getch",new FunctionTb(new Scope(topScope,"getch"),"getch",new Ident("int"),false));
         //getfloat
-        symbolTable.addFunction("getfloat",new Function(new Scope(topScope,"getfloat"),"getfloat",new Ident("float"),false));
+        symbolTable.addFunction("getfloat",new FunctionTb(new Scope(topScope,"getfloat"),"getfloat",new Ident("float"),false));
         //getfarray
         ArrayList<Ident> params=new ArrayList<>();
         ArrayList<Integer> dimension=new ArrayList<>();
         dimension.add(0);
         params.add(new Ident(true,false,"float","a",dimension));
-        symbolTable.addFunction("getfarray",new Function(new Scope(topScope,"getfarray"),new Ident("int"),params,"getfarray",false));
+        symbolTable.addFunction("getfarray",new FunctionTb(new Scope(topScope,"getfarray"),new Ident("int"),params,"getfarray",false));
         //getarray
         params=new ArrayList<>();
         dimension=new ArrayList<>();
         dimension.add(0);
         params.add(new Ident(true,false,"int","a",dimension));
-        symbolTable.addFunction("getarray",new Function(new Scope(topScope,"getarray"),new Ident("int"),params,"getarray",false));
+        symbolTable.addFunction("getarray",new FunctionTb(new Scope(topScope,"getarray"),new Ident("int"),params,"getarray",false));
         //putint
         params=new ArrayList<>();
         params.add(new Ident("int","a",false));
-        symbolTable.addFunction("putint",new Function(new Scope(topScope,"putint"),voidIdent,params,"putint",false));
+        symbolTable.addFunction("putint",new FunctionTb(new Scope(topScope,"putint"),voidIdent,params,"putint",false));
         //putch
         params=new ArrayList<>();
         params.add(new Ident("int","a",false));
-        symbolTable.addFunction("putch",new Function(new Scope(topScope,"putch"),voidIdent,params,"putch",false));
+        symbolTable.addFunction("putch",new FunctionTb(new Scope(topScope,"putch"),voidIdent,params,"putch",false));
         //putfloat
         params=new ArrayList<>();
         params.add(new Ident("float","a",false));
-        symbolTable.addFunction("putfloat",new Function(new Scope(topScope,"putfloat"),voidIdent,params,"putfloat",false));
+        symbolTable.addFunction("putfloat",new FunctionTb(new Scope(topScope,"putfloat"),voidIdent,params,"putfloat",false));
         //putarray
         params=new ArrayList<>();
         params.add(new Ident("int","n",false));
         dimension=new ArrayList<>();
         dimension.add(0);
         params.add(new Ident(true,false,"int","a",dimension));
-        symbolTable.addFunction("putarray",new Function(new Scope(topScope,"putarray"),voidIdent,params,"putarray",false));
+        symbolTable.addFunction("putarray",new FunctionTb(new Scope(topScope,"putarray"),voidIdent,params,"putarray",false));
         //putfarray
         params=new ArrayList<>();
         params.add(new Ident("int","n",false));
         dimension=new ArrayList<>();
         dimension.add(0);
         params.add(new Ident(true,false,"float","a",dimension));
-        symbolTable.addFunction("putfarray",new Function(new Scope(topScope,"putfarray"),voidIdent,params,"putfarray",false));
+        symbolTable.addFunction("putfarray",new FunctionTb(new Scope(topScope,"putfarray"),voidIdent,params,"putfarray",false));
         //putf
-        Function func=new Function(new Scope(topScope,"putf"),"putf",voidIdent,false);
+        FunctionTb func=new FunctionTb(new Scope(topScope,"putf"),"putf",voidIdent,false);
         func.setCanChangeParam(true);
         symbolTable.addFunction("putf",func);
         //starttime
-        func=new Function(new Scope(topScope,"starttime"),"starttime",voidIdent,false);
+        func=new FunctionTb(new Scope(topScope,"starttime"),"starttime",voidIdent,false);
         symbolTable.addFunction("starttime",func);
         //stoptime
-        func=new Function(new Scope(topScope,"stoptime"),"stoptime",voidIdent,false);
+        func=new FunctionTb(new Scope(topScope,"stoptime"),"stoptime",voidIdent,false);
         symbolTable.addFunction("stoptime",func);
-        //_sysy_starttime
-        params=new ArrayList<>();
-        params.add(new Ident("int","lineno",false));
-        symbolTable.addFunction("_sysy_starttime",new Function(new Scope(topScope,"_sysy_starttime"),voidIdent,params,"_sysy_starttime",false));
-        //_sysy_stoptime
-        params=new ArrayList<>();
-        params.add(new Ident("int","lineno",false));
-        symbolTable.addFunction("_sysy_stoptime",new Function(new Scope(topScope,"_sysy_stoptime"),voidIdent,params,"_sysy_stoptime",false));
-        //before_main
-        symbolTable.addFunction("before_main",new Function(new Scope(topScope,"before_main"),"before_main",voidIdent,false));
-        //after_main
-        symbolTable.addFunction("after_main",new Function(new Scope(topScope,"after_main"),"after_main",voidIdent,false));
+//        //_sysy_starttime
+//        params=new ArrayList<>();
+//        params.add(new Ident("int","lineno",false));
+//        symbolTable.addFunction("_sysy_starttime",new FunctionTb(new Scope(topScope,"_sysy_starttime"),voidIdent,params,"_sysy_starttime",false));
+//        //_sysy_stoptime
+//        params=new ArrayList<>();
+//        params.add(new Ident("int","lineno",false));
+//        symbolTable.addFunction("_sysy_stoptime",new FunctionTb(new Scope(topScope,"_sysy_stoptime"),voidIdent,params,"_sysy_stoptime",false));
+//        //before_main
+//        symbolTable.addFunction("before_main",new FunctionTb(new Scope(topScope,"before_main"),"before_main",voidIdent,false));
+//        //after_main
+//        symbolTable.addFunction("after_main",new FunctionTb(new Scope(topScope,"after_main"),"after_main",voidIdent,false));
     }
     int layer=1;
     //记录添加此组数据之前数组已经赋值过的元素数量
@@ -209,7 +215,7 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         String type=ident.getType();
         String id=ident.getName();
         //数组的数值
-        List<String> v=null;
+        List<String> v;
         if(ident.getValues()==null){
             ident.setValues(new ArrayList<String>());
             beforeAddSize=0;
@@ -261,7 +267,7 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
                 int groupSize=Tool.getGroupSize(dimensionList,level);
                 //为防止前面有些单个值也是这个组里面的，应该把已加入这个组的数组减去
                 int needAddSize=groupSize-v.size()%groupSize;
-                int added=v.size()%groupSize;
+//                int added=v.size()%groupSize;
                 //如获取值小于应获取值，补值，大于报错，等于继续操作
                 while (v.size()-beforeAddSize<needAddSize||v.size()%groupSize!=0){
                     if(type.equals("int"))
@@ -284,7 +290,7 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         //创建作用域
         Scope scope=new Scope(symbolTable.getScope(),funcName);
         //构造函数信息，存入其名字和返回值类型
-        Function func=new Function(scope,funcName,returnIdent);
+        FunctionTb func=new FunctionTb(scope,funcName,returnIdent);
         //将函数作用域加入当前作用域栈
         symbolTable.enterScope(scope);
         //将此函数的信息存入符号表中
@@ -302,18 +308,20 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
     }
 
     //访问函数形参列表的入口
-    public Ident visitFuncFParams(CompilerParser.FuncFParamsContext ctx,Function function) {
+    public Ident visitFuncFParams(CompilerParser.FuncFParamsContext ctx, FunctionTb functionTb) {
         ArrayList<Ident> funcParams=new ArrayList<>();
         List<CompilerParser.FuncFParamContext> list=ctx.funcFParam();
-        for(CompilerParser.FuncFParamContext c:list){
-            Ident ident=visit(c);
+        for(int i=0,len=list.size();i<len;i++){
+            Ident ident=visit(list.get(i));
             //将变量存入作用域
             symbolTable.addVar(ident.getName(),ident);
             //将变量存入参数列表
             funcParams.add(ident);
+            ident.setArg(true);
+            ident.setArgsIndex(i);
         }
         //存入函数的参数泪飙到函数信息中
-        function.setParams(funcParams);
+        functionTb.setParams(funcParams);
         return null;
     }
 
@@ -348,6 +356,7 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
     @Override
     public Ident visitFuncFParam(CompilerParser.FuncFParamContext ctx) {
         List<ParseTree> trees=ctx.children;
+        boolean sure=true;
         Ident res;
         //统计“[”出现次数，因为数组形参的第一个[]不填数字
         int hasLBackNum=0;
@@ -367,7 +376,6 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         else {
             List<CompilerParser.ExpContext> exps =ctx.exp();
             ArrayList<Integer> dimensionList=new ArrayList<>();
-            ArrayList<CompilerParser.ExpContext> dimensionWhichNeedToCalculate=new ArrayList<>();
             dimensionList.add(0);//由于数组参数第一个[]内没有数组，填0待定，直到实参的传入才会确定
             for(CompilerParser.ExpContext e: exps){
                 Ident ident=visit(e);
@@ -376,7 +384,8 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
                 if(!ident.isFinal()||value==null|| value.isEmpty()){
                     symbolTable.getFunction(funcName).setCanCalculate(false);
                     dimensionList.add(-1);
-                    dimensionWhichNeedToCalculate.add(e);
+                    sure=false;
+                    break;
                 }
                 //将常量加入列表
                 else {
@@ -386,15 +395,15 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
                 }
             }
             /*
-                如果dimensionWhichNeedToCalculate为空，代表当前形参数组处理第一维之外，维数都是确定的，
-                    此时只用把当前维数列表传进去
-                    否则不仅要将当前维数列表传进去，还需要传出编译时不确定的维数的上下文，即计算方法
+                如果sure是真，代表当前形参数组除了第一维之外，维数都是确定的，
+                    此时需要当前维数列表传进去
              */
-            if(dimensionWhichNeedToCalculate.isEmpty()){
+            if(sure){
                 res=new Ident(true,false,type,name,dimensionList);
             }
             else {
-                res=new Ident(type,name,dimensionList,dimensionWhichNeedToCalculate);
+                res=new Ident(type);
+                res.setName(name);
             }
         }
         return res;
@@ -572,24 +581,30 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
     public Ident visitFunctionCall(CompilerParser.FunctionCallContext ctx) {
         String useFuncName=ctx.IDENT().getText();
         //在保存已定义函数及其返回值的列表funcType
-        Function func=symbolTable.getFunction(useFuncName);
+        FunctionTb func=symbolTable.getFunction(useFuncName);
         if(func==null){
             throw new IllegalArgumentException("函数"+useFuncName+"未定义");
         }
         //递归不进行遍历，因为没有新增的符号表信息
-        if(funcName!=null&&funcName.equals(func.getName())){
+        FunctionTb father=symbolTable.getFunction(funcName);
+        if(father.isLeaf())
+            father.setLeaf(false);
+        if(funcName.equals(func.getName())){
+            if(father.getParams()!=null)
+                visitFuncRParams(ctx.funcRParams(),funcName);
             return symbolTable.getFunction(funcName).getReturnVar();
         }
         else {
             //有参数则获取完实参列表再获取返回值
             if(ctx.funcRParams()!=null)
                 return visitFuncRParams(ctx.funcRParams(),useFuncName);
-                //否则根据函数是否是常量函数来决定返回什么
+//                //否则根据函数是否是常量函数来决定返回什么
             else{
-                if(func.getFinalResNoParams()!=null)
-                    return func.getFinalResNoParams();
-                else
-                    return func.getReturnVar();
+//                if(func.getFinalResNoParams()!=null)
+//                    return func.getFinalResNoParams();
+//                else
+//                    return func.getReturnVar();
+                return func.getReturnVar();
             }
         }
     }
@@ -619,7 +634,7 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         String saveFuncName=funcName;
         funcName=null;
         //获取函数信息
-        Function func=symbolTable.getFunction(useFuncName);
+        FunctionTb func=symbolTable.getFunction(useFuncName);
         //获取返回值标识符信息
         Ident res=func.getReturnVar();
         //获取形参
@@ -638,22 +653,26 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         boolean canCalculate= func.isCanCalculate();
         //由于sys只规定了初始值要类型相同（除float数组），且规定float和int可以隐式类型转换，因此如果是单个变量不用检查类型，但是如果是数组需要检查维数是否匹配
         if(canCalculate){
+            int changArgsNum=0;
             //根据实参和形参的列表大小来判断数量是否对应
             if(!canChangeParam&&rList.size()!=funcParams.size()){
                 throw new IllegalArgumentException("函数"+useFuncName+"实参和形参数量不匹配");
             }
             for(int i=0;i<rList.size();i++){
                 Ident give=visit(rList.get(i));
-                Ident need=funcParams.get(i);
+                Ident need = null;
                 //判断实参结构是否符合实参的要求
-                Tool.judgeIdentType(need,give,1,0);
+                if(i<funcParams.size()){
+                    need=funcParams.get(i);
+                    Tool.judgeIdentType(need,give,1,0);
+                }
             /*
                 实参都是常数，且函数为常量函数,则编译时可以提前计算出值
              */
                 //目前检测到的实参都是常数则执行
                 canCalculate &= give.isFinal();
                 if(canCalculate&&func.isCanCalculate()){
-                    Ident ident=new Ident(give,need.getName());
+                    Ident ident=new Ident(give,need==null?"arg"+changArgsNum++:need.getName());
                     //将当前实参加入此临时作用域
                     symbolTable.addVar(ident.getName(),ident);
                     //记录实参列表
@@ -661,19 +680,19 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
                 }
             }
         }
-        //函数是常量函数，且参数都是常量，有返回值的时候计算,并将结果假如到符号表中
-        if(!canChangeParam&&func.isCanCalculate()&&canCalculate&&!res.getType().equals("void")){
-            //以前计算过就直接取值
-            if(Tool.getCompileGetReturn(func,paramList)!=null){
-                return Tool.getCompileGetReturn(func,paramList);
-            }
-            //没计算过就计算
-            else{
-                res=visitBlock(func.getBlock());
-                if(res!=null&&res.getValue()!=null&&!res.getValue().isEmpty())
-                    func.addFinalRes(paramList,res);
-            }
-        }
+//        //函数是常量函数，且参数都是常量，有返回值的时候计算,并将结果假如到符号表中
+//        if(!canChangeParam&&func.isCanCalculate()&&canCalculate&&!res.getType().equals("void")){
+//            //以前计算过就直接取值
+//            if(Tool.getCompileGetReturn(func,paramList)!=null){
+//                return Tool.getCompileGetReturn(func,paramList);
+//            }
+//            //没计算过就计算
+//            else{
+//                res=visitBlock(func.getBlock());
+//                if(res!=null&&res.getValue()!=null&&!res.getValue().isEmpty())
+//                    func.addFinalRes(paramList,res);
+//            }
+//        }
         //退出当前临时作用域
         if(!canChangeParam&&func.isCanCalculate()){
             symbolTable.removeScope();
@@ -781,12 +800,14 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
 
     @Override
     public Ident visitIfElse(CompilerParser.IfElseContext ctx) {
+        Scope parent=symbolTable.getScope();
+        parent.addIfCount();
         if(funcName!=null){
             symbolTable.getFunction(funcName).setHasIf(true);
             symbolTable.getFunction(funcName).setCanCalculate(false);
         }
-        List<CompilerParser.StmtContext> stmts=ctx.stmt();
-        for(CompilerParser.StmtContext stmt:stmts){
+        List<CompilerParser.StmtContext> list=ctx.stmt();
+        for (CompilerParser.StmtContext stmt : list) {
             visit(stmt);
         }
         return null;
@@ -794,6 +815,8 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
 
     @Override
     public Ident visitWhile(CompilerParser.WhileContext ctx) {
+        Scope parent=symbolTable.getScope();
+        parent.addWhileCount();
         visit(ctx.stmt());
         return null;
     }
@@ -806,7 +829,7 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         if(ident.isUseBang())
             throw new IllegalArgumentException("!单目运算符只支持在条件表达式中使用");
         if(ident.isFinal()){
-            Function func=symbolTable.getFunction(funcName);
+            FunctionTb func=symbolTable.getFunction(funcName);
             if(funcName!=null&&!func.isHasIf()&&func.isCanCalculate()){
                 if(ident.isArray()){
                     int index=Tool.realParamsSize(ident.getDimensionList(),ident.getRealParams());
@@ -825,11 +848,9 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
     @Override
     public Ident visitStmtBlock(CompilerParser.StmtBlockContext ctx) {
         Scope parent=symbolTable.getScope();
-        Scope scope=new Scope(parent,parent.getName()+"_"+parent.getScopes().size());
-        parent.addScope(scope.getName(),scope);
-        symbolTable.enterScope(scope);
+        addScope(parent);
         visit(ctx.block());
-        symbolTable.removeScope();
+        removeScope();
         return null;
     }
 
@@ -839,7 +860,7 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         if(ctx.exp()!=null){
             ident=visit( ctx.exp() );
             if(ident.isUseBang())
-                throw new IllegalArgumentException("!单目运算符只支持在体哦阿健表达式中使用");
+                throw new IllegalArgumentException("!单目运算符只支持在条件表达式中使用");
         }
         return ident;
     }
@@ -864,4 +885,6 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         ident.setFinal(true);
         return ident;
     }
+
+
 }
