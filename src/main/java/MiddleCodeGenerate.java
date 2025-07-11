@@ -55,17 +55,14 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     BasicBlock whileEndBlock=null;
     //while的判断语句块
     BasicBlock whileJudgeBlock=null;
-    //StmtBlock所属结构的入口块的前驱块，用于从StmtBlock的控制流的基本块中出去的时候辅助生成另外一个基本快的入口ssa映射
-    //注意它指的不是判断，而是if...else...整体的开头的前驱、while...整体的开头的前驱和Block内的内嵌作用域stmtBlock的前驱
-    BasicBlock beforeStmtBlock=null;
     //一个存放beforeStmtBlock的结构,维护beforeStmtBlock的顺序，以便正确完成变量遮罩的分析
-    ArrayList<BasicBlock> beforeStmtBlockStack=new ArrayList<>();
+    ArrayDeque<BasicBlock> beforeStmtBlockStack=new ArrayDeque<>();
     //每个stmtBlock和它的原始前驱的map
     Map<BasicBlock,BasicBlock> stmtBlockPredecessor=null;
     //while结构中判断的来自非while结构中的基本块前驱，只有一个，即原始前驱，因为break会直接跳到循环出口，加入当前被if..else包围，是不会经过If..else...出口的
     BasicBlock beforeWhileJudeBlock=null;
     //存放的时每个块对应的最新的没被变量遮蔽的标识符的对应的ssa值，即每个块的beforeCover
-    Map<BasicBlock,Map<String,Value>> beforeCoverMap=new HashMap<>();
+    ArrayDeque<Map<String,Value>> beforeCoverMap=new ArrayDeque<>();
     //当前基本块对应的最新的没被变量遮蔽的标识符的对应的ssa值
     //需要注意的是，一个函数块的出口ssa映射其实就是它出块的时候最新的ssa映射表，是BasicBlock的成员变量，和beforeCover不是同一个东西
     Map<String,Value> beforeCover=null;
@@ -82,7 +79,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //全局变量
         init(symbolTable.getGlobalVars(),false);
         fZero=llvmContext.getConstFloat(32,0.0f);
-        iZero=llvmContext.getConstInt(32,1);
+        iZero=llvmContext.getConstInt(32,0);
         this.arrayStoreWayLine=arrayStoreWayLine;
     }
 
@@ -378,7 +375,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
 
     //隐式类型转换
     public Value implicitTypeChange(LLVMType needTy,Value value){
-        if(value.getType()==needTy)
+        if(value.getType()==needTy||(value.getType() instanceof PointerType pointerType&&pointerType.getPointType()==needTy))
             return value;
         else{
             if(needTy.isFloat()){
@@ -443,7 +440,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     //计算的时候果果value对象实际上是一个指针，需要先取出他的值
     public Value dereferenceGep(Value v,String name){
         if(v instanceof GetElementPtrInst gep){
-            v= irBuilder.createLoad(gep.getSourceType(),gep,name);
+            v= irBuilder.createLoad(gep.getTargetType(),gep,name);
             ifNeedSetFunNAloca((Instruction) v);
         }
         //全局单值变量，因为全局数组返回的是指向具体元素的gep指令,而全局变量返回的是地址
@@ -584,22 +581,51 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
 
     /*
         获取后继块的初始ssa映射
-        对于continue直接跳转到循环的条件块，break直接跳转到循环的结束块以及单次循环体结束会忽略中间的if..else...的控制结构，
-        因此需要从beforeStmtBlockStack的尾部开始，逐个往前分析变量遮蔽的情况，知道找到当前块的前驱进行最后一次的变量遮蔽分析
+        continue直接跳转到循环的条件块，break直接跳转到循环的结束块以及单次循环体结束会忽略中间的if..else...的控制结构，，return会直接到达函数出口块
+        因此方法会从当前最近的stmtBlock的前驱开始，逐层处理变量遮蔽和ssa更新的情况，直到找到目标的前驱firstBeforeStmtBlock
     */
     //firstBeforeStmtBlock是目标控制结构的前驱,block是当前控制块
-    public Map<String,Value> initSSAMapping(BasicBlock firstBeforeStmtBlock,BasicBlock block){
+    public Map<String,Value> initSSAMapping(BasicBlock firstBeforeStmtBlock,BasicBlock block,boolean needSavePop){
+        ArrayDeque<BasicBlock> savePredecessor=null;
+        ArrayDeque<Map<String,Value>> saveBeforeCovers=null;
         Map<String,Value> currenSSAMap=block.getCurrentBlock();
-        for(int i=beforeStmtBlockStack.size()-1;i>=0;i--){
-            //直接前驱块
-            BasicBlock predecessor=beforeStmtBlockStack.get(i);
-            currenSSAMap=initSSAMapping(predecessor,currenSSAMap,beforeCoverMap.get(block));
-            block=predecessor;
-            if(predecessor==firstBeforeStmtBlock){
-                break;
+        //当needSavePop为true的时候，代表当前处于非正常退出情况，也就是continue、if..else...、return，此时我们需要保存存储的嵌套stmtblock原始前驱的顺序和变量遮蔽前最新ssa值表的内容，因为后续退出还要使用
+        if(needSavePop){
+            savePredecessor=new ArrayDeque<>();
+            saveBeforeCovers=new ArrayDeque<>();
+            TraverseLayerByLayer(firstBeforeStmtBlock,savePredecessor,saveBeforeCovers,currenSSAMap);
+        }
+        else
+            TraverseLayerByLayer(firstBeforeStmtBlock,currenSSAMap);
+        //由于直接的前驱块可能还要用来初始化出口块的信息，
+        currenSSAMap=initSSAMapping(beforeStmtBlockStack.peekLast(),currenSSAMap,beforeCoverMap.peekLast());
+        if(needSavePop){
+            while(!savePredecessor.isEmpty()){
+                beforeStmtBlockStack.offer(savePredecessor.pollLast());
+                beforeCoverMap.offer(saveBeforeCovers.pollLast());
             }
         }
         return currenSSAMap;
+    }
+
+    //不需要存储出栈信息情况下的逐层处理并得出正确的应提供的ssa入口映射
+    public void TraverseLayerByLayer(BasicBlock firstBeforeStmtBlock,Map<String,Value> currenSSAMap){
+        while(beforeStmtBlockStack.peekLast()!=firstBeforeStmtBlock){
+            BasicBlock predecessor=beforeStmtBlockStack.pollLast();
+            Map<String,Value> preBeforeCover=beforeCoverMap.pollLast();
+            currenSSAMap=initSSAMapping(predecessor,currenSSAMap,preBeforeCover);
+        }
+    }
+
+    //需要存储出栈信息情况下的逐层处理并得出正确的应提供的ssa入口映射
+    public void TraverseLayerByLayer(BasicBlock firstBeforeStmtBlock,ArrayDeque<BasicBlock> savePredecessor, ArrayDeque<Map<String,Value>> saveBeforeCovers,Map<String,Value> currenSSAMap){
+        while(beforeStmtBlockStack.peekLast()!=firstBeforeStmtBlock){
+            BasicBlock predecessor=beforeStmtBlockStack.pollLast();
+            Map<String,Value> preBeforeCover=beforeCoverMap.pollLast();
+            savePredecessor.offer(predecessor);
+            saveBeforeCovers.offer(preBeforeCover);
+            currenSSAMap=initSSAMapping(predecessor,currenSSAMap,preBeforeCover);
+        }
     }
 
     /*
@@ -614,16 +640,18 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
              此时（3）需要根据（2）的beforeCover、currentBlock以及（1）的currentBlock来生成入口块作用域
              由于（1）和（3）实际上处于同一个作用域，不会定义当前作用域中定义语句定义过的标识符，因此（3）的beforeCover实际上是（1）的beforeCover的发展,
              但由于每个基本快的beforeCover在基本块遍历结束的时候不应该被别的基本块影响，因此（3）的入口块会浅拷贝（1）的beforeCover
-        但上面的例子是block里面嵌套一个stmtBlock的简单情况，
+        上面的例子是block里面嵌套一个stmtBlock的简单情况，
      */
-    //根据stmtBlock的控制流上某个块的出口ssa映射preStmtBlock和它对应的变量遮罩前最新ssa值的ssa映射nowBlockBeforeCover还有当前块的一个来源currentBlockSSAMap来确认新的基本快的入口ssa
+    //当要计算一个stmtBlock的后继块（上面的（3））的其中一个来源给自己的入口ssa映射表的时候，
+    //需要此stmtBlock的直接原始前驱preStmtBlock(上面的（1）)的出口ssa映射表，
+    //需要stmtBlock的出口映射表currentBlockSSAMap还有变量遮蔽前最新ssa值表nowBlockBeforeCover
     public Map<String,Value> initSSAMapping(BasicBlock preStmtBlock,Map<String,Value> currentBlockSSAMap,Map<String,Value> nowBlockBeforeCover){
         Map<String,Value> res=new HashMap<>();
-        //遍历入口块的前驱块的ssa映射，以便忽略新定义的非变量遮蔽的标识符也加入当前生成的ssa入口映射中
+        //遍历原始前驱的ssa映射，以便忽略新定义的非变量遮蔽的标识符也加入当前生成的ssa入口映射中
         Map<String,Value> preSSAMap=preStmtBlock.getCurrentBlock();
         for(Map.Entry<String,Value> entry:preSSAMap.entrySet()){
             String key=entry.getKey();
-            //小的局部数组放在ssa里面，不用变
+            //小的局部数组放在ssa里面，不用变，因为ssa映射里面存的只是它的地址
             Value value=entry.getValue();
             if(Tool.judgeIsArray(value)){
                 res.put(key,value);
@@ -642,9 +670,9 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     }
 
     //给循环判断块的phiNode节点增加来源，因为创建的时候已经是PhiNode的形式，因此可直接添加操作数
-    public void changWhileJudgePhiNode(){
+    public void changWhileJudgePhiNode(boolean needSavePop){
         BasicBlock block=irBuilder.getBlock();
-        Map<String,Value> SSAMap=initSSAMapping(beforeWhileJudeBlock,block);
+        Map<String,Value> SSAMap=initSSAMapping(beforeWhileJudeBlock,block,needSavePop);
         whileJudgeBlock.addPhiNodeSource(block,SSAMap);
     }
 
@@ -772,7 +800,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 indices.add(visit(list.get(i)));
             }
         }
-        return irBuilder.createGep((((PointerType)address.getType()).getPointType()),address,indices,name);
+        return irBuilder.createGep((((PointerType)address.getType()).getPointType()),address,indices,function.getName(name));
     }
 
     //将不同进制的整数数转为十进制整数
@@ -806,8 +834,9 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     @Override
     public Value visitFuncDef(CompilerParser.FuncDefContext ctx) {
         FunctionTb functionTb=symbolTable.getFunction(ctx.IDENT().getText());
-        //将当前作用域调整位函数的作用域
+        //将当前作用域调整位函数的作用域,重置作用域指针
         scope=functionTb.getScope();
+        setScopeIndex(0);
         //初始化参数类型
         SmallVector<LLVMType> params=initParams(functionTb.getParams());
         //创造函数信息类
@@ -824,6 +853,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         function.initialArgument(entry);
         //创建属于新函数的存放stmtBlock的原始前驱的map
         stmtBlockPredecessor=new HashMap<>();
+        beforeCover=new HashMap<>();
         //访问函数
         visitBlock(ctx.block(),funcEndBlock);
         irBuilder.setBlock(funcEndBlock);
@@ -893,16 +923,20 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
 
     //此处返回的是if..else..执行完毕后将要跳转到的基本块
     public void visitIfElse(CompilerParser.IfElseContext ctx,BasicBlock end) {
-        beforeStmtBlock=irBuilder.getBlock();
-        beforeStmtBlockStack.add(beforeStmtBlock);
+        BasicBlock beforeStmtBlock=irBuilder.getBlock();
+        //增加嵌套的前驱块和其对应的嵌套ssa
+        beforeStmtBlockStack.offer(beforeStmtBlock);
+        beforeCoverMap.offer(beforeCover);
         List<CompilerParser.StmtContext> list=ctx.stmt();
         int size=list.size();
         //存储上一层if..else..的出口块，因为当前if..else..会生成新的出口块，生成完换回来就好
         BasicBlock store=ifEndBlock;
         BasicBlock ifTrue=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
+        ifTrue.initSSAMapping(beforeStmtBlock.getCurrentBlock());
         BasicBlock ifFalse=null;
         if(size>1){
             ifFalse=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
+            ifFalse.initSSAMapping(beforeStmtBlock.getCurrentBlock());
         }
         //创建出口块
         ifEndBlock=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
@@ -919,8 +953,8 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         irBuilder.createBr(end);
         //恢复状态
         ifEndBlock=store;
-        beforeStmtBlockStack.removeLast();
-        beforeStmtBlock=beforeStmtBlockStack.getLast();
+        beforeStmtBlockStack.pollLast();
+        beforeCoverMap.pollLast();
     }
 
     //while条件为假和break都会跳转到新的whileEndBlock块，即while的出口，return语句会直接跳转到函数的出口快，continue会跳转到当前while的whileJudgeBlock，即while条件的判断块
@@ -929,18 +963,20 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         BasicBlock preWhileEndBlock=whileEndBlock;
         BasicBlock preWhileJudge=whileJudgeBlock;
         BasicBlock preWhilePredecessor=beforeWhileJudeBlock;
-        beforeStmtBlock=irBuilder.getBlock();
-        beforeStmtBlockStack.add(beforeStmtBlock);
-        beforeWhileJudeBlock=beforeStmtBlock;
+        BasicBlock stmtPredecessor=irBuilder.getBlock();
+        beforeCoverMap.offer(beforeCover);
+        beforeStmtBlockStack.offer(stmtPredecessor);
+        beforeWhileJudeBlock=stmtPredecessor;
         BasicBlock judge=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
         irBuilder.createBr(judge);
         whileJudgeBlock=judge;
         //while的判断快需要特殊对待，对于前驱块的出口映射需要要全部变成PhiNode指令，以方便后续插入来源块和值，后续也可以尝试只有一个来源的时候优化？
-        initWhileJudge(whileJudgeBlock,beforeStmtBlock);
+        initWhileJudge(whileJudgeBlock,stmtPredecessor);
         BasicBlock ifTrue=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
         //创建出口块并初始化它的ssa映射，因为当前判断条件快是一开始就创建phinode节点，因此直接使用即可
         whileEndBlock=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
         whileEndBlock.initSSAMapping(judge.getCurrentBlock());
+        ifTrue.initSSAMapping(judge.getCurrentBlock());
         //访问条件判断块
         visitCond(ctx.cond(),ifTrue,whileEndBlock);
         //访问循环体
@@ -956,12 +992,8 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         whileJudgeBlock=preWhileJudge;
         whileEndBlock=preWhileEndBlock;
         beforeWhileJudeBlock=preWhilePredecessor;
-        beforeStmtBlockStack.removeLast();
-        if(beforeStmtBlockStack.isEmpty()){
-            beforeStmtBlock=null;
-        }
-        else
-            beforeStmtBlock=beforeStmtBlockStack.getLast();
+        beforeStmtBlockStack.pollLast();
+        beforeCoverMap.pollLast();
     }
 
     /*
@@ -976,28 +1008,15 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //记录旧信息
         int preSubScope=getScopeIndex();//当前应当访问的子作用域的索引
         Scope preScope=scope;//当前作用域
-        BasicBlock preBlock=irBuilder.getBlock();
+        BasicBlock block=irBuilder.getBlock();
         beforeCover=new HashMap<>();//StmtBlock入口基本块的beforeCoverMap
-        //此时需要根据当前所处基本块的出口ssa映射生成即将访问的StmtBlock的初始ssa映射,此时直接浅拷贝preBlock的出口SSA映射就行,
-        // 对于while的stmtBlock入口快，虽然它不能定义标识符，但是它的前驱块后续一般会增加，需要设置成phiNode节点，
-        //因此它的stmtBlock比较特殊，需要依赖条件判断来建立入口ssa映射
-        if(beforeWhileJudeBlock==beforeStmtBlock)
-            preBlock.initSSAMapping(whileJudgeBlock.getCurrentBlock());
-        else
-            preBlock.initSSAMapping(beforeStmtBlock.getCurrentBlock());
         //进入子作用域的符号表
         scope=scope.getScope(preSubScope);
         //访问StmtBlock的内容
         visitBlock(ctx.block(),nextBlock);
         //存储当前的StmtBlock最后一个控制流上最后一个基本块，也就是irBuilder当前的基本块(入口块和出口块对应的基本基本块可能是同一个基本块，当前讲的是逻辑上的入口块和出口块)
         BasicBlock lastBlock=irBuilder.getBlock();
-        beforeCoverMap.put(lastBlock,beforeCover);
-        //改变下一个作用域的ssa映射
-        //由于while的末尾块需要返回到条件判断，已经统一处理过了不用再处理
-        if(nextBlock!=whileEndBlock){
-            irBuilder.createBr(nextBlock);
-            irBuilder.setBlock(nextBlock);
-            /*
+        /*
              当前的stmtBlock，它可能是:
                                 1)if..else..的其中一个stmtBlock，
                                 2)也可能是while的stmtBlock
@@ -1006,31 +1025,33 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                                 1)if...else...的统一出口块
                                 2)while...的统一出口块
                                 3)Block中嵌套的stmtBlock的下一个基本块
-            */
+        */
+        //改变下一个作用域的ssa映射
+        //由于while的末尾块需要返回到条件判断，已经统一处理过了不用再处理
+        //只要出口块不是while结构的出口块，可以直接设置和改变其ssa信息，因为while结构访问完循环体后应该回到条件判断，而函数出口块不会作为stmtBlock的nextBlock
+        //此条件下主要使用于if...else..出口块，还有嵌套作用域的出口块
+        if(nextBlock!=whileEndBlock){
+            irBuilder.createBr(nextBlock);
+            irBuilder.setBlock(nextBlock);
             if(nextBlock.getCurrentBlock().isEmpty()){
             /*对于下一个块的初始ssa映射（String->Value的关系，即BasicBlock的currentBlock成员）,会依赖前驱块的出口块ssa映射和前驱块的前驱块的出口块ssa映射
                 访问完内嵌作用域的时候，需要根据新的block的出口ssa映射中的ssa的键对应的标识符是否是新的block的新定义的同名变量和新定义的变量，对进行不同的操作，以确保下一个块能获取正确的初始ssa映射
                 对于新的block的出口ssa映射生成步骤：
-                    （1）查看StmBlock的出口块ssa映射，对于这些映射：
-                            1）如果是StmBlock新定义的同名标识符，即是变量遮罩的情况，
-                                此时新Block块对应的ssa值应该会退到stmtBlock的前驱块中此标识符的ssa值状态，
-                                也就是将标识符->StmtBlock的前驱块中此标识符的ssa映射值加入到当前新block的ssa映射中
-                            2）如果是StmBlock的新定义的变量，应当直接忽略
-                    （2）查看StmBlock的前驱块的出口映射表，对于这些映射：
-                            1）如果当前新的Block的ssa映射中不存在此标识符：直接加入
-                            2）如果当前新的Block的ssa映射中存在此标识符，忽略，因为此时新的block的ssa已经是他在StmtBlock更新过后最新版本的ssa映射值
+                    遍历StmBlock的前驱块的出口映射表，对于这些映射：
+                        1）如果当前新的Block的变量遮蔽前最新ssa值表beforeCover含有此标识符，则说明当前块重新定义了此标识符，此时beforeCover中此表示负对应的值时需要的ssa值
+                        2）如果beforeCover没有当前标识符，则说明当前块中出口映射currentBlock中此键对应的值就是所需要的ssa值
             */
-                nextBlock.setCurrentBlock(initSSAMapping(beforeStmtBlock,lastBlock.getCurrentBlock(),beforeCover));
+                nextBlock.setCurrentBlock(initSSAMapping(beforeStmtBlockStack.peekLast(),lastBlock.getCurrentBlock(),beforeCoverMap.peekLast()));
             }
             else{
                 //当nextBlock的ssa映射不为空，说明它是有多个前驱，已经有前去块为他初始化过一次或者多次，因此我们需要根据当前提供的ssa映射结合目前nextBlock的ssa映射，生成phiNode指令或者修改旧的phiNode指令的操作数
-                nextBlock.initSSAMapping(irBuilder,function,lastBlock,initSSAMapping(beforeStmtBlock,lastBlock.getCurrentBlock(),beforeCover));
+                nextBlock.initSSAMapping(irBuilder,function,lastBlock,initSSAMapping(beforeStmtBlockStack.peekLast(),lastBlock.getCurrentBlock(),beforeCoverMap.peekLast()));
             }
         }
         else {
             irBuilder.createBr(whileJudgeBlock);
             //修改循环判断块的PhiNode
-            changWhileJudgePhiNode();
+            changWhileJudgePhiNode(false);
             irBuilder.setBlock(whileJudgeBlock);
         }
         //恢复信息
@@ -1051,7 +1072,6 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     //此end代表当前控制结构的出口块或者所处Block的下一个基础块，比如说if...else...的出口块，while..的出口块，注意出口块只进行phiNode节点的创建，如果是end是函数出口块会由一个返回值指令，但都在if..else..,while..,FuncDef的访问方法中实现对出口快的操作
     public void visitBlock(CompilerParser.BlockContext ctx,BasicBlock end) {
         BasicBlock nextBlock = null;
-        Map<String,Value> continueBeforeCover=null;
         //对于内嵌作用域的前驱，用于维护作用中不同块的变量遮蔽前最新SSA，也就是beforeCover
         List<CompilerParser.BlockItemContext> list = ctx.blockItem();
         for (CompilerParser.BlockItemContext item : list) {
@@ -1061,24 +1081,19 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 if (stmt instanceof CompilerParser.StmtBlockContext||stmt instanceof CompilerParser.IfElseContext || stmt instanceof CompilerParser.WhileContext) {
                     //进入内嵌块的话会吧当所属块设置为的beforeStmtBlock,并加入beforeStmtBlockStack中,并在访问完之后取出
                     if(stmt instanceof CompilerParser.StmtBlockContext){
-                        //要到新块的时候把当前基本块的beforeCover保存，为防止嵌套作用域之后的基本块的变量定义影响当前块的遮罩前最新ssa映射，采用浅拷贝当前beforeCover存储，stmtBlock后继续使用beforeCover即可
-                        beforeCoverMap.put(irBuilder.getBlock(),new HashMap<>(beforeCover));
-                        continueBeforeCover=beforeCover;
-                        //新的stmtBlock有自己的作用域，因此要建立新的beforeCover
-                        beforeCover=new HashMap<>();
+                        //要到新块的时候把当前基本块的beforeCover保存，stmtBlock后继续将浅拷贝beforeCover生成新对象然后使用即可
+                        beforeCoverMap.offer(beforeCover);
+                        //增加嵌套的前驱块
+                        BasicBlock block=irBuilder.getBlock();
+                        beforeStmtBlockStack.offer(block);
                         BasicBlock next=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()), function, end);
                         irBuilder.createBr(next);
-                        beforeStmtBlock=irBuilder.getBlock();
-                        beforeStmtBlockStack.add(beforeStmtBlock);
+                        irBuilder.setBlock(next);
+                        next.initSSAMapping(block.getCurrentBlock());
                     }
                     nextBlock = irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()), function, end);
                     visitStmt(stmt, nextBlock);
                     irBuilder.setBlock(nextBlock);
-                    if(stmt instanceof CompilerParser.StmtBlockContext){
-                        beforeStmtBlockStack.removeLast();
-                        beforeStmtBlock=beforeStmtBlockStack.getLast();
-                        beforeCover=continueBeforeCover;
-                    }
                 }
                 //如果出现break和continue，那么当前结构和嵌套当前结构的一系列结构中一定有一个是while结构
                 else if(stmt instanceof CompilerParser.BreakContext||stmt instanceof CompilerParser.ContinueContext||stmt instanceof CompilerParser.ReturnContext) {
@@ -1089,6 +1104,10 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 }
                 else
                     visit(item);
+                if(stmt instanceof CompilerParser.StmtBlockContext stmtBlock){
+                    beforeStmtBlockStack.pollLast();
+                    beforeCoverMap.pollLast();
+                }
             }
             else{
                 visit(item);
@@ -1128,7 +1147,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         String name=ctx.lVal().IDENT().getText();
         Value left=visitLVal(ctx.lVal());
         Ident ident=scope.getIdent(name);
-        Value value=implicitTypeChange(getBaseType(ident.getType()),visitExp(ctx.exp(),name));
+        Value value=implicitTypeChange(getBaseType(ident.getType()),dereferenceGep(visitExp(ctx.exp(),name),function.getName(name)));
         BasicBlock block=irBuilder.getBlock();
         if(!ident.isArray()&&!ident.getIsGlobal()&&(block.getSSA(name)!=null||ident.getAddress()==null||!(left instanceof Instruction))){
             block.addSSA(name,value);
@@ -1224,7 +1243,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
 
     //循环出口块会根据当前循环出口块的前驱的个数生成和调整phiNode
     public void visitBreak() {
-        Map<String,Value> map=initSSAMapping(beforeWhileJudeBlock,irBuilder.getBlock());
+        Map<String,Value> map=initSSAMapping(beforeWhileJudeBlock,irBuilder.getBlock(),true);
         //生成跳转指令到while的出口块
         Instruction instruction=irBuilder.createBr(whileEndBlock);
         irBuilder.getBlock().setTerminator(instruction);
@@ -1245,7 +1264,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         Instruction instruction=irBuilder.createBr(whileJudgeBlock);
         irBuilder.getBlock().setTerminator(instruction);
         //修改循环判断块的PhiNode
-        changWhileJudgePhiNode();
+        changWhileJudgePhiNode(true);
     }
 
     public void visitCond(CompilerParser.CondContext ctx, BasicBlock ifTrue, BasicBlock ifFalse) {
@@ -1347,11 +1366,11 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         FunctionTb functionTb=symbolTable.getFunction(functionName);
         Instruction instruction;
         if(ctx.funcRParams()==null){
-            instruction= irBuilder.createFunctionCall(callFunction,initialName==null?String.valueOf(function.getTempCounter()):initialName);
+            instruction= irBuilder.createFunctionCall(callFunction,initialName==null?String.valueOf(function.getTempCounter()):function.getName(initialName));
             return instruction;
         }
         else {
-            instruction=visitFuncRParams(ctx.funcRParams().exp(),functionTb.getParams(),callFunction,initialName);
+            instruction=visitFuncRParams(ctx.funcRParams().exp(),functionTb.getParams(),callFunction,initialName==null?String.valueOf(function.getTempCounter()):function.getName(initialName));
         }
         ifNeedSetFunNAloca(instruction);
         return instruction;
@@ -1400,7 +1419,8 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                     //降维处理，让传过来的地址偏移0位，得到它的第一个子元素的地址
                     SmallVector<Value> indices=new SmallVector<>(1);
                     indices.add(iZero);
-                    value=irBuilder.createGep(((PointerType)value.getType()).getPointType(),value,indices,String.valueOf(function.getTempCounter()));
+                    //数组降维的时候类型要去它的当前指向数组的子元素类型，gep指令创建是会自动包装成指针
+                    value=irBuilder.createGep(((ArrayType)((PointerType)value.getType()).getPointType()).getElementType(),value,indices,String.valueOf(function.getTempCounter()));
                     ifNeedSetFunNAloca((Instruction) value);
                 }
                 //单值变量检查是不是地址，是的话需要调用load指令取值
@@ -1447,7 +1467,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             if(ident.isArray()){
                 SmallVector<Value> indices=getVisitArrayIndices(exps,0);
                 Value address=ident.getIsGlobal()?ident.getAddress():(ident.isBigArray()?ident.getAddress():block.getSSA(name));
-                Instruction instruction= irBuilder.createGep(ident.getIrTy(),address,indices,name);
+                Instruction instruction= irBuilder.createGep(ident.getIrTy(),address,indices,function.getName(name));
                 ifNeedSetFunNAloca(instruction);
                 return instruction;
             }

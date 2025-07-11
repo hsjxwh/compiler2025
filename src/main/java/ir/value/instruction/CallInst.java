@@ -3,6 +3,7 @@ package ir.value.instruction;
 import ir.SmallVector;
 import ir.identity.Opcode;
 import ir.type.FunctionType;
+import ir.type.LLVMType;
 import ir.value.BasicBlock;
 import ir.value.Value;
 import ir.value.function.Function;
@@ -42,8 +43,11 @@ public class CallInst extends Instruction{
             for(int i=0;i<args.getSize();i++){
                 Value v=args.getElement(i);
                 if(i<fixed){
-                    if(v.getType()==functionType.getParam(i+1))
+                    LLVMType need=functionType.getParam(i+1);
+                    if(v.getType()==need)
                         initOperand(v,i+1);
+                    else
+                        throw new IllegalArgumentException("参数类型不匹配");
                 }
                 else{
                     if(!v.type.isFirstClassType())

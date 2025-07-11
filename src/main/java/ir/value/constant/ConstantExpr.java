@@ -113,7 +113,7 @@ public class ConstantExpr extends Constant {
         if(GetElementPtrInst.getIndexedType(constant.getType(),vector)==null)
             throw new IllegalArgumentException("索引非法");
         //resultType是指针PointerType类型,是基指针指向的类型
-        LLVMType resultType=GetElementPtrInst.getGEPReturnType(constant,vector);
+        LLVMType resultType=GetElementPtrInst.getIndexedType(constant.getType(),vector);
         return new GetElementPtrConstantExpr(type,constant,vector,resultType);
     }
 

@@ -133,7 +133,11 @@ public final class SmallVector<T>{
         return elementsCapacity;
     }
 
-    public Object[] getContains() {
-        return contains;
+    public Value[] getContains(){
+        Value[] values=new Value[size];
+        for(int i=0;i<size;i++){
+            values[i]=(Value) contains[i];
+        }
+        return values;
     }
 }

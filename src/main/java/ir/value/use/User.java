@@ -48,11 +48,8 @@ public class User extends Value {
     //在子类中初始化当前user的操作列表,此方法中操作数初始长度和v数组长度相同
     //此方法会利用value对象新建新的use列表
     public void initOperand(Value[] v,int index) {
-        if(v.length!=numberUseOperate){
-            throw new IllegalArgumentException("v.length != numberUseOperate");
-        }
-        for(int i=index;i<v.length+index;i++){
-            initOperand(v[i],i);
+        for(int i=0;i<v.length;i++){
+            initOperand(v[i],i+index);
         }
     }
 

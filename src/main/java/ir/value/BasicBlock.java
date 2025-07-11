@@ -332,7 +332,7 @@ public final class BasicBlock extends Value {
         }
     }
 
-    //仅有一个前驱块的时候，用来初始化当前块的ssa映射
+    //用来初始化当前块的ssa映射
     public void initSSAMapping(Map<String,Value> map){
         this.currentBlock=new HashMap<>(map);
     }

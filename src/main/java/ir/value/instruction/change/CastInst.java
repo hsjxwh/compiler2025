@@ -71,8 +71,12 @@ public class CastInst extends UnaryInstruction {
             case Opcode.ZExt, Opcode.SExt -> source.isInteger() && target.isInteger() && sourceBitNum < targetBitNum;
             //浮点截断
             case Opcode.FPTrunc->source.isFPOrDP()&&target.isFPOrDP() && sourceBitNum > targetBitNum;
+            //浮点扩展
             case  Opcode.FPExt -> source.isFPOrDP()&&target.isFPOrDP() && sourceBitNum < targetBitNum;
+            //整型转浮点
             case Opcode.IntToFP -> source.isInteger()  && target.isFloat();
+            //浮点转整数
+            case Opcode.FPToInt -> source.isFloat() && target.isInteger();
             case Opcode.BitCast -> {
                 if (source.isPointerType() && target.isPointerType())
                     yield true;

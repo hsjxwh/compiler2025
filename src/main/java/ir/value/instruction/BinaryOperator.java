@@ -40,13 +40,13 @@ public class BinaryOperator extends Instruction{
     public String printInform(){
         Value left=getOperand(0);
         Value right=getOperand(1);
-        if((left instanceof LoadInst||left instanceof PHINode)&&(right instanceof LoadInst||right instanceof PHINode)) {
+        if(left instanceof Instruction&&right instanceof Instruction) {
             return "%"+getName()+" = "+ Opcode.getOperate(getOpcode())+" "+left.getType().printInform()+" %"+left.getName()+", %"+right.getName();
         }
-        else if(left instanceof LoadInst||left instanceof PHINode) {
+        else if(left instanceof Instruction) {
             return "%"+getName()+" = "+ Opcode.getOperate(getOpcode())+" "+left.getType().printInform()+" %"+left.getName()+", "+right.printInform();
         }
-        else if(right instanceof LoadInst||right instanceof PHINode) {
+        else if(right instanceof Instruction) {
             return "%"+getName()+" = "+ Opcode.getOperate(getOpcode())+" "+left.getType().printInform()+" "+left.printInform()+", %"+right.getName();
         }
         else {

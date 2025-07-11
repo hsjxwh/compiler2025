@@ -7,6 +7,7 @@ import ir.type.LLVMType;
 import ir.type.PointerType;
 import ir.value.BasicBlock;
 import ir.value.Value;
+import ir.value.function.Argument;
 import ir.value.instruction.store.LoadInst;
 
 //GEP类型指令，计算一个内存地址，此GEP类型指令在函数体内，动态计算地址，索引可以是变量
@@ -36,22 +37,33 @@ public class GetElementPtrInst extends Instruction{
 
     GetElementPtrInst(LLVMType type, Value value, SmallVector<Value> vector, String name, Instruction insertBefore){
         //+1的原因是个数一个基指针加多个索引
-        super(getGEPReturnType(value,vector),Opcode.GetElementPtr,1+vector.getSize(),insertBefore);
+        super(getGEPReturnType(value),Opcode.GetElementPtr,vector.getSize()+1,insertBefore);
         sourceType=type;
         targetType=getIndexedType(type, vector);
         init(value,vector,name);
     }
 
     GetElementPtrInst(LLVMType type, Value value, SmallVector<Value> vector, String name, BasicBlock block){
-        super(getGEPReturnType(value,vector),Opcode.GetElementPtr,1+vector.getSize(),block);
+        super(getGEPReturnType(value),Opcode.GetElementPtr,1+vector.getSize(),block);
         sourceType=type;
         targetType=getIndexedType(type, vector);
         init(value,vector,name);
     }
 
+//    GetElementPtrInst( Value value, SmallVector<Value> vector, String name, BasicBlock block){
+//        super(getGEPReturnType(value),Opcode.GetElementPtr,vector.getSize(),block);
+//        sourceType=((PointerType)value.getType()).getPointType();
+//        targetType=getIndexedType(type, vector);
+//        init(value,vector,name);
+//    }
+
     //获取中条指令的返回值类型，gep指令必须返回指针类型
-    public static LLVMType getGEPReturnType(Value value,SmallVector<Value> list){
+    public static LLVMType getGEPReturnType(Value value){
         LLVMType type = value.getType();
+        if(value instanceof GetElementPtrInst getElementPtrInst){
+            type=type.getLlvmContext().getPointerType(((ArrayType)getElementPtrInst.getSourceType()).getElementType());
+            return type;
+        }
         if(!(type instanceof PointerType))
             throw new IllegalArgumentException("GEP指令的返回值需要是指针类类型");
         return type;
@@ -81,7 +93,8 @@ public class GetElementPtrInst extends Instruction{
 
     void init(Value value,SmallVector<Value> vector,String name){
         initOperand(value,0);
-        initOperand((Value[]) (vector.getContains()),1);
+        Value[] values=vector.getContains();
+        initOperand(values,1);
         setName(name);
     }
 
@@ -92,6 +105,7 @@ public class GetElementPtrInst extends Instruction{
     public static GetElementPtrInst create(LLVMType type,Value ptr,SmallVector<Value> vector,String name,BasicBlock insertAtEnd){
         return new GetElementPtrInst(type,ptr,vector,name,insertAtEnd);
     }
+
 
     public LLVMType getSourceType() {
         return sourceType;
@@ -109,7 +123,7 @@ public class GetElementPtrInst extends Instruction{
             value=getOperand(i);
             stringBuilder.append(value.getType().printInform());
             stringBuilder.append(" ");
-            if(value instanceof LoadInst||value instanceof PHINode)
+            if(value instanceof Instruction)
                 stringBuilder.append("%").append(value.getName());
             else
                 stringBuilder.append(value.printInform());

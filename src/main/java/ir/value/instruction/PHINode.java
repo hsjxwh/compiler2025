@@ -43,7 +43,7 @@ public class PHINode extends Instruction{
     @Override
     public String printInform() {
         StringBuilder stringBuilder = new StringBuilder();
-        stringBuilder.append("%").append(getName()).append(" = ").append(getType().printInform()).append(" ");
+        stringBuilder.append("%").append(getName()).append(" =  phi ").append(getType().printInform()).append(" ");
         Value[] values=getOperandValuesList();
         for(int i=0;i<values.length;i+=2){
             Value value=values[i+1];
