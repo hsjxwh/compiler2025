@@ -175,6 +175,15 @@ public final class BasicBlock extends Value {
         return predecessors;
     }
 
+    //将当前块删除，并更新它所处的链表，并按需要更新所需要的头尾节点；
+    public void removeFromFunc(){
+        if(preBlock!=null)
+            preBlock.nextBlock=nextBlock;
+        if(nextBlock!=null)
+            nextBlock.preBlock=preBlock;
+        parent.updateHeadOrTail(this);
+    }
+
     //判断当前块的前驱是都只有n个前驱，需要注意前驱不能是相同的
     public boolean hasNPredecessors(int n){
         int predecessorCount=0;
@@ -276,6 +285,8 @@ public final class BasicBlock extends Value {
 
     //从基本块中移除当前节点
     public void removeInstruction(Instruction instruction) {
+        if(instruction==null)
+            return;
         if(instruction.getParent()==this)
             instruction.removeInstruction();
     }

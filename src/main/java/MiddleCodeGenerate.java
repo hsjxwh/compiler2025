@@ -83,6 +83,25 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         this.arrayStoreWayLine=arrayStoreWayLine;
     }
 
+    //更新后继块的信息，比如if...else...的合并块和block嵌套的stmtBlcok的后继块
+    //其中lastBlock刚处理完的块，nextBlock是我需要给他提供ssa入口映射的后继块
+    public void updateNextBlockSSA(BasicBlock nextBlock,BasicBlock lastBlock){
+        if(nextBlock.getCurrentBlock().isEmpty()){
+            /*对于下一个块的初始ssa映射（String->Value的关系，即BasicBlock的currentBlock成员）,会依赖前驱块的出口块ssa映射和前驱块的前驱块的出口块ssa映射
+                访问完内嵌作用域的时候，需要根据新的block的出口ssa映射中的ssa的键对应的标识符是否是新的block的新定义的同名变量和新定义的变量，对进行不同的操作，以确保下一个块能获取正确的初始ssa映射
+                对于新的block的出口ssa映射生成步骤：
+                    遍历StmBlock的前驱块的出口映射表，对于这些映射：
+                        1）如果当前新的Block的变量遮蔽前最新ssa值表beforeCover含有此标识符，则说明当前块重新定义了此标识符，此时beforeCover中此表示负对应的值时需要的ssa值
+                        2）如果beforeCover没有当前标识符，则说明当前块中出口映射currentBlock中此键对应的值就是所需要的ssa值
+            */
+            nextBlock.setCurrentBlock(initSSAMapping(beforeStmtBlockStack.peekLast(),lastBlock.getCurrentBlock(),beforeCoverMap.peekLast()));
+        }
+        else{
+            //当nextBlock的ssa映射不为空，说明它是有多个前驱，已经有前去块为他初始化过一次或者多次，因此我们需要根据当前提供的ssa映射结合目前nextBlock的ssa映射，生成phiNode指令或者修改旧的phiNode指令的操作数
+            nextBlock.initSSAMapping(irBuilder,function,lastBlock,initSSAMapping(beforeStmtBlockStack.peekLast(),lastBlock.getCurrentBlock(),beforeCoverMap.peekLast()));
+        }
+    }
+
     //如果函数名代表库函数，初始化对应库函数
     Function initLibFunction(String functionName){
         Function func;
@@ -683,6 +702,15 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             irBuilder.createReturn();
         }
         SmallVector<BasicBlock> predecessors=funcEndBlock.getAllPredecessors();
+        if(predecessors.getSize()==1){
+            BranchInst branchInst=(BranchInst)predecessors.getElement(0).getTerminator();
+            Value value=branchInst.getValue();
+            if(value==null){
+                throw new IllegalArgumentException("有路径没有返回值");
+            }
+            irBuilder.createReturn(value);
+            return;
+        }
         irBuilder.setBlock(funcEndBlock);
         PHINode phiNode=(PHINode) irBuilder.createPhiNode(returnTy,"result");
         predecessors.createPhiNode(MyFunctionInterface.createProcessor(block->{
@@ -932,25 +960,31 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //存储上一层if..else..的出口块，因为当前if..else..会生成新的出口块，生成完换回来就好
         BasicBlock store=ifEndBlock;
         BasicBlock ifTrue=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
+        //创建出口块
+        ifEndBlock=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
         ifTrue.initSSAMapping(beforeStmtBlock.getCurrentBlock());
         BasicBlock ifFalse=null;
         if(size>1){
             ifFalse=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
             ifFalse.initSSAMapping(beforeStmtBlock.getCurrentBlock());
         }
-        //创建出口块
-        ifEndBlock=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
-        visitCond(ctx.cond(),ifTrue,ifFalse==null?ifEndBlock:ifFalse);
-        if(ifFalse==null){
+        else{
             ifEndBlock.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
         }
+        visitCond(ctx.cond(),ifTrue,ifFalse==null?ifEndBlock:ifFalse);
         for(int i=0;i<size;i++){
             irBuilder.setBlock(i==0?ifTrue:ifFalse);
             visitStmt(list.get(i),ifEndBlock);
         }
-        irBuilder.setBlock(ifEndBlock);
-        end.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
-        irBuilder.createBr(end);
+        //如果结束块没有出口，说明都异常退出，删除统一结束块
+        if(ifEndBlock.hasNPredecessorsOrMore(1)){
+            irBuilder.setBlock(ifEndBlock);
+            end.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
+            ifEndBlock.setTerminator(irBuilder.createBr(end));
+        }
+        else{
+            ifEndBlock.removeFromFunc();
+        }
         //恢复状态
         ifEndBlock=store;
         beforeStmtBlockStack.pollLast();
@@ -1030,29 +1064,19 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //由于while的末尾块需要返回到条件判断，已经统一处理过了不用再处理
         //只要出口块不是while结构的出口块，可以直接设置和改变其ssa信息，因为while结构访问完循环体后应该回到条件判断，而函数出口块不会作为stmtBlock的nextBlock
         //此条件下主要使用于if...else..出口块，还有嵌套作用域的出口块
-        if(nextBlock!=whileEndBlock){
-            irBuilder.createBr(nextBlock);
-            irBuilder.setBlock(nextBlock);
-            if(nextBlock.getCurrentBlock().isEmpty()){
-            /*对于下一个块的初始ssa映射（String->Value的关系，即BasicBlock的currentBlock成员）,会依赖前驱块的出口块ssa映射和前驱块的前驱块的出口块ssa映射
-                访问完内嵌作用域的时候，需要根据新的block的出口ssa映射中的ssa的键对应的标识符是否是新的block的新定义的同名变量和新定义的变量，对进行不同的操作，以确保下一个块能获取正确的初始ssa映射
-                对于新的block的出口ssa映射生成步骤：
-                    遍历StmBlock的前驱块的出口映射表，对于这些映射：
-                        1）如果当前新的Block的变量遮蔽前最新ssa值表beforeCover含有此标识符，则说明当前块重新定义了此标识符，此时beforeCover中此表示负对应的值时需要的ssa值
-                        2）如果beforeCover没有当前标识符，则说明当前块中出口映射currentBlock中此键对应的值就是所需要的ssa值
-            */
-                nextBlock.setCurrentBlock(initSSAMapping(beforeStmtBlockStack.peekLast(),lastBlock.getCurrentBlock(),beforeCoverMap.peekLast()));
+        if(lastBlock.getTerminator()==null&&lastBlock!=nextBlock){
+            if(nextBlock!=whileEndBlock){
+                irBuilder.createBr(nextBlock);
+                irBuilder.setBlock(nextBlock);
+                //更新后继块信息
+                updateNextBlockSSA(nextBlock,lastBlock);
             }
             else{
-                //当nextBlock的ssa映射不为空，说明它是有多个前驱，已经有前去块为他初始化过一次或者多次，因此我们需要根据当前提供的ssa映射结合目前nextBlock的ssa映射，生成phiNode指令或者修改旧的phiNode指令的操作数
-                nextBlock.initSSAMapping(irBuilder,function,lastBlock,initSSAMapping(beforeStmtBlockStack.peekLast(),lastBlock.getCurrentBlock(),beforeCoverMap.peekLast()));
+                irBuilder.createBr(whileJudgeBlock);
+                //修改循环判断块的PhiNode
+                changWhileJudgePhiNode(false);
+                irBuilder.setBlock(whileJudgeBlock);
             }
-        }
-        else {
-            irBuilder.createBr(whileJudgeBlock);
-            //修改循环判断块的PhiNode
-            changWhileJudgePhiNode(false);
-            irBuilder.setBlock(whileJudgeBlock);
         }
         //恢复信息
         scope=preScope;
@@ -1114,11 +1138,28 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             }
         }
         //while循环的出口块的前一个块应该指向判断节点.if...else...出口块会在stmtBlock方法处理,函数出口块在函数统一处理
+        //当只有一个前驱的时候，需要判断一下里面有没有指令，
+        if(nextBlock.hasNPredecessors(1)){
+            //有可能是一个没有指令空快，只是需要吧它消除，并将指向它的块的终结跳转指令消除
+            //没有指令说明是个空快且只有一个前驱，那么直接移除
+            if(nextBlock.head==null){
+                BasicBlock predecessor=nextBlock.getSinglePredecessor();
+                if(predecessor!=null){
+                    predecessor.removeInstruction(predecessor.getTerminator());
+                    irBuilder.setBlock(predecessor);
+                    predecessor.setTerminator(irBuilder.createBr(end));
+                }
+                nextBlock.removeFromFunc();
+                irBuilder.setBlock(end);
+                updateNextBlockSSA(end,predecessor);
+            }
+        }
         if(end==funcEndBlock){
             //跳转到函数结尾
             irBuilder.getBlock().setTerminator(irBuilder.createBr(funcEndBlock));
             end.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
         }
+
     }
 
     public void visitStmt(CompilerParser.StmtContext ctx,BasicBlock nextBlock) {
@@ -1127,16 +1168,20 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             case CompilerParser.IfElseContext context->visitIfElse(context, nextBlock);
             case CompilerParser.WhileContext context -> visitWhile(context, nextBlock);
             default->{
-                //但是简单的stmt语句而没有新的StmtBlock，其实就是相同的作用域，但在控制流上表现为新的一个基本块
-                BasicBlock block=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,nextBlock);
-                block.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
-                irBuilder.createBr(block);
-                irBuilder.setBlock(block);
                 switch (ctx) {
                     case CompilerParser.BreakContext breakContext -> visitBreak();
                     case CompilerParser.ContinueContext continueContext -> visitContinue();
                     case CompilerParser.ReturnContext context -> visitReturn(context);
-                    default -> visit(ctx);
+                    default -> {
+                        visit(ctx);
+                        //只有一句表达式的时候我们需要设置跳转到下一个目标块，并对其入口ssa映射进行对应操作，为空浅拷贝，否则创建phinode
+                        //和if(nextBlock!=whileEndBlock)类似
+                        BasicBlock lastBlock=irBuilder.getBlock();
+                        lastBlock.setTerminator(irBuilder.createBr(nextBlock));
+                        irBuilder.setBlock(nextBlock);
+                        //更新后继块信息
+                        updateNextBlockSSA(nextBlock,lastBlock);
+                    }
                 }
             }
         }

@@ -114,6 +114,18 @@ public class Function extends GlobalValue {
 //        return ident.getAddress();
 //    }
 
+    //如果当前要删除的块是头尾节点，更新
+    public void updateHeadOrTail(BasicBlock block){
+        if(tail==block&&head==block){
+            tail=null;
+            head=null;
+        }
+        else if(head==block)
+            head=head.nextBlock;
+        else if(tail==block)
+            tail=tail.preBlock;
+    }
+
     //在target前插入block，仅改变链表关系，不改变def-use链
     public void addBlockBefore(BasicBlock block, BasicBlock target) {
         block.preBlock=target.preBlock;
@@ -194,7 +206,7 @@ public class Function extends GlobalValue {
             }
         }
         stringBuilder.append("){");
-        System.out.println(stringBuilder.toString());
+        System.out.println(stringBuilder);
         BasicBlock waitToPrint=head;
         while(waitToPrint!=null){
             waitToPrint.printInform();

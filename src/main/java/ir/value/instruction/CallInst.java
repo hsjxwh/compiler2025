@@ -76,9 +76,19 @@ public class CallInst extends Instruction{
         return new CallInst(functionType,function,args,name,insertAtEnd);
     }
 
+    //获取返回值类型
+    public LLVMType getReturnType(){
+        if(numberUseOperate>=2){
+            return getOperand(1).getType();
+        }
+        Function function=(Function) getOperand(0);
+        FunctionType functionType=(FunctionType) function.getValueType();
+        return functionType.getReturnType();
+    }
+
     @Override
     public String printInform() {
-        StringBuilder res= new StringBuilder("%"+getName() + " = call " + getOperand(1).getType().printInform() + " @" + getOperand(0).getName() + "(");
+        StringBuilder res= new StringBuilder("%"+getName() + " = call " + getReturnType().printInform() + " @" + getOperand(0).getName() + "(");
         if(numberUseOperate>=2){
             for(int i=1;i<numberUseOperate;i++){
                 Value v=getOperand(i);
