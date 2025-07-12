@@ -63,12 +63,14 @@ public class GlobalVariable extends GlobalValue{
             stringBuilder.append("constant ");
         else
             stringBuilder.append("global ");
-        stringBuilder.append(type.printInform()).append(" ");
+        stringBuilder.append(valueType.printInform()).append(" ");
         System.out.print(stringBuilder);
         stringBuilder.setLength(0);
-        getOperand(0).printInform();
+        valueType.printInform();
+        System.out.print(" ");
+        stringBuilder.append(getOperand(0).printInform());
         stringBuilder.append(", ");
-        stringBuilder.append("align").append(alignment);
+        stringBuilder.append("align ").append(valueType.getAlignment());
         System.out.println(stringBuilder);
         return null;
     }

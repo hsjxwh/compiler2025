@@ -83,6 +83,12 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         this.arrayStoreWayLine=arrayStoreWayLine;
     }
 
+    //创造初始化全零数组的ir代码
+    public void initialZeroArray(List<Integer> array,boolean isInteger){
+
+
+    }
+
     //更新后继块的信息，比如if...else...的合并块和block嵌套的stmtBlcok的后继块
     //其中lastBlock刚处理完的块，nextBlock是我需要给他提供ssa入口映射的后继块
     public void updateNextBlockSSA(BasicBlock nextBlock,BasicBlock lastBlock){
@@ -179,6 +185,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             //构造方法自动加入到当前模块的全局变/常量队列队尾，由于全局标识符初始化都是用常量，因此可以一次性生成
             //注意构造函数已经自动把全局标识符加入到module维护的全局标识符hashmap中
             ident.setAddress(new GlobalVariable(module,type,ident.isFinal(),constant,name));
+            ident.setIrTy(type);
         }
     }
 
@@ -199,7 +206,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         List<CompilerParser.InitValContext> list=ctx.initVal();
         for(CompilerParser.InitValContext initValCtx:list){
             if(initValCtx.exp()!=null){
-                Value value=visit(ctx.exp());
+                Value value=dereferenceGep(visitExp(ctx.exp(),null),String.valueOf(function.getTempCounter()));
                 getIndex(indices,initialIndex,dimensions);
                 Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()));
                 ifNeedSetFunNAloca(gep);
@@ -233,7 +240,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             LLVMType type=ident.getIrTy();
             for(int i=0,len=list.size();i<len;i++){
                 CompilerParser.InitValContext ctx=list.get(i);
-                Value value=visit(ctx.exp());
+                Value value=visitExp(ctx.exp(),null);
                 getIndex(indices,i,dimensions);
                 Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()));
                 ifNeedSetFunNAloca(gep);
@@ -313,21 +320,21 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         right=dereferenceGep(right,String.valueOf(function.getTempCounter()));
         Instruction instruction;
         if(judgeTypeIsFloat(left)&&judgeTypeIsFloat(right)){
-            instruction= getFBinaryOperatorRes(left,right,op,name);
+            instruction= getFBinaryOperatorRes(left,right,op,name==null?String.valueOf(function.getTempCounter()):name);
         }
         //只有一个是浮点数需要隐式类型转换
         else if(judgeTypeIsFloat(left)){
             Instruction v=irBuilder.createIToFP(llvmContext.getFloat32(),right,String.valueOf(function.getTempCounter()));
             ifNeedSetFunNAloca(v);
-            return getFBinaryOperatorRes(left,v,op,name);
+            return getFBinaryOperatorRes(left,v,op,name==null?String.valueOf(function.getTempCounter()):name);
         }
         else if(judgeTypeIsFloat(right)){
             Instruction v=irBuilder.createIToFP(llvmContext.getFloat32(),left,String.valueOf(function.getTempCounter()));
             ifNeedSetFunNAloca(v);
-            return getFBinaryOperatorRes(v,right,op,name);
+            return getFBinaryOperatorRes(v,right,op,name==null?String.valueOf(function.getTempCounter()):name);
         }
         else{
-            instruction= getIBinaryOperatorRes(left,right,op,name);
+            instruction= getIBinaryOperatorRes(left,right,op,name==null?String.valueOf(function.getTempCounter()):name);
         }
         ifNeedSetFunNAloca(instruction);
         return instruction;
@@ -350,12 +357,12 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             case "*"->irBuilder.createMul(v1,v2,name);
             case "/"->irBuilder.createDiv(v1,v2,name);
             case "%"->irBuilder.createMod(v1,v2,name);
-            case ">"->irBuilder.createIGt(v1,v2,String.valueOf(function.getTempCounter()));
-            case ">="->irBuilder.createIGe(v1,v2,String.valueOf(function.getTempCounter()));
-            case "<"->irBuilder.createILt(v1,v2,String.valueOf(function.getTempCounter()));
-            case "<="->irBuilder.createILe(v1,v2,String.valueOf(function.getTempCounter()));
-            case "=="->irBuilder.createICmpEq(v1,v2,String.valueOf(function.getTempCounter()));
-            case "!="->irBuilder.createINEq(v1,v2,String.valueOf(function.getTempCounter()));
+            case ">"->irBuilder.createIGt(v1,v2,name);
+            case ">="->irBuilder.createIGe(v1,v2,name);
+            case "<"->irBuilder.createILt(v1,v2,name);
+            case "<="->irBuilder.createILe(v1,v2,name);
+            case "=="->irBuilder.createICmpEq(v1,v2,name);
+            case "!="->irBuilder.createINEq(v1,v2,name);
             default -> throw new IllegalArgumentException("不支持"+op+"整型运算");
         };
         ifNeedSetFunNAloca(instruction);
@@ -368,12 +375,12 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             case "-"->irBuilder.createFSub(v1,v2,name);
             case "*"->irBuilder.createFMul(v1,v2,name);
             case "/"->irBuilder.createFDiv(v1,v2,name);
-            case ">"->irBuilder.createFGt(v1,v2,String.valueOf(function.getTempCounter()));
-            case ">="->irBuilder.createFGe(v1,v2,String.valueOf(function.getTempCounter()));
-            case "<"->irBuilder.createFLt(v1,v2,String.valueOf(function.getTempCounter()));
-            case "<="->irBuilder.createFLe(v1,v2,String.valueOf(function.getTempCounter()));
-            case "=="->irBuilder.createFCmpEq(v1,v2,String.valueOf(function.getTempCounter()));
-            case "!="->irBuilder.createFNEq(v1,v2,String.valueOf(function.getTempCounter()));
+            case ">"->irBuilder.createFGt(v1,v2,name);
+            case ">="->irBuilder.createFGe(v1,v2,name);
+            case "<"->irBuilder.createFLt(v1,v2,name);
+            case "<="->irBuilder.createFLe(v1,v2,name);
+            case "=="->irBuilder.createFCmpEq(v1,v2,name);
+            case "!="->irBuilder.createFNEq(v1,v2,name);
             default -> throw new IllegalArgumentException("不支持"+op+"浮点运算");
         };
         ifNeedSetFunNAloca(instruction);
@@ -433,10 +440,10 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             return value;
         Instruction instruction;
         if(judgeTypeIsFloat(value)){
-            instruction=getFUnaryOperatorRes(value,op,name);
+            instruction=getFUnaryOperatorRes(value,op,name==null?String.valueOf(function.getTempCounter()):name);
         }
         else{
-            instruction=getIUnaryOperatorRes(value,op,name);
+            instruction=getIUnaryOperatorRes(value,op,name==null?String.valueOf(function.getTempCounter()):name);
         }
         ifNeedSetFunNAloca(instruction);
         return instruction;
@@ -444,15 +451,15 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
 
     Instruction getIUnaryOperatorRes(Value value,String op,String name){
         return switch(op){
-            case "-" -> irBuilder.createINeg(value,function.getName(name));
-            case "!" -> irBuilder.createNot(value,function.getName(name));
+            case "-" -> irBuilder.createINeg(value,name);
+            case "!" -> irBuilder.createNot(value,name);
             default -> throw new IllegalArgumentException("非法");
         };
     }
 
     Instruction getFUnaryOperatorRes(Value value,String op,String name){
         if(op.equals("-"))
-            return irBuilder.createFNeg(value,function.getName(name));
+            return irBuilder.createFNeg(value,name);
         throw new IllegalArgumentException("非法单运算符");
     }
 
@@ -464,9 +471,38 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         }
         //全局单值变量，因为全局数组返回的是指向具体元素的gep指令,而全局变量返回的是地址
         else if(v instanceof GlobalVariable globalVariable){
-            v=irBuilder.createLoad(globalVariable.getValueType(),globalVariable,globalVariable.getName());
+            v=irBuilder.createLoad(globalVariable.getValueType(),globalVariable,name);
         }
         return v;
+    }
+
+    //检查nextBlock是否多余，多余则消去，并零令其前驱块改为指向end
+    public void deleteRedundantBlock(BasicBlock nextBlock,BasicBlock end){
+        //while循环的出口块的前一个块应该指向判断节点.if...else...出口块会在stmtBlock方法处理,函数出口块在函数统一处理
+        //当只有一个前驱的时候，需要判断一下里面有没有指令，
+        if(nextBlock!=null&&!nextBlock.hasNPredecessors(2)){
+            //有可能是一个没有指令空快，只是需要吧它消除，并将指向它的块的终结跳转指令消除
+            //没有指令说明是个空快且只有一个前驱，那么直接移除
+            if(nextBlock.head==null){
+                BasicBlock predecessor=nextBlock.getSinglePredecessor();
+                if(predecessor!=null){
+                    predecessor.removeInstruction(predecessor.getTerminator());
+                    irBuilder.setBlock(predecessor);
+                    predecessor.setTerminator(irBuilder.createBr(end));
+                    nextBlock.removeFromFunc();
+                    irBuilder.setBlock(end);
+                    updateNextBlockSSA(end,predecessor);
+                }
+                else{
+                    nextBlock.removeFromFunc();
+                }
+            }
+        }
+        else if(end==funcEndBlock){
+            //跳转到函数结尾
+            irBuilder.getBlock().setTerminator(irBuilder.createBr(funcEndBlock));
+            end.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
+        }
     }
 
     //获取一个数组的具体索引，其中dereference代表对基指针的偏移数，例如，为0是当前数组，为1是紧挨着当前数组的下一个相同数组类型和规模的数组
@@ -474,7 +510,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         SmallVector<Value> indices=new SmallVector<>(list.size()+1);
         indices.add(llvmContext.getConstInt(32,dereference));
         for (CompilerParser.ExpContext ctx : list) {
-            Value value = visit(ctx);
+            Value value = visitExp(ctx,null);
             indices.add(value);
         }
         return indices;
@@ -553,7 +589,8 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             case "int" -> llvmContext.getInt32();
             case "float" -> llvmContext.getFloat32();
             case "boolean" -> llvmContext.getInt1();
-            default -> throw new IllegalArgumentException("检查标识符类型");
+            case "void"->llvmContext.getVoidType();
+            default -> throw new IllegalArgumentException("检查标识符类型"+type);
         };
     }
 
@@ -700,6 +737,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         LLVMType returnTy=((FunctionType)function.getValueType()).getReturnType();
         if(returnTy==llvmContext.getVoidType()){
             irBuilder.createReturn();
+            return;
         }
         SmallVector<BasicBlock> predecessors=funcEndBlock.getAllPredecessors();
         if(predecessors.getSize()==1){
@@ -821,11 +859,11 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         int len=list.size();
         SmallVector<Value> indices=new SmallVector<>(len);
         if(len==1){
-            indices.add(visit(list.getFirst()));
+            indices.add(dereferenceGep(visitExp(list.getFirst(),null),String.valueOf(function.getTempCounter())));
         }
         else{
             for(int i=0;i<len;i++){
-                indices.add(visit(list.get(i)));
+                indices.add(dereferenceGep(visitExp(list.get(i),null),String.valueOf(function.getTempCounter())));
             }
         }
         return irBuilder.createGep((((PointerType)address.getType()).getPointType()),address,indices,function.getName(name));
@@ -930,6 +968,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             //创建alloca指令的时候，它的type会被包装成一个PointerType指针类
             AllocaInst allocaInst=irBuilder.createAlloca(function,type,function.getName(name));
             if(arrayType.getSmallestElementSize()>arrayStoreWayLine){
+                ident.setBigArray(true);
                 ident.setAddress(allocaInst);
             }
             else{
@@ -943,9 +982,21 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         else{
             //新建ssa值
             if(ctx.initVal()!=null){
-                Value value=visitInitVal(ctx.initVal(),baseType);
-                block.addSSA(function.getName(name),value);
+                Value value=visit(ctx.initVal());
+                if(value instanceof GetElementPtrInst||value instanceof GlobalVariable)
+                    value=dereferenceGep(value,function.getName(name));
+                block.addSSA(name,value);
             }
+        }
+    }
+
+    @Override
+    public Value visitInitVal(CompilerParser.InitValContext ctx) {
+        if(ctx.exp()!=null){
+            return visitExp(ctx.exp(),null);
+        }
+        else{
+            throw new IllegalArgumentException("此方法只用于获取单值");
         }
     }
 
@@ -1137,29 +1188,8 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 visit(item);
             }
         }
-        //while循环的出口块的前一个块应该指向判断节点.if...else...出口块会在stmtBlock方法处理,函数出口块在函数统一处理
-        //当只有一个前驱的时候，需要判断一下里面有没有指令，
-        if(nextBlock.hasNPredecessors(1)){
-            //有可能是一个没有指令空快，只是需要吧它消除，并将指向它的块的终结跳转指令消除
-            //没有指令说明是个空快且只有一个前驱，那么直接移除
-            if(nextBlock.head==null){
-                BasicBlock predecessor=nextBlock.getSinglePredecessor();
-                if(predecessor!=null){
-                    predecessor.removeInstruction(predecessor.getTerminator());
-                    irBuilder.setBlock(predecessor);
-                    predecessor.setTerminator(irBuilder.createBr(end));
-                }
-                nextBlock.removeFromFunc();
-                irBuilder.setBlock(end);
-                updateNextBlockSSA(end,predecessor);
-            }
-        }
-        if(end==funcEndBlock){
-            //跳转到函数结尾
-            irBuilder.getBlock().setTerminator(irBuilder.createBr(funcEndBlock));
-            end.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
-        }
-
+        //消去多余的块
+        deleteRedundantBlock(nextBlock,end);
     }
 
     public void visitStmt(CompilerParser.StmtContext ctx,BasicBlock nextBlock) {
@@ -1177,10 +1207,18 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                         //只有一句表达式的时候我们需要设置跳转到下一个目标块，并对其入口ssa映射进行对应操作，为空浅拷贝，否则创建phinode
                         //和if(nextBlock!=whileEndBlock)类似
                         BasicBlock lastBlock=irBuilder.getBlock();
-                        lastBlock.setTerminator(irBuilder.createBr(nextBlock));
-                        irBuilder.setBlock(nextBlock);
-                        //更新后继块信息
-                        updateNextBlockSSA(nextBlock,lastBlock);
+                        if(nextBlock!=whileEndBlock){
+                            lastBlock.setTerminator(irBuilder.createBr(nextBlock));
+                            irBuilder.setBlock(nextBlock);
+                            //更新后继块信息
+                            updateNextBlockSSA(nextBlock,lastBlock);
+                        }
+                        else{
+                            lastBlock.setTerminator(irBuilder.createBr(whileJudgeBlock));
+                            irBuilder.setBlock(whileJudgeBlock);
+                            updateNextBlockSSA(whileJudgeBlock,lastBlock);
+                        }
+
                     }
                 }
             }
@@ -1192,7 +1230,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         String name=ctx.lVal().IDENT().getText();
         Value left=visitLVal(ctx.lVal());
         Ident ident=scope.getIdent(name);
-        Value value=implicitTypeChange(getBaseType(ident.getType()),dereferenceGep(visitExp(ctx.exp(),name),function.getName(name)));
+        Value value=implicitTypeChange(getBaseType(ident.getType()),dereferenceGep(visitExp(ctx.exp(),function.getName(name)),function.getName(name)));
         BasicBlock block=irBuilder.getBlock();
         if(!ident.isArray()&&!ident.getIsGlobal()&&(block.getSSA(name)!=null||ident.getAddress()==null||!(left instanceof Instruction))){
             block.addSSA(name,value);
@@ -1209,7 +1247,8 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         Instruction instruction=irBuilder.createBr(funcEndBlock);
         //有返回值的情况下需要携带返回值，以给出口块创建phiNode指令提供操作数
         if(ctx.exp()!=null){
-            Value returnV=visit(ctx.exp());
+            irBuilder.setInstruction(instruction);
+            Value returnV=visitExp(ctx.exp(),null);
             //dereferenceGep的作用是如果returnV是个地址，那么将会取值
             BranchInst branchInst=(BranchInst) instruction;
             returnV=dereferenceGep(returnV,String.valueOf(function.getTempCounter()));
@@ -1219,60 +1258,47 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         return null;
     }
 
-
     @Override
     public Value visitInside(CompilerParser.InsideContext ctx) {
         return visit(ctx.exp());
     }
 
     public Value visitExp(CompilerParser.ExpContext ctx,String initialName) {
-        if(ctx.addExp() instanceof CompilerParser.AddSubContext context)
-            return visitAddSub(context, initialName);
-        else
-            return visitAddExpNoAdd((CompilerParser.AddExpNoAddContext) ctx.addExp(), initialName);
+        return visitAddExp(ctx.addExp(),initialName);
     }
 
-    @Override
-    public Value visitAddSub(CompilerParser.AddSubContext ctx) {
-        Value left=visit(ctx.l_value);
-        Value right=visit(ctx.r_value);
-        return getBinaryOperatorRes(left,right,ctx.op.getText(),String.valueOf(function.getTempCounter()));
+    public Value visitAddExp(CompilerParser.AddExpContext ctx,String initialName) {
+        if(ctx instanceof CompilerParser.AddSubContext context)
+            return visitAddSub(context, initialName);
+        else
+            return visitAddExpNoAdd((CompilerParser.AddExpNoAddContext) ctx, initialName);
     }
 
     public Value visitAddSub(CompilerParser.AddSubContext ctx,String initialName) {
-        Value left=visit(ctx.l_value);
-        Value right=visit(ctx.r_value);
-        return getBinaryOperatorRes(left,right,ctx.op.getText(),function.getName(initialName));
+        Value left=visitAddExp(ctx.l_value,null);
+        Value right=visitMulExp(ctx.r_value,null);
+        return getBinaryOperatorRes(left,right,ctx.op.getText(),initialName);
     }
 
     public Value visitAddExpNoAdd(CompilerParser.AddExpNoAddContext ctx,String initialName) {
-        if(ctx.mulExp() instanceof CompilerParser.MulDivExpContext context)
-            return visitMulDivExp(context,initialName);
-        else
-            return visitMulDivExpNoMulDiv((CompilerParser.MulDivExpNoMulDivContext)ctx.mulExp(),initialName);
+        return visitMulExp(ctx.mulExp(),initialName);
     }
 
-    @Override
-    public Value visitMulDivExp(CompilerParser.MulDivExpContext ctx) {
-        Value left=visit(ctx.l_value);
-        Value right=visit(ctx.r_value);
-        return getBinaryOperatorRes(left,right,ctx.op.getText(),String.valueOf(function.getTempCounter()));
+    public Value visitMulExp(CompilerParser.MulExpContext ctx,String initialName) {
+        if(ctx instanceof CompilerParser.MulDivExpContext context)
+            return visitMulDivExp(context,initialName);
+        else
+            return visitMulDivExpNoMulDiv((CompilerParser.MulDivExpNoMulDivContext)ctx,initialName);
     }
 
     public Value visitMulDivExp(CompilerParser.MulDivExpContext ctx,String initialName) {
-        Value left=visit(ctx.l_value);
-        Value right=visit(ctx.r_value);
-        return getBinaryOperatorRes(left,right,ctx.op.getText(),function.getName(initialName));
+        Value left=visitMulExp(ctx.l_value,null);
+        Value right=visitUnaryExp(ctx.r_value,null);
+        return getBinaryOperatorRes(left,right,ctx.op.getText(),initialName);
     }
 
     public Value visitMulDivExpNoMulDiv(CompilerParser.MulDivExpNoMulDivContext ctx,String initialName) {
-        CompilerParser.UnaryExpContext sub=ctx.unaryExp();
-        if(sub instanceof CompilerParser.PrimaryEContext context)
-            return visitPrimaryE(context,initialName);
-        else if(sub instanceof CompilerParser.FunctionCallContext context)
-            return visitFunctionCall(context,initialName);
-        else
-            return visitUnaryOperator((CompilerParser.UnaryOperatorContext) sub,initialName);
+        return visitUnaryExp(ctx.unaryExp(),initialName);
     }
 
     public Value visitPrimaryE(CompilerParser.PrimaryEContext ctx,String initialName) {
@@ -1372,19 +1398,18 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         }
         else {
             //增加ssa常量版本
-            block.addSSA(function.getName(name),getInitialVal(type,ident.getValue()));
+            block.addSSA(name,getInitialVal(type,ident.getValue()));
         }
         return null;
-    }
-
-    public Value visitInitVal(CompilerParser.InitValContext ctx,LLVMType baseType) {
-        return getInitialVal(baseType,ctx.exp().getText());
     }
 
     //诸逐个元素初始化数组
     public void visitInitVal(CompilerParser.InitValContext ctx,Ident ident,LLVMType baseType) {
         List<Integer> dimensionList=ident.getDimensionList();
-        List<CompilerParser.InitValContext> initValList=ctx.initVal();
+        //全零数组初始化
+        if(ctx.initVal()==null&&ctx.exp()==null){
+            initialZeroArray(dimensionList,baseType.isInteger());
+        }
         //考虑如果多个零的话后续写ir循环来初始化，以及查看能否单个具体值的懒加载，但是得要存计算方式和当状态，需衡量
         //二维数组特殊处理
         if(dimensionList.size()==2){
@@ -1398,6 +1423,8 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     public Value visitMulDivExpNoMulDiv(CompilerParser.MulDivExpNoMulDivContext ctx) {
         if(ctx.unaryExp() instanceof CompilerParser.FunctionCallContext context)
             return visitFunctionCall(context,null);
+        else if(ctx.unaryExp() instanceof CompilerParser.UnaryOperatorContext context)
+            return visitUnaryOperator(context,null);
         else
             return visit(ctx.unaryExp());
     }
@@ -1425,25 +1452,29 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     public Value visitEq(CompilerParser.EqContext ctx) {
         Value left=visit(ctx.l_value);
         Value right=visit(ctx.r_value);
-        return getBinaryOperatorRes(left,right,ctx.op.getText(),String.valueOf(function.getTempCounter()));
+        return getBinaryOperatorRes(left,right,ctx.op.getText(),null);
     }
 
     @Override
     public Value visitRel(CompilerParser.RelContext ctx) {
         Value left=visit(ctx.l_value);
         Value right=visit(ctx.r_value);
-        return getBinaryOperatorRes(left,right,ctx.op.getText(),String.valueOf(function.getTempCounter()));
+        return getBinaryOperatorRes(left,right,ctx.op.getText(),null);
     }
 
-    @Override
-    public Value visitUnaryOperator(CompilerParser.UnaryOperatorContext ctx) {
-        Value value=visit(ctx.unaryExp());
-        return getUnaryOperatorRes(value,ctx.unaryExp().getText(),String.valueOf(function.getTempCounter()));
+    public Value visitUnaryExp(CompilerParser.UnaryExpContext ctx,String initialName) {
+        if(ctx instanceof CompilerParser.FunctionCallContext context){
+            return visitFunctionCall(context,initialName);
+        }
+        else if(ctx instanceof CompilerParser.PrimaryEContext context)
+            return visitPrimaryE(context,initialName);
+        else
+            return visitUnaryOperator((CompilerParser.UnaryOperatorContext)ctx,initialName);
     }
 
     public Value visitUnaryOperator(CompilerParser.UnaryOperatorContext ctx,String initialName){
-        Value value=visit(ctx.unaryExp());
-        return getUnaryOperatorRes(value,initialName,function.getName(initialName));
+        Value value=visitUnaryExp(ctx.unaryExp(),initialName);
+        return getUnaryOperatorRes(value,ctx.op.getText(),function.getName(initialName));
     }
 
     public Instruction visitFuncRParams(List<CompilerParser.ExpContext> exps, ArrayList<Ident> argsTb, Function callFunction,String initialName) {
@@ -1457,7 +1488,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             int size=exps.size();
             SmallVector<Value> args=new SmallVector<>(1);
             for(int i=0;i<size;i++){
-                Value value=visit(exps.get(i));
+                Value value=visitExp(exps.get(i),null);
                 Ident arg=argsTb.get(i);
                 //数组传过来的时候是指针，需要进行降维处理,此时再指令链将会有两条连续的gep指令，后续需要注意优化
                 if(arg.isArray()){
@@ -1471,7 +1502,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 //单值变量检查是不是地址，是的话需要调用load指令取值
                 else{
                     if(value.getType().isPointerType()){
-                        value=irBuilder.createLoad(arg.getIrTy(),value,String.valueOf(function.getTempCounter()));
+                        value=irBuilder.createLoad(((PointerType)value.getType()).getPointType(),value,String.valueOf(function.getTempCounter()));
                         ifNeedSetFunNAloca((Instruction) value);
                     }
                 }

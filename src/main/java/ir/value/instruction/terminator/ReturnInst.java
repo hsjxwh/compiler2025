@@ -55,7 +55,7 @@ public class ReturnInst extends Instruction {
             return "ret void";
         }
         Value value=getOperand(0);
-        if(value instanceof PHINode){
+        if(value instanceof Instruction){
             return "ret "+value.getType().printInform()+" %"+value.getName();
         }
         else{

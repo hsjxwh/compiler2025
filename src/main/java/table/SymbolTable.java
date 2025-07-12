@@ -162,6 +162,10 @@ public class SymbolTable {
         return "";
     }
 
+    public boolean isIdentGlobal(){
+        return scopes.size()==1;
+    }
+
     public int getDepth(){
         return scopes.size();
     }

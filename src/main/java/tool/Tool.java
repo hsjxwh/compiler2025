@@ -1,5 +1,6 @@
 package tool;
 
+import ir.GlobalStore;
 import ir.type.LLVMType;
 import ir.type.PointerType;
 import ir.value.Value;
@@ -144,7 +145,7 @@ public class Tool {
         Ident res=new Ident(type,false,isFinal);
         judgeIdentType(res,ident,0,0);
         res.setName(id);
-        if(res.isFinal())
+        if(res.isFinal()|| GlobalStore.symbolTable.isIdentGlobal())
             res.setValue(Tool.getIdentValue(ident));
         return res;
     }

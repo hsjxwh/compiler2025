@@ -631,8 +631,6 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
     public Ident visitFuncRParams(CompilerParser.FuncRParamsContext ctx,String useFuncName) {
         //实参上下文列表
         List<CompilerParser.ExpContext> rList=ctx.exp();
-        String saveFuncName=funcName;
-        funcName=null;
         //获取函数信息
         FunctionTb func=symbolTable.getFunction(useFuncName);
         //获取返回值标识符信息
@@ -641,8 +639,6 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         ArrayList<Ident> funcParams=func.getParams();
         //实参列表
         ArrayList<Ident> paramList = null;
-        //调用的函数索要用到的符号表的作用域
-        Scope scope=func.getScope();
         boolean canChangeParam=func.isCanChangeParam();
         //是常量函数就做好在编译期运算的准备
         if(!canChangeParam&&func.isCanCalculate()){
@@ -697,7 +693,6 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         if(!canChangeParam&&func.isCanCalculate()){
             symbolTable.removeScope();
         }
-        funcName=saveFuncName;
         return res;
     }
 

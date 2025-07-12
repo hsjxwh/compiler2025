@@ -30,7 +30,7 @@ public class StoreInst extends Instruction {
     public String printInform() {
         Value value=getOperand(0);
         Value addr=getOperand(1);
-        if(value instanceof LoadInst||value instanceof PHINode)
+        if(value instanceof Instruction)
             return "store " +value.getType().printInform()+" %"+value.getName()+", "+addr.getType().printInform()+" %"+addr.getName();
         else
             return "store " +value.getType().printInform()+" "+value.printInform()+", "+addr.getType().printInform()+" %"+addr.getName();
