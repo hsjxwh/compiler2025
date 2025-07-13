@@ -342,12 +342,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
 
     //计算的时候，所用的value要么是一个数字常量，要么是一条指令的计算结果
     public boolean judgeTypeIsFloat(Value value){
-        if(value instanceof Instruction){
-            return Opcode.isFloat(value.getSubClassId());
-        }
-        else {
-            return value.getSubClassId()== ValueType.ConstantFPVal;
-        }
+        return value.getSubClassId()== ValueType.ConstantFPVal||value.getType()==llvmContext.getFloat32()||Opcode.isFloat(value.getSubClassId());
     }
 
     Instruction getIBinaryOperatorRes(Value v1,Value v2,String op,String name){
@@ -618,7 +613,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             return getSimpleConstArray(arrayType,list,0);
         //多维数组
         else {
-            return llvmContext.getConstArray(arrayType,getAllSubConstArray((ArrayType) arrayType.getElementType(),list,dimensionList,1));
+            return llvmContext.getConstArray(arrayType,getAllSubConstArray(arrayType,list,dimensionList,1));
         }
     }
 
@@ -785,9 +780,9 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     //获取多维数组数组的元素。多维数组的子元素的对应类型是ArrayType类型
     public ConstArray[] getAllSubConstArray(ArrayType arrayType,ArrayList<String> list,List<Integer> dimensionList,int layer){
         ConstArray[] array=new ConstArray[arrayType.getElementNums()];
-        ArrayType elementType=(ArrayType) arrayType.getElementType();
+        ArrayType elementType=(ArrayType) arrayType.getContainedType();
         int num=0;
-        //第二维
+        //第二维,dimensionList的长度是维数
         if(layer==dimensionList.size()-1){
             //子元素维度元素数量
             int elementSize=elementType.getElementNums();
@@ -1510,8 +1505,13 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 Ident arg=argsTb.get(i);
                 //单值变量检查是不是数组，是的话需要调用load指令取值，数组会进行降维处理
                 if(!arg.isArray()){
-                    if(value.getType().isPointerType()){
-                        value=irBuilder.createLoad(((PointerType)value.getType()).getPointType(),value,String.valueOf(function.getTempCounter()));
+                    if(value.getType() instanceof PointerType pointerType){
+                        LLVMType type;
+                        if(value instanceof GetElementPtrInst gep)
+                            type=gep.getTargetType();
+                        else
+                            type=pointerType.getPointType();
+                        value=irBuilder.createLoad(type,value,String.valueOf(function.getTempCounter()));
                         ifNeedSetFunNAloca((Instruction) value);
                     }
                 }

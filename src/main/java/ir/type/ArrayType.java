@@ -84,6 +84,10 @@ public class ArrayType extends LLVMType{
             return containedType;
     }
 
+    public LLVMType getContainedType(){
+        return containedType;
+    }
+
     @Override
     public String printInform() {
         return "["+elementNums+"*"+containedType.printInform()+"]";

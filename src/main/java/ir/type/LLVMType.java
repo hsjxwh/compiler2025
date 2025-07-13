@@ -35,11 +35,11 @@ public class LLVMType{
     }
 
     public boolean isInteger(){
-        return type==LLVMTypesEN.IntegerTypeBit;
+        return this==llvmContext.getInt32();
     }
 
     public boolean isFloat(){
-        return type==LLVMTypesEN.FloatType32;
+        return this==llvmContext.getFloat32();
     }
 
     public boolean isDouble(){
