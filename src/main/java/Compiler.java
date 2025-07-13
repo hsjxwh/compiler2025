@@ -79,6 +79,7 @@ public class Compiler {
             CompilerParser parser = new CompilerParser(commonTokenStream);
             ParseTree tree=parser.prog();
             SymbolTable symbolTable=new SymbolTable();
+            GlobalStore.symbolTable=symbolTable;
             SemanticAnalysis semanticAnalysis=new SemanticAnalysis(symbolTable);
             semanticAnalysis.visit(tree);
             File file=new File(outputFile);
