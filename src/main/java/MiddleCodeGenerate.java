@@ -206,7 +206,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         List<CompilerParser.InitValContext> list=ctx.initVal();
         for(CompilerParser.InitValContext initValCtx:list){
             if(initValCtx.exp()!=null){
-                Value value=dereferenceGep(visitExp(ctx.exp(),null),String.valueOf(function.getTempCounter()));
+                Value value=dereferenceGep(visitExp(ctx.exp(),null,false),String.valueOf(function.getTempCounter()));
                 getIndex(indices,initialIndex,dimensions);
                 Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()));
                 ifNeedSetFunNAloca(gep);
@@ -240,7 +240,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             LLVMType type=ident.getIrTy();
             for(int i=0,len=list.size();i<len;i++){
                 CompilerParser.InitValContext ctx=list.get(i);
-                Value value=visitExp(ctx.exp(),null);
+                Value value=visitExp(ctx.exp(),null,false);
                 getIndex(indices,i,dimensions);
                 Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()));
                 ifNeedSetFunNAloca(gep);
@@ -416,7 +416,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     public Value constICalculate(ConstantInt value,String op){
         return switch(op){
             case "+"->value;
-            case "-"->llvmContext.getConstInt(32,value.getValue());
+            case "-"->llvmContext.getConstInt(32,-value.getValue());
             default -> throw new IllegalArgumentException("暂时不支持这个符号");
         };
     }
@@ -424,7 +424,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     public Value constFCalculate(ConstantFloat value,String op){
         return switch (op){
             case "+"->value;
-            case "-"->llvmContext.getConstFloat(32,value.getValue());
+            case "-"->llvmContext.getConstFloat(32,-value.getValue());
             default -> throw new IllegalArgumentException("暂时不支持这个符号");
         };
     }
@@ -510,7 +510,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         SmallVector<Value> indices=new SmallVector<>(list.size()+1);
         indices.add(llvmContext.getConstInt(32,dereference));
         for (CompilerParser.ExpContext ctx : list) {
-            Value value = visitExp(ctx,null);
+            Value value = visitExp(ctx,null,false);
             indices.add(value);
         }
         return indices;
@@ -859,11 +859,11 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         int len=list.size();
         SmallVector<Value> indices=new SmallVector<>(len);
         if(len==1){
-            indices.add(dereferenceGep(visitExp(list.getFirst(),null),String.valueOf(function.getTempCounter())));
+            indices.add(dereferenceGep(visitExp(list.getFirst(),null,false),String.valueOf(function.getTempCounter())));
         }
         else{
             for(int i=0;i<len;i++){
-                indices.add(dereferenceGep(visitExp(list.get(i),null),String.valueOf(function.getTempCounter())));
+                indices.add(dereferenceGep(visitExp(list.get(i),null,false),String.valueOf(function.getTempCounter())));
             }
         }
         return irBuilder.createGep((((PointerType)address.getType()).getPointType()),address,indices,function.getName(name));
@@ -993,7 +993,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     @Override
     public Value visitInitVal(CompilerParser.InitValContext ctx) {
         if(ctx.exp()!=null){
-            return visitExp(ctx.exp(),null);
+            return visitExp(ctx.exp(),null,false);
         }
         else{
             throw new IllegalArgumentException("此方法只用于获取单值");
@@ -1126,7 +1126,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 irBuilder.createBr(whileJudgeBlock);
                 //修改循环判断块的PhiNode
                 changWhileJudgePhiNode(false);
-                irBuilder.setBlock(whileJudgeBlock);
+                  irBuilder.setBlock(whileJudgeBlock);
             }
         }
         //恢复信息
@@ -1230,7 +1230,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         String name=ctx.lVal().IDENT().getText();
         Value left=visitLVal(ctx.lVal());
         Ident ident=scope.getIdent(name);
-        Value value=implicitTypeChange(getBaseType(ident.getType()),dereferenceGep(visitExp(ctx.exp(),function.getName(name)),function.getName(name)));
+        Value value=implicitTypeChange(getBaseType(ident.getType()),dereferenceGep(visitExp(ctx.exp(),function.getName(name),false),function.getName(name)));
         BasicBlock block=irBuilder.getBlock();
         if(!ident.isArray()&&!ident.getIsGlobal()&&(block.getSSA(name)!=null||ident.getAddress()==null||!(left instanceof Instruction))){
             block.addSSA(name,value);
@@ -1246,9 +1246,9 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //跳转到当前直接跳转到函数的出口块,如果有返回值的内容，br跳转指令需要携带返回值信息
         Instruction instruction=irBuilder.createBr(funcEndBlock);
         //有返回值的情况下需要携带返回值，以给出口块创建phiNode指令提供操作数
-        if(ctx.exp()!=null){
+         if(ctx.exp()!=null){
             irBuilder.setInstruction(instruction);
-            Value returnV=visitExp(ctx.exp(),null);
+            Value returnV=visitExp(ctx.exp(),null,false);
             //dereferenceGep的作用是如果returnV是个地址，那么将会取值
             BranchInst branchInst=(BranchInst) instruction;
             returnV=dereferenceGep(returnV,String.valueOf(function.getTempCounter()));
@@ -1263,53 +1263,70 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         return visit(ctx.exp());
     }
 
-    public Value visitExp(CompilerParser.ExpContext ctx,String initialName) {
-        return visitAddExp(ctx.addExp(),initialName);
+    //第三个参数代表是否要降维，只有函数定义的参数和传参的时候需要降维
+    public Value visitExp(CompilerParser.ExpContext ctx,String initialName,boolean needReduceDimension) {
+        return visitAddExp(ctx.addExp(),initialName,needReduceDimension);
     }
 
-    public Value visitAddExp(CompilerParser.AddExpContext ctx,String initialName) {
+    //需要降维处理的操作的时候，访问的一定是visitAddExpNoAdd规则，数组不能直接运算
+    public Value visitAddExp(CompilerParser.AddExpContext ctx,String initialName,boolean needReduceDimension) {
         if(ctx instanceof CompilerParser.AddSubContext context)
             return visitAddSub(context, initialName);
         else
-            return visitAddExpNoAdd((CompilerParser.AddExpNoAddContext) ctx, initialName);
+            return visitAddExpNoAdd((CompilerParser.AddExpNoAddContext) ctx, initialName,needReduceDimension);
     }
 
     public Value visitAddSub(CompilerParser.AddSubContext ctx,String initialName) {
-        Value left=visitAddExp(ctx.l_value,null);
-        Value right=visitMulExp(ctx.r_value,null);
+        Value left=visitAddExp(ctx.l_value,null,false);
+        Value right=visitMulExp(ctx.r_value,null,false);
         return getBinaryOperatorRes(left,right,ctx.op.getText(),initialName);
     }
 
-    public Value visitAddExpNoAdd(CompilerParser.AddExpNoAddContext ctx,String initialName) {
-        return visitMulExp(ctx.mulExp(),initialName);
+    public Value visitAddExpNoAdd(CompilerParser.AddExpNoAddContext ctx,String initialName,boolean needReduceDimension) {
+        return visitMulExp(ctx.mulExp(),initialName,needReduceDimension);
     }
 
-    public Value visitMulExp(CompilerParser.MulExpContext ctx,String initialName) {
+    //需要降维处理的操作的时候，访问的一定是MulDivExpNoMulDiv规则，数组不能直接运算
+    public Value visitMulExp(CompilerParser.MulExpContext ctx,String initialName,boolean needReduceDimension) {
         if(ctx instanceof CompilerParser.MulDivExpContext context)
             return visitMulDivExp(context,initialName);
         else
-            return visitMulDivExpNoMulDiv((CompilerParser.MulDivExpNoMulDivContext)ctx,initialName);
+            return visitMulDivExpNoMulDiv((CompilerParser.MulDivExpNoMulDivContext)ctx,initialName,needReduceDimension);
     }
 
     public Value visitMulDivExp(CompilerParser.MulDivExpContext ctx,String initialName) {
-        Value left=visitMulExp(ctx.l_value,null);
-        Value right=visitUnaryExp(ctx.r_value,null);
+        Value left=visitMulExp(ctx.l_value,null,false);
+        Value right=visitUnaryExp(ctx.r_value,null,false);
         return getBinaryOperatorRes(left,right,ctx.op.getText(),initialName);
     }
 
-    public Value visitMulDivExpNoMulDiv(CompilerParser.MulDivExpNoMulDivContext ctx,String initialName) {
-        return visitUnaryExp(ctx.unaryExp(),initialName);
+    public Value visitMulDivExpNoMulDiv(CompilerParser.MulDivExpNoMulDivContext ctx,String initialName,boolean needReduceDimension) {
+        return visitUnaryExp(ctx.unaryExp(),initialName,needReduceDimension);
     }
 
-    public Value visitPrimaryE(CompilerParser.PrimaryEContext ctx,String initialName) {
+    //函数参数定义和传参的时候需要降维处理
+    public Value visitPrimaryE(CompilerParser.PrimaryEContext ctx,String initialName,boolean needReduceDimension) {
         if(ctx.primaryExp() instanceof CompilerParser.InsideContext context)
             return visitInside(context,initialName);
+        else if(ctx.primaryExp() instanceof CompilerParser.VarContext context){
+            Value value=visit(ctx.primaryExp());
+            Ident ident=scope.getIdent(context.lVal().IDENT().getText());
+            if(ident.isArray()&&needReduceDimension){
+                //如果是参数直接返回即可，因为数组参数本身就是降维过后的产物
+                if(!ident.isArg()){
+                    SmallVector<Value> indices=new SmallVector<>(1);
+                    indices.add(iZero);
+                    return irBuilder.createGep((((ArrayType)(((PointerType)value.getType()).getPointType()))).getElementType(),value,indices,String.valueOf(function.getTempCounter()));
+                }
+            }
+            return value;
+        }
         else
             return visit(ctx.primaryExp());
     }
 
     public Value visitInside(CompilerParser.InsideContext ctx, String initialName){
-        return visitExp(ctx.exp(),initialName);
+        return visitExp(ctx.exp(),initialName,false);
     }
 
     //循环出口块会根据当前循环出口块的前驱的个数生成和调整phiNode
@@ -1462,18 +1479,19 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         return getBinaryOperatorRes(left,right,ctx.op.getText(),null);
     }
 
-    public Value visitUnaryExp(CompilerParser.UnaryExpContext ctx,String initialName) {
+    //函数传递数组参数和参数定义只可能访问到LVal规则
+    public Value visitUnaryExp(CompilerParser.UnaryExpContext ctx,String initialName,boolean needReduceDimension) {
         if(ctx instanceof CompilerParser.FunctionCallContext context){
             return visitFunctionCall(context,initialName);
         }
         else if(ctx instanceof CompilerParser.PrimaryEContext context)
-            return visitPrimaryE(context,initialName);
+            return visitPrimaryE(context,initialName,needReduceDimension);
         else
             return visitUnaryOperator((CompilerParser.UnaryOperatorContext)ctx,initialName);
     }
 
     public Value visitUnaryOperator(CompilerParser.UnaryOperatorContext ctx,String initialName){
-        Value value=visitUnaryExp(ctx.unaryExp(),initialName);
+        Value value=visitUnaryExp(ctx.unaryExp(),initialName,false);
         return getUnaryOperatorRes(value,ctx.op.getText(),function.getName(initialName));
     }
 
@@ -1488,19 +1506,10 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             int size=exps.size();
             SmallVector<Value> args=new SmallVector<>(1);
             for(int i=0;i<size;i++){
-                Value value=visitExp(exps.get(i),null);
+                Value value=visitExp(exps.get(i),null,true);
                 Ident arg=argsTb.get(i);
-                //数组传过来的时候是指针，需要进行降维处理,此时再指令链将会有两条连续的gep指令，后续需要注意优化
-                if(arg.isArray()){
-                    //降维处理，让传过来的地址偏移0位，得到它的第一个子元素的地址
-                    SmallVector<Value> indices=new SmallVector<>(1);
-                    indices.add(iZero);
-                    //数组降维的时候类型要去它的当前指向数组的子元素类型，gep指令创建是会自动包装成指针
-                    value=irBuilder.createGep(((ArrayType)((PointerType)value.getType()).getPointType()).getElementType(),value,indices,String.valueOf(function.getTempCounter()));
-                    ifNeedSetFunNAloca((Instruction) value);
-                }
-                //单值变量检查是不是地址，是的话需要调用load指令取值
-                else{
+                //单值变量检查是不是数组，是的话需要调用load指令取值，数组会进行降维处理
+                if(!arg.isArray()){
                     if(value.getType().isPointerType()){
                         value=irBuilder.createLoad(((PointerType)value.getType()).getPointType(),value,String.valueOf(function.getTempCounter()));
                         ifNeedSetFunNAloca((Instruction) value);

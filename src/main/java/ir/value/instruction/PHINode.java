@@ -45,7 +45,7 @@ public class PHINode extends Instruction{
         StringBuilder stringBuilder = new StringBuilder();
         stringBuilder.append("%").append(getName()).append(" =  phi ").append(getType().printInform()).append(" ");
         Value[] values=getOperandValuesList();
-        for(int i=0;i<values.length;i+=2){
+        for(int i=0;i<numberUseOperate;i+=2){
             Value value=values[i+1];
             stringBuilder.append(" [ %").append(values[i].getName()).append(", ");
             if(value instanceof Instruction)

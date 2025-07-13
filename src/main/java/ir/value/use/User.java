@@ -85,6 +85,10 @@ public class User extends Value {
             operands[numberUseOperate++]=useBlock;
             operands[numberUseOperate++]=useValue;
         }
+        else{
+            operands[numberUseOperate++]=useBlock;
+            operands[numberUseOperate++]=useValue;
+        }
     }
 
     //初始化某个位置的操作数

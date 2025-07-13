@@ -118,8 +118,11 @@ public class GetElementPtrInst extends Instruction{
     @Override
     public String printInform() {
         Value value=getOperand(0);
-        StringBuilder stringBuilder=new StringBuilder("%"+getName()+" = "+Opcode.getOperate(getOpcode())+" "+sourceType.printInform()+", "+getType().printInform()+" %"+value.getName()+", ");
+        StringBuilder stringBuilder=new StringBuilder("%"+getName());
+        stringBuilder.append(" = ").append(Opcode.getOperate(getOpcode())).append(" ").append(sourceType.printInform()).append(", ").append(getType().printInform()).append(" %").append(value.getName());
         for(int i=1;i<numberUseOperate;i++){
+            if(i==1)
+                stringBuilder.append(", ");
             value=getOperand(i);
             stringBuilder.append(value.getType().printInform());
             stringBuilder.append(" ");
