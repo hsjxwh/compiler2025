@@ -1011,7 +1011,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //存储上一层if..else..的出口块，因为当前if..else..会生成新的出口块，生成完换回来就好
         BasicBlock store=ifEndBlock;
         BasicBlock ifTrue=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
-        //创建出口块
+        //创建出口块rB
         ifEndBlock=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
         ifTrue.initSSAMapping(beforeStmtBlock.getCurrentBlock());
         BasicBlock ifFalse=null;
@@ -1069,7 +1069,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         visitStmt(ctx.stmt(),whileEndBlock);
         //访问完循环体之后，跳到循环统一结束块，另其跳转到下一个块，也就是end，并初始化它的ssa映射
         irBuilder.setBlock(whileEndBlock);
-        irBuilder.createBr(end);
+        irBuilder.getBlock().setTerminator(irBuilder.createBr(end));
         end.initSSAMapping(whileEndBlock.getCurrentBlock());
         //将irBuilder的定位切换到下一个块
         irBuilder.setBlock(end);
@@ -1117,13 +1117,13 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //此条件下主要使用于if...else..出口块，还有嵌套作用域的出口块
         if(lastBlock.getTerminator()==null&&lastBlock!=nextBlock){
             if(nextBlock!=whileEndBlock){
-                irBuilder.createBr(nextBlock);
+                irBuilder.getBlock().setTerminator(irBuilder.createBr(nextBlock));
                 irBuilder.setBlock(nextBlock);
                 //更新后继块信息
                 updateNextBlockSSA(nextBlock,lastBlock);
             }
             else{
-                irBuilder.createBr(whileJudgeBlock);
+                irBuilder.getBlock().setTerminator(irBuilder.createBr(whileJudgeBlock));
                 //修改循环判断块的PhiNode
                 changWhileJudgePhiNode(false);
                   irBuilder.setBlock(whileJudgeBlock);
@@ -1162,7 +1162,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                         BasicBlock block=irBuilder.getBlock();
                         beforeStmtBlockStack.offer(block);
                         BasicBlock next=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()), function, end);
-                        irBuilder.createBr(next);
+                        irBuilder.getBlock().setTerminator(irBuilder.createBr(next));
                         irBuilder.setBlock(next);
                         next.initSSAMapping(block.getCurrentBlock());
                     }
@@ -1367,10 +1367,10 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             nextJudge.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
             visitLAndOrNot(context.l_value,nextJudge,ifFalse);
             irBuilder.setBlock(nextJudge);
-            irBuilder.createBr(ifTrue,ifFalse,visit(context.r_value));
+            irBuilder.getBlock().setTerminator(irBuilder.createBr(ifTrue,ifFalse,visit(context.r_value)));
         }
         else if(ctx instanceof CompilerParser.LAndNotAndContext context){
-            irBuilder.createBr(ifTrue,ifFalse,visit(context.eqExp()));
+            irBuilder.getBlock().setTerminator(irBuilder.createBr(ifTrue,ifFalse,visit(context.eqExp())));
         }
     }
 
