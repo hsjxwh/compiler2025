@@ -984,6 +984,9 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                     value=dereferenceGep(value,function.getName(name));
                 block.addSSA(name,value);
             }
+            else
+                //没有赋值的化先占位，以确保正确处理变量遮蔽的问题
+                block.addSSA(name,type.isInteger()?iZero:fZero);
         }
     }
 
@@ -1186,6 +1189,10 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             else{
                 visit(item);
             }
+        }
+        BasicBlock block=irBuilder.getBlock();
+        if(end==funcEndBlock&&block.getTerminator()==null&&end!=block){
+            block.setTerminator(irBuilder.createBr(end));
         }
         //消去多余的块
         deleteRedundantBlock(nextBlock,end);

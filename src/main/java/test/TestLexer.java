@@ -9,18 +9,7 @@ import java.nio.file.Path;
 
 public class TestLexer {
     public static void main(String []args) throws IOException {
-        String input;
-        CompilerLexer lexer;
-        input= Files.readString(Path.of("src/LexerCodeText.txt"));
-        CharStream stream = CharStreams.fromString(input);
-        CompilerLexer myLexer = new CompilerLexer(stream);
-        CommonTokenStream  tokenStream = new CommonTokenStream(myLexer);
-        tokenStream.fill();
-        for(Token token : tokenStream.getTokens()) {
-            String tokenName = CompilerLexer.VOCABULARY.getSymbolicName(token.getType());
-            String tokenText = token.getText();
-            System.out.println(tokenName+": "+tokenText);
-        }
-
+        float a=Float.parseFloat("6.28318530718");
+        System.out.println(a);
     }
 }
