@@ -61,7 +61,11 @@ public class GetElementPtrInst extends Instruction{
     public static LLVMType getGEPReturnType(Value value){
         LLVMType type = value.getType();
         if(value instanceof GetElementPtrInst getElementPtrInst){
-            type=type.getLlvmContext().getPointerType(((ArrayType)getElementPtrInst.getTargetType()).getContainedType());
+            LLVMType targetType=getElementPtrInst.getTargetType();
+            if(targetType instanceof ArrayType arrayType)
+                type=type.getLlvmContext().getPointerType(arrayType.getContainedType());
+            else
+                type=type.getLlvmContext().getPointerType(targetType);
         }
         if(!(type instanceof PointerType))
             throw new IllegalArgumentException("GEP指令的返回值需要是指针类类型");

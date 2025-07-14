@@ -199,11 +199,12 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     //填充二元数组
     public void fillTwoDimensionsArray(CompilerParser.InitValContext ctx,Ident ident){
         List<Integer> dimensions=ident.getDimensionList();
-        fillTwoDimensionsArray(ctx,getArrayInitialIndices(dimensions),dimensions,ident.getIrTy(),ident.getAddress(),ident.getName(),0);
+        fillTwoDimensionsArray(ctx,getArrayInitialIndices(dimensions),dimensions,ident.getIrTy(),ident.getAddress(),ident.getName(),0,0);
     }
 
-    public int fillTwoDimensionsArray(CompilerParser.InitValContext ctx,SmallVector<Value> indices,List<Integer> dimensions,LLVMType type,Value address,String name,int initialIndex){
+    public void fillTwoDimensionsArray(CompilerParser.InitValContext ctx,SmallVector<Value> indices,List<Integer> dimensions,LLVMType type,Value address,String name,int initialIndex,int dimension){
         List<CompilerParser.InitValContext> list=ctx.initVal();
+        int size=dimensions.get(1);
         for(CompilerParser.InitValContext initValCtx:list){
             if(initValCtx.exp()!=null){
                 Value value=dereferenceGep(visitExp(initValCtx.exp(),null,false),String.valueOf(function.getTempCounter()));
@@ -214,10 +215,11 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 initialIndex++;
             }
             else{
-                initialIndex=fillTwoDimensionsArray(initValCtx,indices,dimensions,type,address,name,initialIndex);
+                fillTwoDimensionsArray(initValCtx,indices,dimensions,type,address,name,initialIndex,dimension);
+                initialIndex=(initialIndex/size+1)*size;
+                dimension++;
             }
         }
-        return initialIndex;
     }
 
     //检查是否需要设置指令value为函数入口块的第一条非alloca类型指令
@@ -505,7 +507,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         SmallVector<Value> indices=new SmallVector<>(list.size()+1);
         indices.add(llvmContext.getConstInt(32,dereference));
         for (CompilerParser.ExpContext ctx : list) {
-            Value value = visitExp(ctx,null,false);
+            Value value = dereferenceGep(visitExp(ctx,null,false),String.valueOf(function.getTempCounter()));
             indices.add(value);
         }
         return indices;
@@ -1191,7 +1193,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             }
         }
         BasicBlock block=irBuilder.getBlock();
-        if(end==funcEndBlock&&block.getTerminator()==null&&end!=block){
+        if(end==funcEndBlock&&block.getTerminator()==null&&end!=block&&block.hasNPredecessorsOrMore(1)){
             block.setTerminator(irBuilder.createBr(end));
         }
         //消去多余的块
@@ -1435,8 +1437,24 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             initialZeroArray(dimensionList,baseType.isInteger());
         }
         //考虑如果多个零的话后续写ir循环来初始化，以及查看能否单个具体值的懒加载，但是得要存计算方式和当状态，需衡量
+        //一维数组扁平初始化
+        if(dimensionList.size()==1){
+            Value address=ident.getAddress();
+            LLVMType type=ident.getIrTy();
+            List<CompilerParser.InitValContext> list=ctx.initVal().get(0).initVal();
+            for(int i=0,len=list.size();i<len;i++){
+                CompilerParser.InitValContext context=list.get(i);
+                Value value=visitExp(context.exp(),null,false);
+                SmallVector<Value> indices=new SmallVector<>(2);
+                indices.add(iZero);
+                indices.add(value);
+                Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()));
+                ifNeedSetFunNAloca(gep);
+                irBuilder.createStore(value,address);
+            }
+        }
         //二维数组特殊处理
-        if(dimensionList.size()==2){
+        else if(dimensionList.size()==2){
             fillTwoDimensionsArray(ctx,ident);
         }
         else
