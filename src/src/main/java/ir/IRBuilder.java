@@ -333,11 +333,11 @@ public class IRBuilder {
     //考虑存gep，以免每次使用新建,待优化
     //创造指针
     //type是基指针指向的元素的类型，address是基指针
-    public GetElementPtrInst createGep(LLVMType type, Value address,SmallVector<Value> vector,String name){
+    public GetElementPtrInst createGep(LLVMType type, Value address,SmallVector<Value> vector,String name,boolean needReduceDimension){
         if(instruction!=null)
-            return GetElementPtrInst.create(type,address,vector,name,instruction);
+            return GetElementPtrInst.create(type,address,vector,name,instruction,needReduceDimension);
         else
-            return GetElementPtrInst.create(type,address,vector,name,block);
+            return GetElementPtrInst.create(type,address,vector,name,block,needReduceDimension);
     }
 
     //内存分配

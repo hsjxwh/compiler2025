@@ -35,16 +35,16 @@ public class GetElementPtrInst extends Instruction{
             String name，GEP指令的命名
     */
 
-    GetElementPtrInst(LLVMType type, Value value, SmallVector<Value> vector, String name, Instruction insertBefore){
+    GetElementPtrInst(LLVMType type, Value value, SmallVector<Value> vector, String name, Instruction insertBefore,boolean needReduceDimension){
         //+1的原因是个数一个基指针加多个索引
-        super(getGEPReturnType(value),Opcode.GetElementPtr,vector.getSize()+1,insertBefore);
+        super(getGEPReturnType(value,needReduceDimension),Opcode.GetElementPtr,vector.getSize()+1,insertBefore);
         sourceType=type;
         targetType=getIndexedType(type, vector);
         init(value,vector,name);
     }
 
-    GetElementPtrInst(LLVMType type, Value value, SmallVector<Value> vector, String name, BasicBlock block){
-        super(getGEPReturnType(value),Opcode.GetElementPtr,1+vector.getSize(),block);
+    GetElementPtrInst(LLVMType type, Value value, SmallVector<Value> vector, String name, BasicBlock block,boolean needReduceDimension){
+        super(getGEPReturnType(value,needReduceDimension),Opcode.GetElementPtr,1+vector.getSize(),block);
         sourceType=type;
         targetType=getIndexedType(type, vector);
         init(value,vector,name);
@@ -58,15 +58,17 @@ public class GetElementPtrInst extends Instruction{
 //    }
 
     //获取中条指令的返回值类型，gep指令必须返回指针类型
-    public static LLVMType getGEPReturnType(Value value){
+    public static LLVMType getGEPReturnType(Value value,boolean needReduceDimension){
         LLVMType type = value.getType();
-        if(value instanceof GetElementPtrInst getElementPtrInst){
-            LLVMType targetType=getElementPtrInst.getTargetType();
-            if(targetType instanceof ArrayType arrayType)
+        if(needReduceDimension)
+            if(value.getType() instanceof PointerType pointerType){
+                LLVMType pointType=pointerType.getPointType();
+                if(pointType instanceof ArrayType arrayType){
                 type=type.getLlvmContext().getPointerType(arrayType.getContainedType());
-            else
-                type=type.getLlvmContext().getPointerType(targetType);
-        }
+                }
+                else
+                    type=type.getLlvmContext().getPointerType(pointType);
+            }
         if(!(type instanceof PointerType))
             throw new IllegalArgumentException("GEP指令的返回值需要是指针类类型");
         return type;
@@ -101,12 +103,12 @@ public class GetElementPtrInst extends Instruction{
         setName(name);
     }
 
-    public static GetElementPtrInst create(LLVMType type,Value ptr,SmallVector<Value> vector,String name,Instruction insertBefore){
-        return new GetElementPtrInst(type,ptr,vector,name,insertBefore);
+    public static GetElementPtrInst create(LLVMType type,Value ptr,SmallVector<Value> vector,String name,Instruction insertBefore,boolean needReduceDimension){
+        return new GetElementPtrInst(type,ptr,vector,name,insertBefore,needReduceDimension);
     }
 
-    public static GetElementPtrInst create(LLVMType type,Value ptr,SmallVector<Value> vector,String name,BasicBlock insertAtEnd){
-        return new GetElementPtrInst(type,ptr,vector,name,insertAtEnd);
+    public static GetElementPtrInst create(LLVMType type,Value ptr,SmallVector<Value> vector,String name,BasicBlock insertAtEnd,boolean needReduceDimension){
+        return new GetElementPtrInst(type,ptr,vector,name,insertAtEnd,needReduceDimension);
     }
 
 
