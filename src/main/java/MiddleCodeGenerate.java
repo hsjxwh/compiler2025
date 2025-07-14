@@ -206,7 +206,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         List<CompilerParser.InitValContext> list=ctx.initVal();
         for(CompilerParser.InitValContext initValCtx:list){
             if(initValCtx.exp()!=null){
-                Value value=dereferenceGep(visitExp(ctx.exp(),null,false),String.valueOf(function.getTempCounter()));
+                Value value=dereferenceGep(visitExp(initValCtx.exp(),null,false),String.valueOf(function.getTempCounter()));
                 getIndex(indices,initialIndex,dimensions);
                 Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()));
                 ifNeedSetFunNAloca(gep);
@@ -1323,7 +1323,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 if(!ident.isArg()){
                     SmallVector<Value> indices=new SmallVector<>(1);
                     indices.add(iZero);
-                    return irBuilder.createGep((((ArrayType)(((PointerType)value.getType()).getPointType()))).getContainedType(),value,indices,String.valueOf(function.getTempCounter()));
+                    return irBuilder.createGep(((GetElementPtrInst)value).getTargetType(),value,indices,String.valueOf(function.getTempCounter()));
                 }
             }
             return value;
