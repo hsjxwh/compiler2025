@@ -699,6 +699,8 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     public Map<String,Value> initSSAMapping(BasicBlock preStmtBlock,Map<String,Value> currentBlockSSAMap,Map<String,Value> nowBlockBeforeCover){
         Map<String,Value> res=new HashMap<>();
         //遍历原始前驱的ssa映射，以便忽略新定义的非变量遮蔽的标识符也加入当前生成的ssa入口映射中
+        if(preStmtBlock==null)
+            return currentBlockSSAMap;
         Map<String,Value> preSSAMap=preStmtBlock.getCurrentBlock();
         for(Map.Entry<String,Value> entry:preSSAMap.entrySet()){
             String key=entry.getKey();
@@ -1121,7 +1123,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 irBuilder.getBlock().setTerminator(irBuilder.createBr(whileJudgeBlock));
                 //修改循环判断块的PhiNode
                 changWhileJudgePhiNode(false);
-                  irBuilder.setBlock(whileJudgeBlock);
+                irBuilder.setBlock(whileJudgeBlock);
             }
         }
         //恢复信息
@@ -1141,6 +1143,8 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
      */
     //此end代表当前控制结构的出口块或者所处Block的下一个基础块，比如说if...else...的出口块，while..的出口块，注意出口块只进行phiNode节点的创建，如果是end是函数出口块会由一个返回值指令，但都在if..else..,while..,FuncDef的访问方法中实现对出口快的操作
     public void visitBlock(CompilerParser.BlockContext ctx,BasicBlock end) {
+        int preScopeIndex=getScopeIndex();
+        setScopeIndex(0);
         BasicBlock nextBlock = null;
         //对于内嵌作用域的前驱，用于维护作用中不同块的变量遮蔽前最新SSA，也就是beforeCover
         List<CompilerParser.BlockItemContext> list = ctx.blockItem();
@@ -1185,6 +1189,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         }
         //消去多余的块
         deleteRedundantBlock(nextBlock,end);
+        setScopeIndex(preScopeIndex);
     }
 
     public void visitStmt(CompilerParser.StmtContext ctx,BasicBlock nextBlock) {
@@ -1311,7 +1316,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 if(!ident.isArg()){
                     SmallVector<Value> indices=new SmallVector<>(1);
                     indices.add(iZero);
-                    return irBuilder.createGep((((ArrayType)(((PointerType)value.getType()).getPointType()))).getElementType(),value,indices,String.valueOf(function.getTempCounter()));
+                    return irBuilder.createGep((((ArrayType)(((PointerType)value.getType()).getPointType()))).getContainedType(),value,indices,String.valueOf(function.getTempCounter()));
                 }
             }
             return value;
@@ -1487,7 +1492,7 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
 
     public Value visitUnaryOperator(CompilerParser.UnaryOperatorContext ctx,String initialName){
         Value value=visitUnaryExp(ctx.unaryExp(),initialName,false);
-        return getUnaryOperatorRes(value,ctx.op.getText(),function.getName(initialName));
+        return getUnaryOperatorRes(value,ctx.op.getText(),initialName==null?String.valueOf(function.getTempCounter()):function.getName(initialName));
     }
 
     public Instruction visitFuncRParams(List<CompilerParser.ExpContext> exps, ArrayList<Ident> argsTb, Function callFunction,String initialName) {
@@ -1552,7 +1557,8 @@ public class MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             if(ident.isArray()){
                 SmallVector<Value> indices=getVisitArrayIndices(exps,0);
                 Value address=ident.getIsGlobal()?ident.getAddress():(ident.isBigArray()?ident.getAddress():block.getSSA(name));
-                Instruction instruction= irBuilder.createGep(ident.getIrTy(),address,indices,function.getName(name));
+                Instruction instruction;
+                instruction= irBuilder.createGep(ident.getIrTy(),address,indices,function.getName(name));
                 ifNeedSetFunNAloca(instruction);
                 return instruction;
             }

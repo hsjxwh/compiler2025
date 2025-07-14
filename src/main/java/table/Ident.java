@@ -141,10 +141,9 @@ public class Ident {
     public void initialVar(List<Integer> dimensionList) {
         if(dimensionList!=null&&!dimensionList.isEmpty()){
             values=new ArrayList<>();
-            for (int integer : dimensionList) {
-                for (int j = 0; j < integer; j++) {
-                    values.add(type.getType().equals("int") ? "0" : "0.0");
-                }
+            int size=Tool.getGroupSize(dimensionList,-1);
+            for(int i=0;i<size;i++){
+                values.add(type.getType().equals("int") ? "0" : "0.0");
             }
         }
         else {

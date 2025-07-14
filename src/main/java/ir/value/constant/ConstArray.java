@@ -32,25 +32,23 @@ public class ConstArray extends ConstantAggregate{
             stringBuilder.append("[");
             stringBuilder.append(arrayType.getElementType().printInform());
             stringBuilder.append("]").append("[");
-            System.out.print(stringBuilder);
             for(int i=0,len=arrayType.getElementNums();i<len;i++){
-                getOperand(i).printInform();
+                stringBuilder.append(getOperand(i).printInform());
             }
-            System.out.println("]");
+            stringBuilder.append("]");
         }
         else{
-            stringBuilder.append(arrayType.getElementType().printInform());
             stringBuilder.append(" [");
             for(int i=0,len=arrayType.getElementNums();i<len;i++){
                 Value value=getOperand(i);
-                stringBuilder.append(value.getType().printInform()).append(" ");
+                stringBuilder.append(value.getType().printInform());
                 stringBuilder.append(value.printInform());
                 if(i!=len-1){
                     stringBuilder.append(", ");
                 }
             }
-            System.out.print(stringBuilder);
+            stringBuilder.append("]");
         }
-        return null;
+        return stringBuilder.toString();
     }
 }

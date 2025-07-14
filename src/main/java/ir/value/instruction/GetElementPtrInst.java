@@ -61,8 +61,7 @@ public class GetElementPtrInst extends Instruction{
     public static LLVMType getGEPReturnType(Value value){
         LLVMType type = value.getType();
         if(value instanceof GetElementPtrInst getElementPtrInst){
-            type=type.getLlvmContext().getPointerType(((ArrayType)getElementPtrInst.getSourceType()).getElementType());
-            return type;
+            type=type.getLlvmContext().getPointerType(((ArrayType)getElementPtrInst.getSourceType()).getContainedType());
         }
         if(!(type instanceof PointerType))
             throw new IllegalArgumentException("GEP指令的返回值需要是指针类类型");
@@ -86,7 +85,7 @@ public class GetElementPtrInst extends Instruction{
     //如果type是聚合类，如数组，返回她的元素的type，否则返回空
     public static LLVMType getTypeAtIndex(LLVMType type){
         if(type instanceof ArrayType arrayType){
-            return arrayType.getElementType();
+            return arrayType.getContainedType();
         }
         return null;
     }

@@ -99,8 +99,8 @@ public class CastInst extends UnaryInstruction {
     public String printInform() {
         Value value=getOperand(0);
         if(value instanceof LoadInst||value instanceof PHINode)
-            return "%"+getName()+" = "+ Compare.getOperate(getOpcode())+" "+value.getType().printInform()+" %"+value.getName()+" to "+getType().printInform();
+            return "%"+getName()+" = "+ Opcode.getOperate(getOpcode())+" "+value.getType().printInform()+" %"+value.getName()+" to "+getType().printInform();
         else
-            return "%"+getName()+" = "+ Compare.getOperate(getOpcode())+" "+value.getType().printInform()+" "+value.printInform()+" to "+getType().printInform();
+            return "%"+getName()+" = "+ Opcode.getOperate(getOpcode())+" "+value.getType().printInform()+" "+value.printInform()+" to "+getType().printInform();
     }
 }

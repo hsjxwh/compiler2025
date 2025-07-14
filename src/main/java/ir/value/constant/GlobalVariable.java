@@ -67,7 +67,6 @@ public class GlobalVariable extends GlobalValue{
         System.out.print(stringBuilder);
         stringBuilder.setLength(0);
         valueType.printInform();
-        System.out.print(" ");
         stringBuilder.append(getOperand(0).printInform());
         stringBuilder.append(", ");
         stringBuilder.append("align ").append(valueType.getAlignment());
