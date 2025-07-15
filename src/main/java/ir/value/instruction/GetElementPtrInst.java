@@ -61,7 +61,10 @@ public class GetElementPtrInst extends Instruction{
     public static LLVMType getGEPReturnType(Value value,boolean needReduceDimension){
         LLVMType type = value.getType();
         if(needReduceDimension)
-            if(value.getType() instanceof PointerType pointerType){
+            if(value instanceof GetElementPtrInst getElementPtrInst){
+                type=type.getLlvmContext().getPointerType(((ArrayType)getElementPtrInst.getTargetType()).getContainedType());
+            }
+            else if(value.getType() instanceof PointerType pointerType){
                 LLVMType pointType=pointerType.getPointType();
                 if(pointType instanceof ArrayType arrayType){
                 type=type.getLlvmContext().getPointerType(arrayType.getContainedType());
