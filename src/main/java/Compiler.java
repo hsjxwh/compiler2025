@@ -1,6 +1,6 @@
 
-import antlr4.generate.CompilerLexer;
-import antlr4.generate.CompilerParser;
+import generate.CompilerLexer;
+import generate.CompilerParser;
 import ir.GlobalStore;
 import ir.IRBuilder;
 import ir.LLVMContext;

@@ -5,10 +5,26 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Compiler2025-gogogo.iml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/Compiler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/Compiler.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/SemanticAnalysis.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/SemanticAnalysis.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/Compiler.g4" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/antlr4/generate/Compiler.g4" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/Compiler.interp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/Compiler.tokens" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/CompilerBaseListener.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/CompilerBaseVisitor.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/CompilerLexer.interp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/CompilerLexer.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/CompilerLexer.tokens" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/CompilerListener.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/CompilerParser.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/CompilerVisitor.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/table/FunctionTb.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/table/FunctionTb.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/table/Ident.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/table/Ident.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/Compiler2025-gogogo-1.0-SNAPSHOT.jar" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/Compiler.class" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/Main.class" beforeDir="false" />
@@ -156,6 +172,9 @@
       <change beforePath="$PROJECT_DIR$/target/classes/tool/MyFunctionInterface.class" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/tool/Tool.class" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/target/maven-archiver/pom.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -200,7 +219,7 @@
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "库",
+    "project.structure.last.edited": "模块",
     "project.structure.proportion": "0.15",
     "project.structure.side.proportion": "0.35287356",
     "settings.editor.selected.configurable": "preferences.pluginManager",
@@ -210,11 +229,11 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="E:\ideaTry\Compiler2025-gogogo\src\main\antlr4\generate" />
       <recent name="E:\ideaTry\Compiler2025-gogogo\target\generated-sources\antlr4\generate" />
       <recent name="E:\ideaTry\Compiler2025-gogogo\src\main\antlr4" />
       <recent name="E:\ideaTry\Compiler2025-gogogo\src\main\antlr4\g4\generate" />
       <recent name="E:\ideaTry\Compiler2025-gogogo\src\main\antlr4\g4" />
-      <recent name="E:\ideaTry\Compiler2025-gogogo\src\main\antlr\g4" />
     </key>
   </component>
   <component name="RunManager">
@@ -255,6 +274,7 @@
       <workItem from="1752560261744" duration="2222000" />
       <workItem from="1752562559172" duration="368000" />
       <workItem from="1752562948979" duration="9561000" />
+      <workItem from="1752575681330" duration="1384000" />
     </task>
     <servers />
   </component>

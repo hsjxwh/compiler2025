@@ -1,6 +1,6 @@
 
-import antlr4.generate.CompilerBaseVisitor;
-import antlr4.generate.CompilerParser;
+import generate.CompilerBaseVisitor;
+import generate.CompilerParser;
 import tool.Tool;
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.tree.ParseTree;

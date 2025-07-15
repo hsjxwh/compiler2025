@@ -1,5 +1,6 @@
 package table;
-import antlr4.generate.CompilerParser;
+
+import generate.CompilerParser;
 
 import java.util.ArrayList;
 import java.util.HashMap;

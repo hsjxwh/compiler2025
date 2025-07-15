@@ -1,6 +1,6 @@
 
-import antlr4.generate.CompilerBaseVisitor;
-import antlr4.generate.CompilerParser;
+import generate.CompilerBaseVisitor;
+import generate.CompilerParser;
 import ir.IRBuilder;
 import ir.Module;
 import ir.LLVMContext;
