@@ -4,107 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Compiler2025-gogogo.iml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/antlr4/generate/Compiler.g4" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/antlr4/generate/Compiler.g4" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/Compiler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/Compiler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/SemanticAnalysis.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/SemanticAnalysis.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/table/FunctionTb.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/table/FunctionTb.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/table/Ident.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/table/Ident.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/Compiler2025-gogogo-1.0-SNAPSHOT.jar" beforeDir="false" afterPath="$PROJECT_DIR$/target/Compiler2025-gogogo-1.0-SNAPSHOT.jar" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/Compiler.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/Compiler.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/Compiler.tokens" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/CompilerLexer.tokens" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/MiddleCodeGenerate.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/MiddleCodeGenerate.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/SemanticAnalysis.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/SemanticAnalysis.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/Compiler.interp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerBaseListener.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerBaseVisitor.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerLexer.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerLexer.interp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerListener.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$AddExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$AddExpNoAddContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$AddSubContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$AssignContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$BTypeContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$BlockContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$BlockItemContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$BreakContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$CompUnitContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$CondContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$ConstDeclContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$ConstDefContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$ConstExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$ConstInitValContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$ContinueContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$DeclContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$EqContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$EqExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$EqNotEqContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$ExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$FloatConstContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$FuncDefContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$FuncFParamContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$FuncFParamsContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$FuncRParamsContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$FuncTypeContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$FunctionCallContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$IfElseContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$InitValContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$InsideContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$IntConstContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$LAndContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$LAndExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$LAndNotAndContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$LOrContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$LOrExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$LOrNotOrContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$LValContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$MulDivExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$MulDivExpNoMulDivContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$MulExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$NumContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$NumberContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$PrimaryEContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$PrimaryExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$ProgContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$RelContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$RelExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$RelNotRelContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$ReturnContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$StmtBlockContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$StmtContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$StmtExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$UnaryExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$UnaryOpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$UnaryOperatorContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$VarContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$VarDeclContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$VarDefContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser$WhileContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerParser.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/generate/CompilerVisitor.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/table/FunctionTb.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/table/FunctionTb.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/table/Ident.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/table/Ident.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/generated-sources/antlr4/Compiler.tokens" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/generated-sources/antlr4/CompilerLexer.tokens" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/generated-sources/antlr4/generate/Compiler.interp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/generated-sources/antlr4/generate/CompilerBaseListener.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/generated-sources/antlr4/generate/CompilerBaseVisitor.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/generated-sources/antlr4/generate/CompilerLexer.interp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/generated-sources/antlr4/generate/CompilerLexer.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/generated-sources/antlr4/generate/CompilerListener.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/generated-sources/antlr4/generate/CompilerParser.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/generated-sources/antlr4/generate/CompilerVisitor.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-archiver/pom.properties" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-archiver/pom.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
-    </list>
+    <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -131,26 +31,26 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "master",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "E:/ideaTry/Compiler2025-gogogo/src/main/antlr4/generate",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "模块",
-    "project.structure.proportion": "0.15",
-    "project.structure.side.proportion": "0.35287356",
-    "settings.editor.selected.configurable": "preferences.pluginManager",
-    "vue.rearranger.settings.migration": "true",
-    "应用程序.Compiler.executor": "Run"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;E:/ideaTry/Compiler2025-gogogo/src/main/antlr4/generate&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;模块&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.35287356&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;,
+    &quot;应用程序.Compiler.executor&quot;: &quot;Run&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="E:\ideaTry\Compiler2025-gogogo\target\generated-sources\antlr4\generate" />
@@ -194,6 +94,7 @@
       <workItem from="1752539297734" duration="2305000" />
       <workItem from="1752541647817" duration="7620000" />
       <workItem from="1752550035879" duration="7243000" />
+      <workItem from="1752557391827" duration="661000" />
     </task>
     <servers />
   </component>
