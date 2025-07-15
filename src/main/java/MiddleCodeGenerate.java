@@ -879,14 +879,23 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
 
     //将不同进制的整数数转为十进制整数
     public int geIntV(String v){
+        boolean neg=false;
+        if(v.startsWith("-")){
+            neg=true;
+            v=v.substring(1);
+        }
+        int value;
         if(v.startsWith("0x")||v.startsWith("0X")){
-            return Integer.parseInt(v.substring(2), 16);
+            value= Integer.parseInt(v.substring(2), 16);
         }
         else if(v.startsWith("0")&&v.length()>1){
-            return Integer.parseInt(v.substring(1), 16);
+            value= Integer.parseInt(v.substring(1), 16);
         }
         else
-            return Integer.parseInt(v);
+            value= Integer.parseInt(v);
+        if(neg)
+            value=-value;
+        return value;
     }
 
     public int getScopeIndex(){
@@ -1509,8 +1518,13 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     @Override
     public Value visitRel(CompilerParser.RelContext ctx) {
         Value left=visit(ctx.l_value);
-        Value right=visit(ctx.r_value);
+        Value right=visitAddExp(ctx.r_value,null,false);
         return getBinaryOperatorRes(left,right,ctx.op.getText(),null);
+    }
+
+    @Override
+    public Value visitRelNotRel(CompilerParser.RelNotRelContext ctx) {
+        return visitAddExp(ctx.addExp(),null,false);
     }
 
     //函数传递数组参数和参数定义只可能访问到LVal规则
@@ -1615,7 +1629,11 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     public Value visitNum(CompilerParser.NumContext ctx) {
         String value=ctx.getText();
         if(ctx.number() instanceof CompilerParser.FloatConstContext){
-            float v=Float.parseFloat(value);
+            float v;
+            if(value.startsWith("-"))
+                v=-Float.parseFloat(value.substring(1));
+            else
+                v=Float.parseFloat(value);
             return llvmContext.getConstFloat(32,v);
         }
         else{

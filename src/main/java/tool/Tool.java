@@ -298,11 +298,18 @@ public class Tool {
         if(res.getValue()==null||res.getValue().isEmpty())
             return res;
         res.setFinal(node.isFinal());
+        String value=res.getValue();
         switch(op){
             case "+":
+                res.setValue(String.valueOf((res.getType().equals("int")?Integer.parseInt(value):Float.parseFloat(value))));
                 break;
             case "-":
-                res.setValue(String.valueOf(-Float.parseFloat(res.getValue())));
+                String a;
+                if(res.getType().equals("int"))
+                    a=String.valueOf(-Integer.parseInt(value));
+                else
+                    a=String.valueOf(-Float.parseFloat(value));
+                res.setValue(a);
                 break;
             case "!":
                 res.setValue(String.valueOf(!Boolean.parseBoolean(res.getValue())));

@@ -5,176 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Compiler2025-gogogo.iml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/Compiler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/Compiler.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/SemanticAnalysis.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/SemanticAnalysis.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/Compiler.g4" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/antlr4/generate/Compiler.g4" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/Compiler.interp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/Compiler.tokens" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/CompilerBaseListener.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/CompilerBaseVisitor.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/CompilerLexer.interp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/CompilerLexer.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/CompilerLexer.tokens" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/CompilerListener.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/CompilerParser.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/antlr4/generate/CompilerVisitor.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/table/FunctionTb.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/table/FunctionTb.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/table/Ident.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/table/Ident.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/Compiler2025-gogogo-1.0-SNAPSHOT.jar" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/Compiler.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/Main.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/MiddleCodeGenerate.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/SemanticAnalysis.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerBaseListener.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerBaseVisitor.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerLexer.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerListener.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$AddExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$AddExpNoAddContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$AddSubContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$AssignContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$BTypeContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$BlockContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$BlockItemContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$BreakContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$CompUnitContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$CondContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$ConstDeclContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$ConstDefContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$ConstExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$ConstInitValContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$ContinueContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$DeclContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$EqContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$EqExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$EqNotEqContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$ExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$FloatConstContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$FuncDefContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$FuncFParamContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$FuncFParamsContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$FuncRParamsContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$FuncTypeContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$FunctionCallContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$IfElseContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$InitValContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$InsideContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$IntConstContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$LAndContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$LAndExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$LAndNotAndContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$LOrContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$LOrExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$LOrNotOrContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$LValContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$MulDivExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$MulDivExpNoMulDivContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$MulExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$NumContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$NumberContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$PrimaryEContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$PrimaryExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$ProgContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$RelContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$RelExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$RelNotRelContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$ReturnContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$StmtBlockContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$StmtContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$StmtExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$UnaryExpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$UnaryOpContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$UnaryOperatorContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$VarContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$VarDeclContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$VarDefContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser$WhileContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerParser.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/antlr4/generate/CompilerVisitor.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/GlobalStore.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/IRBuilder.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/LLVMContext$ArrayKey.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/LLVMContext$ArrayTypeKey.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/LLVMContext$ConstantExprKey.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/LLVMContext$ConstantIntKey.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/LLVMContext$FunctionTypeKey.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/LLVMContext.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/Module.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/SmallVector.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/identity/Compare.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/identity/LLVMTypesEN.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/identity/Linkage.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/identity/Opcode.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/identity/ValueType.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/type/ArrayType.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/type/DoubleType.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/type/FloatType.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/type/FunctionType.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/type/IntegerType.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/type/LLVMType.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/type/PointerType.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/BasicBlock.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/IdentitySet.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/Value.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/constant/ConstArray.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/constant/Constant.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/constant/ConstantAggregate.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/constant/ConstantExpr.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/constant/ConstantFloat.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/constant/ConstantInt.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/constant/GetElementPtrConstantExpr.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/constant/GlobalValue.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/constant/GlobalVariable.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/function/Argument.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/function/Function.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/BinaryOperator.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/CallInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/GetElementPtrInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/Instruction.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/PHINode.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/UnaryInstruction.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/BitCastInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/CastInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/FPExtInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/FPToSIInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/FPTruncInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/IToFPInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/IntToPtrInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/PtrToIntInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/SExtInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/TruncInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/ZExtInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/cmp/CmpInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/cmp/FCmpInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/cmp/ICmpInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/store/AllocaInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/store/LoadInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/store/StoreInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/BranchInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/ReturnInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/UnreachableInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/use/Use.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/use/User.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/table/FunctionTb.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/table/Ident.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/table/Scope.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/table/SymbolTable.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/table/Type.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/test/TestLexer.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/tool/MyFunctionInterface$Processor.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/tool/MyFunctionInterface$SingleProcessor.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/tool/MyFunctionInterface$TwoProcessor.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/tool/MyFunctionInterface.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/tool/Tool.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-archiver/pom.properties" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/tool/Tool.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/tool/Tool.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/Compiler.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/Compiler.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/MiddleCodeGenerate.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/MiddleCodeGenerate.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/tool/Tool.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/tool/Tool.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -224,7 +61,7 @@
     "project.structure.side.proportion": "0.35287356",
     "settings.editor.selected.configurable": "preferences.pluginManager",
     "vue.rearranger.settings.migration": "true",
-    "应用程序.Compiler.executor": "Run"
+    "应用程序.Compiler.executor": "Debug"
   }
 }]]></component>
   <component name="RecentsManager">
@@ -274,7 +111,8 @@
       <workItem from="1752560261744" duration="2222000" />
       <workItem from="1752562559172" duration="368000" />
       <workItem from="1752562948979" duration="9561000" />
-      <workItem from="1752575681330" duration="1384000" />
+      <workItem from="1752575681330" duration="5146000" />
+      <workItem from="1752581380033" duration="1926000" />
     </task>
     <servers />
   </component>
@@ -286,73 +124,28 @@
       <breakpoints>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1484</line>
-          <option name="timeStamp" value="2" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1534</line>
+          <line>1548</line>
           <option name="timeStamp" value="4" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1539</line>
+          <line>1553</line>
           <option name="timeStamp" value="5" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1541</line>
+          <line>1555</line>
           <option name="timeStamp" value="6" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1542</line>
+          <line>1556</line>
           <option name="timeStamp" value="7" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1543</line>
+          <line>1557</line>
           <option name="timeStamp" value="8" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1329</line>
-          <option name="timeStamp" value="10" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1331</line>
-          <option name="timeStamp" value="11" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java</url>
-          <line>61</line>
-          <option name="timeStamp" value="12" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java</url>
-          <line>66</line>
-          <option name="timeStamp" value="13" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java</url>
-          <line>62</line>
-          <option name="timeStamp" value="14" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1336</line>
-          <option name="timeStamp" value="15" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1495</line>
-          <option name="timeStamp" value="16" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java</url>
-          <line>64</line>
-          <option name="timeStamp" value="17" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/ir/type/ArrayType.java</url>
@@ -386,142 +179,87 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1504</line>
+          <line>1513</line>
           <option name="timeStamp" value="25" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1503</line>
+          <line>1512</line>
           <option name="timeStamp" value="26" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1213</line>
+          <line>1222</line>
           <option name="timeStamp" value="27" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1218</line>
+          <line>1227</line>
           <option name="timeStamp" value="28" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1164</line>
+          <line>1173</line>
           <option name="timeStamp" value="29" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1168</line>
-          <option name="timeStamp" value="30" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1170</line>
+          <line>1179</line>
           <option name="timeStamp" value="31" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1005</line>
-          <option name="timeStamp" value="32" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1017</line>
+          <line>1026</line>
           <option name="timeStamp" value="33" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>968</line>
-          <option name="timeStamp" value="34" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>972</line>
-          <option name="timeStamp" value="35" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1572</line>
-          <option name="timeStamp" value="36" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1058</line>
+          <line>1067</line>
           <option name="timeStamp" value="41" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1028</line>
-          <option name="timeStamp" value="42" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1036</line>
-          <option name="timeStamp" value="44" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1037</line>
-          <option name="timeStamp" value="45" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1035</line>
-          <option name="timeStamp" value="46" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1041</line>
-          <option name="timeStamp" value="47" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1047</line>
-          <option name="timeStamp" value="48" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1076</line>
+          <line>1085</line>
           <option name="timeStamp" value="53" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1074</line>
+          <line>1083</line>
           <option name="timeStamp" value="54" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1079</line>
+          <line>1088</line>
           <option name="timeStamp" value="55" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1081</line>
+          <line>1090</line>
           <option name="timeStamp" value="56" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1104</line>
+          <line>1113</line>
           <option name="timeStamp" value="57" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1113</line>
+          <line>1122</line>
           <option name="timeStamp" value="58" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1128</line>
+          <line>1137</line>
           <option name="timeStamp" value="59" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1109</line>
+          <line>1118</line>
           <option name="timeStamp" value="60" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1111</line>
+          <line>1120</line>
           <option name="timeStamp" value="61" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
@@ -559,6 +297,46 @@
           <line>491</line>
           <option name="timeStamp" value="69" />
         </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/tool/Tool.java</url>
+          <line>306</line>
+          <option name="timeStamp" value="87" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/tool/Tool.java</url>
+          <line>310</line>
+          <option name="timeStamp" value="91" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/tool/Tool.java</url>
+          <line>309</line>
+          <option name="timeStamp" value="92" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
+          <line>1177</line>
+          <option name="timeStamp" value="93" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ir/value/BasicBlock.java</url>
+          <line>297</line>
+          <option name="timeStamp" value="108" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
+          <line>918</line>
+          <option name="timeStamp" value="109" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
+          <line>938</line>
+          <option name="timeStamp" value="110" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
+          <line>925</line>
+          <option name="timeStamp" value="111" />
+        </line-breakpoint>
         <breakpoint enabled="true" type="java-exception">
           <properties class="java.lang.NullPointerException" package="java.lang" />
           <option name="timeStamp" value="40" />
@@ -569,6 +347,7 @@
       <configuration name="Application">
         <watch expression="irBuilder.block" />
         <watch expression="irBuilder.block.name" />
+        <watch expression="((Function)this.function).name" custom="MiddleCodeGenerate,ir.value.function.Function" />
       </configuration>
     </watches-manager>
   </component>
