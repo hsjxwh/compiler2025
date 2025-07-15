@@ -486,10 +486,18 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 if(predecessor!=null){
                     predecessor.removeInstruction(predecessor.getTerminator());
                     irBuilder.setBlock(predecessor);
-                    predecessor.setTerminator(irBuilder.createBr(end));
-                    nextBlock.removeFromFunc();
-                    irBuilder.setBlock(end);
-                    updateNextBlockSSA(end,predecessor);
+                    if(end==whileEndBlock){
+                        predecessor.setTerminator(irBuilder.createBr(whileJudgeBlock));
+                        nextBlock.removeFromFunc();
+                        Map<String,Value> map=initSSAMapping(beforeWhileJudeBlock,predecessor.getCurrentBlock(),beforeCover);
+                        whileJudgeBlock.addPhiNodeSource(predecessor,map);
+                    }
+                    else{
+                        predecessor.setTerminator(irBuilder.createBr(end));
+                        nextBlock.removeFromFunc();
+                        irBuilder.setBlock(end);
+                        updateNextBlockSSA(end,predecessor);
+                    }
                 }
                 else{
                     nextBlock.removeFromFunc();
