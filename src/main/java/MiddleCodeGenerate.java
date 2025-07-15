@@ -1593,6 +1593,9 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 }
                 else{
                     Value value=irBuilder.getBlock().getSSA(name) ;
+                    //如果当前ssa映射表中没有值，可能是一个全局变量，因为符号表没有处理变量遮蔽的问题，后面的新定义的变量会覆盖旧的，如果是包裹当前作用域的作用域的值或者小变量数组，可以直接从表中获取，但是是其他全局变量常量的话，需要从全局标识符中找
+                    if(value==null)
+                        value=module.getGlobalVariable(name);
                     return value;
                 }
             }
