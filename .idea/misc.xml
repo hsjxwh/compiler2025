@@ -4,53 +4,43 @@
     <option name="perGrammarGenerationSettings">
       <list>
         <PerGrammarGenerationSettings>
-          <option name="fileName" value="$PROJECT_DIR$/src/Hello.g4" />
+          <option name="fileName" value="$PROJECT_DIR$/src/src/main/java/g4/Compiler.g4" />
           <option name="autoGen" value="true" />
-          <option name="outputDir" value="E:\ideaTry\Compiler2025-gogogo\src" />
+          <option name="outputDir" value="E:\ideaTry\Compiler2025-gogogo\gen\g4" />
           <option name="libDir" value="" />
           <option name="encoding" value="" />
-          <option name="pkg" value="out" />
+          <option name="pkg" value="" />
           <option name="language" value="Java" />
           <option name="generateVisitor" value="true" />
         </PerGrammarGenerationSettings>
         <PerGrammarGenerationSettings>
-          <option name="fileName" value="$PROJECT_DIR$/src/ruler/CompilerFirst.g4" />
+          <option name="fileName" value="$PROJECT_DIR$/src/main/Compiler.g4" />
           <option name="autoGen" value="true" />
-          <option name="outputDir" value="E:\ideaTry\_compileFirst\src\ruler" />
+          <option name="outputDir" value="E:\ideaTry\Compiler2025-gogogo\gen\g4" />
           <option name="libDir" value="" />
           <option name="encoding" value="" />
           <option name="pkg" value="" />
-          <option name="language" value="" />
-          <option name="generateVisitor" value="true" />
-        </PerGrammarGenerationSettings>
-        <PerGrammarGenerationSettings>
-          <option name="fileName" value="$PROJECT_DIR$/src/g4/Compiler.g4" />
-          <option name="autoGen" value="true" />
-          <option name="outputDir" value="E:\ideaTry\Compiler2025-gogogo\src" />
-          <option name="libDir" value="" />
-          <option name="encoding" value="" />
-          <option name="pkg" value="out" />
           <option name="language" value="" />
           <option name="generateVisitor" value="true" />
         </PerGrammarGenerationSettings>
         <PerGrammarGenerationSettings>
           <option name="fileName" value="$PROJECT_DIR$/src/main/java/g4/Compiler.g4" />
           <option name="autoGen" value="true" />
-          <option name="outputDir" value="E:\ideaTry\Compiler2025-gogogo\src\main\java" />
-          <option name="libDir" value="" />
-          <option name="encoding" value="" />
-          <option name="pkg" value="" />
-          <option name="language" value="" />
-          <option name="generateVisitor" value="true" />
-        </PerGrammarGenerationSettings>
-        <PerGrammarGenerationSettings>
-          <option name="fileName" value="$PROJECT_DIR$/src/src/main/java/g4/Compiler.g4" />
-          <option name="autoGen" value="true" />
-          <option name="outputDir" value="E:\ideaTry\Compiler2025-gogogo\src\main\java" />
+          <option name="outputDir" value="E:\ideaTry\Compiler2025-gogogo\src\main\java\g4" />
           <option name="libDir" value="" />
           <option name="encoding" value="" />
           <option name="pkg" value="antlr.generate" />
-          <option name="language" value="" />
+          <option name="language" value="Java" />
+          <option name="generateVisitor" value="true" />
+        </PerGrammarGenerationSettings>
+        <PerGrammarGenerationSettings>
+          <option name="fileName" value="$PROJECT_DIR$/src/main/antlr/g4/Compiler.g4" />
+          <option name="autoGen" value="true" />
+          <option name="outputDir" value="E:\ideaTry\Compiler2025-gogogo\src\main\antlr" />
+          <option name="libDir" value="" />
+          <option name="encoding" value="" />
+          <option name="pkg" value="generate" />
+          <option name="language" value="Java" />
           <option name="generateVisitor" value="true" />
         </PerGrammarGenerationSettings>
       </list>
@@ -61,11 +51,8 @@
     <option name="originalFiles">
       <list>
         <option value="$PROJECT_DIR$/pom.xml" />
-        <option value="$PROJECT_DIR$/src/pom.xml" />
       </list>
     </option>
   </component>
-  <component name="ProjectRootManager" version="2" languageLevel="JDK_21" default="true" project-jdk-name="21" project-jdk-type="JavaSDK">
-    <output url="file://$PROJECT_DIR$/out" />
-  </component>
+  <component name="ProjectRootManager" version="2" languageLevel="JDK_21" default="true" project-jdk-name="21" project-jdk-type="JavaSDK" />
 </project>
