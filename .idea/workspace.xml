@@ -4,7 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="" />
+    <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/Compiler2025-gogogo-1.0-SNAPSHOT.jar" beforeDir="false" afterPath="$PROJECT_DIR$/target/Compiler2025-gogogo-1.0-SNAPSHOT.jar" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-archiver/pom.properties" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-archiver/pom.properties" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -12,6 +16,11 @@
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="HighlightingSettingsPerFile">
+    <setting file="jar://$MAVEN_REPOSITORY$/org/antlr/antlr4-runtime/4.13.1/antlr4-runtime-4.13.1.jar!/org/antlr/v4/runtime/tree/AbstractParseTreeVisitor.class" root0="SKIP_INSPECTION" />
+    <setting file="jar://D:/jdk21/lib/src.zip!/java.base/java/lang/NullPointerException.java" root0="SKIP_INSPECTION" />
+    <setting file="jar://D:/maven/apache-maven-3.8.8-bin/apache-maven-3.8.8/mvn_resp/org/antlr/antlr4-runtime/4.13.1/antlr4-runtime-4.13.1.jar!/org/antlr/v4/runtime/tree/AbstractParseTreeVisitor.class" root0="SKIP_INSPECTION" />
   </component>
   <component name="MavenImportPreferences">
     <option name="generalSettings">
@@ -94,7 +103,7 @@
       <workItem from="1752539297734" duration="2305000" />
       <workItem from="1752541647817" duration="7620000" />
       <workItem from="1752550035879" duration="7243000" />
-      <workItem from="1752557391827" duration="661000" />
+      <workItem from="1752557391827" duration="1464000" />
     </task>
     <servers />
   </component>
