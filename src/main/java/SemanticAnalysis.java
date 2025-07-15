@@ -1,4 +1,6 @@
-import generate.CompilerParser;
+
+import antlr4.generate.CompilerBaseVisitor;
+import antlr4.generate.CompilerParser;
 import tool.Tool;
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.tree.ParseTree;
@@ -6,7 +8,6 @@ import org.antlr.v4.runtime.tree.TerminalNode;
 import table.*;
 import java.util.ArrayList;
 import java.util.List;
-import generate.CompilerBaseVisitor;
 
 //此类用于语义分析,需要用到自写工具类Tool中的静态方法,Ident为自定义的节点，可以表示标识符信息，也可以表示数字常量信息
 public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {

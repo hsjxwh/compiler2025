@@ -1,5 +1,5 @@
 package table;
-import generate.CompilerParser;
+import antlr4.generate.CompilerParser;
 import ir.type.LLVMType;
 import ir.value.Value;
 import tool.Tool;
