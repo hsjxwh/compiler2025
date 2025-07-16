@@ -209,12 +209,13 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     //填充二元数组
     public void fillTwoDimensionsArray(CompilerParser.InitValContext ctx,Ident ident){
         List<Integer> dimensions=ident.getDimensionList();
-        fillTwoDimensionsArray(ctx,getArrayInitialIndices(dimensions),dimensions,ident.getIrTy(),ident.getAddress(),ident.getName(),0,0);
+        fillTwoDimensionsArray(ctx,getArrayInitialIndices(dimensions),dimensions,ident.getIrTy(),ident.isBigArray()?ident.getAddress():irBuilder.getBlock().getSSA(ident.getName()),ident.getName(),0,0);
     }
 
     public void fillTwoDimensionsArray(CompilerParser.InitValContext ctx, SmallVector<Value> indices, List<Integer> dimensions, LLVMType type, Value address, String name, int initialIndex, int dimension){
         List<CompilerParser.InitValContext> list=ctx.initVal();
         int size=dimensions.get(1);
+        int giveSize=list.size();
         for(CompilerParser.InitValContext initValCtx:list){
             if(initValCtx.exp()!=null){
                 Value value=dereferenceGep(visitExp(initValCtx.exp(),null,false),String.valueOf(function.getTempCounter()));
@@ -229,6 +230,14 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 initialIndex=(initialIndex/size+1)*size;
                 dimension++;
             }
+        }
+        while(giveSize<size){
+            getIndex(indices,initialIndex,dimensions);
+            Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()),false);
+            ifNeedSetFunNAloca(gep);
+            irBuilder.createStore(((ArrayType)type).getElementType().isInteger()?iZero:fZero,gep);
+            initialIndex++;
+            giveSize++;
         }
     }
 
@@ -248,7 +257,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         SmallVector<Value> indices=getArrayInitialIndices(dimensions);
         //扁平赋值
         if(list.size()>dimensions.size()){
-            Value address=ident.getAddress();
+            Value address=ident.isBigArray()?ident.getAddress():irBuilder.getBlock().getSSA(ident.getName());
             LLVMType type=ident.getIrTy();
             for(int i=0,len=list.size();i<len;i++){
                 CompilerParser.InitValContext ctx=list.get(i);
