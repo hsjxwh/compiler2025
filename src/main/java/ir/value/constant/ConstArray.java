@@ -41,7 +41,7 @@ public class ConstArray extends ConstantAggregate{
             stringBuilder.append(" [");
             for(int i=0,len=arrayType.getElementNums();i<len;i++){
                 Value value=getOperand(i);
-                stringBuilder.append(value.getType().printInform());
+                stringBuilder.append(value.getType().printInform()).append(" ");
                 stringBuilder.append(value.printInform());
                 if(i!=len-1){
                     stringBuilder.append(", ");

@@ -197,6 +197,15 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         return indices;
     }
 
+    //初始化当前条件判断块的后续块
+    public void initCondSSA(BasicBlock nextJudge,BasicBlock ifTrue,BasicBlock ifFalse){
+        irBuilder.setBlock(ifTrue);
+        ifTrue.initSSAMapping(irBuilder,function,nextJudge,nextJudge.getCurrentBlock());
+        irBuilder.setBlock(ifFalse);
+        ifFalse.initSSAMapping(irBuilder,function,nextJudge,nextJudge.getCurrentBlock());
+        irBuilder.setBlock(nextJudge);
+    }
+
     //填充二元数组
     public void fillTwoDimensionsArray(CompilerParser.InitValContext ctx,Ident ident){
         List<Integer> dimensions=ident.getDimensionList();
@@ -415,6 +424,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         return switch(op){
             case "+"->value;
             case "-"->llvmContext.getConstInt(32,-value.getValue());
+            case "!"->llvmContext.getConstInt(32,value.getValue()==0?1:0);
             default -> throw new IllegalArgumentException("暂时不支持这个符号");
         };
     }
@@ -423,6 +433,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         return switch (op){
             case "+"->value;
             case "-"->llvmContext.getConstFloat(32,-value.getValue());
+            case "!"->llvmContext.getConstFloat(32,value.getValue()==0?1.0f:0.0f);
             default -> throw new IllegalArgumentException("暂时不支持这个符号");
         };
     }
@@ -624,7 +635,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             return getSimpleConstArray(arrayType,list,0);
         //多维数组
         else {
-            return llvmContext.getConstArray(arrayType,getAllSubConstArray(arrayType,list,dimensionList,1));
+            return getAllSubConstArray(arrayType,list,dimensionList,0,0);
         }
     }
 
@@ -790,24 +801,25 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         whileJudge.setCurrentBlock(initialSSAVersion);
     }
 
-    //获取多维数组数组的元素。多维数组的子元素的对应类型是ArrayType类型
-    public ConstArray[] getAllSubConstArray(ArrayType arrayType,ArrayList<String> list,List<Integer> dimensionList,int layer){
-        ConstArray[] array=new ConstArray[arrayType.getElementNums()];
-        ArrayType elementType=(ArrayType) arrayType.getContainedType();
+    //获取多维数组数组直接的元素。多维数组的子元素的对应类型是ArrayType类型
+    public ConstArray getAllSubConstArray(ArrayType arrayType,ArrayList<String> list,List<Integer> dimensionList,int layer,int index){
+        int elementLength=arrayType.getElementNums();
+        ConstArray[] array=new ConstArray[elementLength];
+        int groupSize=Tool.getGroupSize(dimensionList,layer);
         int num=0;
         //第二维,dimensionList的长度是维数
-        if(layer==dimensionList.size()-1){
-            //子元素维度元素数量
-            int elementSize=elementType.getElementNums();
-            int listSize=list.size();
-            for(int i=0;i<listSize;i+=elementSize){
+        if(layer==dimensionList.size()-2){
+            ArrayType elementType=(ArrayType)arrayType.getContainedType();
+            for(int i=index;num<elementLength;i+=groupSize){
                 array[num++]=getSimpleConstArray(elementType,list,i);
             }
-            return array;
         }
         else{
-            return getAllSubConstArray(elementType,list,dimensionList,layer+1);
+            for(int i=0;num<elementLength;i++){
+                array[num++]=getAllSubConstArray((ArrayType) arrayType.getContainedType(),list,dimensionList,layer+1,index+i*groupSize);
+            }
         }
+        return arrayType.getLlvmContext().getConstArray(arrayType,array);
     }
 
     //获取一维数组
@@ -1050,8 +1062,11 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //如果结束块没有出口，说明都异常退出，删除统一结束块
         if(ifEndBlock.hasNPredecessorsOrMore(1)){
             irBuilder.setBlock(ifEndBlock);
-            end.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
+//            end.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
             ifEndBlock.setTerminator(irBuilder.createBr(end));
+            irBuilder.setBlock(end);
+            end.initSSAMapping(irBuilder,function,ifEndBlock,ifEndBlock.getCurrentBlock());
+            irBuilder.setBlock(ifEndBlock);
         }
         else{
             ifEndBlock.removeFromFunc();
@@ -1395,15 +1410,13 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             nextJudge.initSSAMapping(irBuilder,function,block,block.getCurrentBlock());
             visitLAndOrNot(context.l_value,nextJudge,ifFalse);
             irBuilder.setBlock(nextJudge);
-            irBuilder.getBlock().setTerminator(irBuilder.createBr(ifTrue,ifFalse,visit(context.r_value)));
-            ifTrue.initSSAMapping(irBuilder,function,nextJudge,nextJudge.getCurrentBlock());
-            ifFalse.initSSAMapping(irBuilder,function,nextJudge,nextJudge.getCurrentBlock());
+            nextJudge.setTerminator(irBuilder.createBr(ifTrue,ifFalse,visit(context.r_value)));
+            initCondSSA(nextJudge,ifTrue,ifFalse);
         }
         else if(ctx instanceof CompilerParser.LAndNotAndContext context){
             BasicBlock block=irBuilder.getBlock();
             block.setTerminator(irBuilder.createBr(ifTrue,ifFalse,visit(context.eqExp())));
-            ifTrue.initSSAMapping(irBuilder,function,block,block.getCurrentBlock());
-            ifFalse.initSSAMapping(irBuilder,function,block,block.getCurrentBlock());
+            initCondSSA(block,ifTrue,ifFalse);
         }
     }
 
@@ -1525,13 +1538,13 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     @Override
     public Value visitRel(CompilerParser.RelContext ctx) {
         Value left=visit(ctx.l_value);
-        Value right=visitAddExp(ctx.r_value,null,false);
+        Value right=dereferenceGep(visitAddExp(ctx.r_value,null,false),String.valueOf(function.getTempCounter()));
         return getBinaryOperatorRes(left,right,ctx.op.getText(),null);
     }
 
     @Override
     public Value visitRelNotRel(CompilerParser.RelNotRelContext ctx) {
-        return visitAddExp(ctx.addExp(),null,false);
+        return dereferenceGep(visitAddExp(ctx.addExp(),null,false),String.valueOf(function.getTempCounter()));
     }
 
     //函数传递数组参数和参数定义只可能访问到LVal规则
