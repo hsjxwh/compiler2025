@@ -291,14 +291,14 @@ public final class BasicBlock extends Value {
             instruction.removeInstruction();
     }
 
-    //根据卡去创建或者更新PhiNode指令,block相当于ssaVersion的ssa映射的来源块
+    //根据块创建或者更新PhiNode指令,block相当于ssaVersion的ssa映射的来源块
     public void initSSAMapping(IRBuilder irBuilder,Function function,BasicBlock block, Map<String,Value> ssaVersion){
         //至少有3个前驱的时候代表已经成成过phiNode节点，此时修改对应的phiNode就行
         if(hasNPredecessorsOrMore(3)){
             addPhiNodeSource(block,ssaVersion);
         }
         //只有两个前驱代表要生成phiNode指令
-        else {
+        else if(hasNPredecessors(2)){
             //设置PhiNode指令的插入点是该块的第一条指令之前,如果为空，则直接插入块尾就行
             BasicBlock basicBlock=irBuilder.getBlock();
             Instruction instruction=basicBlock.getHead();
@@ -327,6 +327,10 @@ public final class BasicBlock extends Value {
                 newSSAVersion.put(key,phiNode);
             }
             this.currentBlock=newSSAVersion;
+        }
+        //只有一个前驱直接设置值
+        else{
+            setCurrentBlock(ssaVersion);
         }
     }
 

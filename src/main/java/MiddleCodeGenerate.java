@@ -1033,15 +1033,15 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         BasicBlock ifTrue=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
         //创建出口块rB
         ifEndBlock=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
-        ifTrue.initSSAMapping(beforeStmtBlock.getCurrentBlock());
+//        ifTrue.initSSAMapping(beforeStmtBlock.getCurrentBlock());
         BasicBlock ifFalse=null;
         if(size>1){
             ifFalse=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
-            ifFalse.initSSAMapping(beforeStmtBlock.getCurrentBlock());
+//            ifFalse.initSSAMapping(beforeStmtBlock.getCurrentBlock());
         }
-        else{
-            ifEndBlock.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
-        }
+//        else{
+//            ifEndBlock.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
+//        }
         visitCond(ctx.cond(),ifTrue,ifFalse==null?ifEndBlock:ifFalse);
         for(int i=0;i<size;i++){
             irBuilder.setBlock(i==0?ifTrue:ifFalse);
@@ -1080,8 +1080,8 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         BasicBlock ifTrue=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
         //创建出口块并初始化它的ssa映射，因为当前判断条件快是一开始就创建phinode节点，因此直接使用即可
         whileEndBlock=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
-        whileEndBlock.initSSAMapping(judge.getCurrentBlock());
-        ifTrue.initSSAMapping(judge.getCurrentBlock());
+//        whileEndBlock.initSSAMapping(judge.getCurrentBlock());
+//        ifTrue.initSSAMapping(judge.getCurrentBlock());
         //访问条件判断块
         visitCond(ctx.cond(),ifTrue,whileEndBlock);
         //访问循环体
@@ -1391,13 +1391,19 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //有&&的时候，判断成功需要判断下一个判断点，失败就失败
         if(ctx instanceof CompilerParser.LAndContext context){
             BasicBlock nextJudge=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,ifTrue);
-            nextJudge.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
+            BasicBlock block=irBuilder.getBlock();
+            nextJudge.initSSAMapping(irBuilder,function,block,block.getCurrentBlock());
             visitLAndOrNot(context.l_value,nextJudge,ifFalse);
             irBuilder.setBlock(nextJudge);
             irBuilder.getBlock().setTerminator(irBuilder.createBr(ifTrue,ifFalse,visit(context.r_value)));
+            ifTrue.initSSAMapping(irBuilder,function,nextJudge,nextJudge.getCurrentBlock());
+            ifFalse.initSSAMapping(irBuilder,function,nextJudge,nextJudge.getCurrentBlock());
         }
         else if(ctx instanceof CompilerParser.LAndNotAndContext context){
-            irBuilder.getBlock().setTerminator(irBuilder.createBr(ifTrue,ifFalse,visit(context.eqExp())));
+            BasicBlock block=irBuilder.getBlock();
+            block.setTerminator(irBuilder.createBr(ifTrue,ifFalse,visit(context.eqExp())));
+            ifTrue.initSSAMapping(irBuilder,function,block,block.getCurrentBlock());
+            ifFalse.initSSAMapping(irBuilder,function,block,block.getCurrentBlock());
         }
     }
 
@@ -1406,7 +1412,8 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //有||判断失败访问下一个判断条件，成功就成功
         if(ctx instanceof CompilerParser.LOrContext context){
             BasicBlock nextJudge=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,ifTrue);
-            nextJudge.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
+            BasicBlock block=irBuilder.getBlock();
+            nextJudge.initSSAMapping(irBuilder,function,block,block.getCurrentBlock());
             visitLOrOrNot(context.l_value,ifTrue,nextJudge);
             irBuilder.setBlock(nextJudge);
             visitLAndOrNot(context.r_value,ifTrue,ifFalse);
