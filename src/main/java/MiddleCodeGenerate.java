@@ -196,11 +196,38 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
 
     //初始化当前条件判断块的后续块
     public void initCondSSA(BasicBlock nextJudge,BasicBlock ifTrue,BasicBlock ifFalse){
-        irBuilder.setBlock(ifTrue);
-        ifTrue.initSSAMapping(irBuilder,function,nextJudge,nextJudge.getCurrentBlock());
-        irBuilder.setBlock(ifFalse);
-        ifFalse.initSSAMapping(irBuilder,function,nextJudge,nextJudge.getCurrentBlock());
+        if(ifTrue!=null){
+            irBuilder.setBlock(ifTrue);
+            ifTrue.initSSAMapping(irBuilder,function,nextJudge,nextJudge.getCurrentBlock());
+        }
+        if(ifFalse!=null){
+            irBuilder.setBlock(ifFalse);
+            ifFalse.initSSAMapping(irBuilder,function,nextJudge,nextJudge.getCurrentBlock());
+        }
         irBuilder.setBlock(nextJudge);
+    }
+
+    //如果当前判断条件是一个数字，根据结果来及逆行跳转
+    public void createCondBr(Value value,BasicBlock ifTrue,BasicBlock ifFalse){
+        boolean condRes;
+        BasicBlock block=irBuilder.getBlock();
+        if(value instanceof ConstantInt constantInt){
+            int res=constantInt.getValue();
+            condRes= res != 0;
+        }
+        else{
+            ConstantFloat constantFloat=(ConstantFloat)value;
+            float res=constantFloat.getValue();
+            condRes = res != 0.0f;
+        }
+        if(condRes){
+            block.setTerminator(irBuilder.createBr(ifTrue));
+            initCondSSA(block,ifTrue,null);
+        }
+        else{
+            block.setTerminator(irBuilder.createBr(ifFalse));
+            initCondSSA(block,null,ifFalse);
+        }
     }
 
     //填充二元数组
@@ -1176,11 +1203,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         BasicBlock ifFalse=null;
         if(size>1){
             ifFalse=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
-//            ifFalse.initSSAMapping(beforeStmtBlock.getCurrentBlock());
         }
-//        else{
-//            ifEndBlock.initSSAMapping(irBuilder.getBlock().getCurrentBlock());
-//        }
         visitCond(ctx.cond(),ifTrue,ifFalse==null?ifEndBlock:ifFalse);
         for(int i=0;i<size;i++){
             irBuilder.setBlock(i==0?ifTrue:ifFalse);
@@ -1222,8 +1245,6 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         BasicBlock ifTrue=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
         //创建出口块并初始化它的ssa映射，因为当前判断条件快是一开始就创建phinode节点，因此直接使用即可
         whileEndBlock=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
-//        whileEndBlock.initSSAMapping(judge.getCurrentBlock());
-//        ifTrue.initSSAMapping(judge.getCurrentBlock());
         //访问条件判断块
         visitCond(ctx.cond(),ifTrue,whileEndBlock);
         //访问循环体
@@ -1231,8 +1252,13 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         visitStmt(ctx.stmt(),whileEndBlock);
         //访问完循环体之后，跳到循环统一结束块，另其跳转到下一个块，也就是end，并初始化它的ssa映射
         irBuilder.setBlock(whileEndBlock);
-        irBuilder.getBlock().setTerminator(irBuilder.createBr(end));
-        end.initSSAMapping(whileEndBlock.getCurrentBlock());
+        if(whileEndBlock.hasNPredecessorsOrMore(1)){
+            irBuilder.getBlock().setTerminator(irBuilder.createBr(end));
+            end.initSSAMapping(whileEndBlock.getCurrentBlock());
+        }
+        else{
+            whileEndBlock.removeFromFunc();
+        }
         //将irBuilder的定位切换到下一个块
         irBuilder.setBlock(end);
         //恢复信息
@@ -1537,13 +1563,25 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             nextJudge.initSSAMapping(irBuilder,function,block,block.getCurrentBlock());
             visitLAndOrNot(context.l_value,nextJudge,ifFalse);
             irBuilder.setBlock(nextJudge);
-            nextJudge.setTerminator(irBuilder.createBr(ifTrue,ifFalse,visit(context.r_value)));
-            initCondSSA(nextJudge,ifTrue,ifFalse);
+            Value value=visit(context.r_value);
+            if(value instanceof Constant){
+                createCondBr(value,ifTrue,ifFalse);
+            }
+            else{
+                nextJudge.setTerminator(irBuilder.createBr(ifTrue,ifFalse,value));
+                initCondSSA(nextJudge,ifTrue,ifFalse);
+            }
         }
         else if(ctx instanceof CompilerParser.LAndNotAndContext context){
+            Value value=visit(context.eqExp());
             BasicBlock block=irBuilder.getBlock();
-            block.setTerminator(irBuilder.createBr(ifTrue,ifFalse,visit(context.eqExp())));
-            initCondSSA(block,ifTrue,ifFalse);
+            if(value instanceof Constant){
+                createCondBr(value,ifTrue,ifFalse);
+            }
+            else{
+                block.setTerminator(irBuilder.createBr(ifTrue,ifFalse,value));
+                initCondSSA(block,ifTrue,ifFalse);
+            }
         }
     }
 
