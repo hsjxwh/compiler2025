@@ -86,6 +86,7 @@ public class Compiler {
             LLVMContext llvmContext=new LLVMContext();
             IRBuilder irBuilder=new IRBuilder(llvmContext);
             Module module=new Module("Compiler2025-gogogo",llvmContext);
+            GlobalStore.irBuilder=irBuilder;
             MiddleCodeGenerate middleCodeGenerate=new MiddleCodeGenerate(module,llvmContext,irBuilder,symbolTable,16);
             middleCodeGenerate.visit(tree);
             module.printInform();
