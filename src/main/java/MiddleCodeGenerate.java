@@ -1537,7 +1537,11 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         checkIfCover(block,name);
         if(ident.isArray()){
             Instruction address=irBuilder.createAlloca(function,type,function.getName(name));
-            ident.setAddress(address);
+            type=getBaseType(ident.getType());
+            if(ident.isBigArray())
+                ident.setAddress(address);
+            else
+                block.addSSA(name,address);
             List<String> values=ident.getValues();
             List<Integer> dimensions=ident.getDimensionList();
             //获取初始索引
