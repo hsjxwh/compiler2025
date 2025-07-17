@@ -439,12 +439,15 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         if(ctx.initVal()!=null){
             ident= visitInitVal(ctx.initVal(),dimensionList,type,id);
             //没有足够的数组元素则补齐
-            Tool.fillArray(ident,dimensionList,id,type);
+            if(!ident.isAllZero())
+                Tool.fillArray(ident,dimensionList,id,type);
         }
         else{
             ident=new Ident(type,dimensionList);
-            if(symbolTable.getScopeCount()==1)
+            if(symbolTable.getScopeCount()==1){
                 ident.initialVar(dimensionList);
+                ident.setAllZero(true);
+            }
         }
         ident.setName(id);
         if(ident.isUseBang())
@@ -470,6 +473,9 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
             //访问每一个ConstInitVal上下文
             List<CompilerParser.ConstInitValContext> list=ctx.constInitVal();
             if(list.isEmpty()){
+                ident.setAllZero(true);
+                if(Tool.getGroupSize(ident.getDimensionList(),-1)>100)
+                    return null;
                 ident.initialVar(dimensionList);
             }
             else
@@ -492,6 +498,9 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
             //访问每一个ConstInitVal上下文
             List<CompilerParser.InitValContext> list=ctx.initVal();
             if(list.isEmpty()){
+                ident.setAllZero(true);
+                if(Tool.getGroupSize(ident.getDimensionList(),-1)>100)
+                    return ident;
                 ident.initialVar(dimensionList);
             }
             else

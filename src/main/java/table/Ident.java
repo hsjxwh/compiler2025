@@ -48,6 +48,8 @@ public class Ident {
     boolean isBigArray=false;
 //    //延迟初始化
 //    boolean lazyInit=false;
+    //数组是否是全零
+    boolean allZero=false;
 
 
     public Ident(String type,List<Integer> dimensionList){
@@ -293,6 +295,14 @@ public class Ident {
 
     public void setArgsIndex(int argsIndex) {
         this.argsIndex = argsIndex;
+    }
+
+    public boolean isAllZero() {
+        return allZero;
+    }
+
+    public void setAllZero(boolean allZero) {
+        this.allZero = allZero;
     }
 
     //    public boolean isLazyInit() {

@@ -17,7 +17,13 @@ public class GlobalVariable extends GlobalValue{
     //默认插入到模块全局变/常量队列末尾
     public GlobalVariable(Module module,LLVMType type,boolean constant,Constant initial,String name) {
         super(type, ValueType.GlobalVariableVal,1, Linkage.ExternalLinkage,name);
-        init(constant,initial);
+        if(initial!=null){
+            init(constant,initial);
+        }
+        else{
+            section=".bss";
+            alignment=type.getAlignment();
+        }
         module.addGlobalVariable(name,this);
         this.parent=module;
     }
@@ -25,7 +31,13 @@ public class GlobalVariable extends GlobalValue{
     //插入到全局变/常量队列指定位置
     public GlobalVariable(Module module,LLVMType type,boolean constant,Constant initial,String name,GlobalVariable before) {
         super(type, ValueType.GlobalVariableVal,1, Linkage.ExternalLinkage,name);
-        init(constant,initial);
+        if(initial!=null){
+            init(constant,initial);
+        }
+        else{
+            section=".bss";
+            alignment=type.getAlignment();
+        }
         parent=module;
         if(before != null) {
             module.addBeforeAddGlobalVariable(name,this,before);
@@ -67,10 +79,22 @@ public class GlobalVariable extends GlobalValue{
         System.out.print(stringBuilder);
         stringBuilder.setLength(0);
         valueType.printInform();
-        stringBuilder.append(getOperand(0).printInform());
+        if(section.equals(".bss")){
+            stringBuilder.append("->.bss");
+        }
+        else
+            stringBuilder.append(getOperand(0).printInform());
         stringBuilder.append(", ");
         stringBuilder.append("align ").append(valueType.getAlignment());
         System.out.println(stringBuilder);
         return null;
+    }
+
+    public String getSection() {
+        return section;
+    }
+
+    public void setSection(String section) {
+        this.section = section;
     }
 }

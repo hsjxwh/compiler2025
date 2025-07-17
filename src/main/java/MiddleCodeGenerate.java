@@ -170,6 +170,10 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             String name=ident.getName();
             Constant constant;
             if(ident.isArray()){
+                if(Tool.getGroupSize(ident.getDimensionList(),-1)>100&&ident.isAllZero()){
+                    ident.setAddress(new GlobalVariable(module,type,ident.isFinal(),null,name));
+                    continue;
+                }
                 constant=getConstArray((ArrayType) type,ident.getValues(),ident.getDimensionList());
             }
             else{
@@ -546,7 +550,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     public void deleteRedundantBlock(BasicBlock nextBlock,BasicBlock end){
         //while循环的出口块的前一个块应该指向判断节点.if...else...出口块会在stmtBlock方法处理,函数出口块在函数统一处理
         //当只有一个前驱的时候，需要判断一下里面有没有指令，
-        if(nextBlock!=null&&!nextBlock.hasNPredecessors(2)){
+        if(nextBlock!=null&&!nextBlock.hasNPredecessorsOrMore(2)){
             //有可能是一个没有指令空快，只是需要吧它消除，并将指向它的块的终结跳转指令消除
             //没有指令说明是个空快且只有一个前驱，那么直接移除
             if(nextBlock.head==null){
@@ -1303,7 +1307,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //由于while的末尾块需要返回到条件判断，已经统一处理过了不用再处理
         //只要出口块不是while结构的出口块，可以直接设置和改变其ssa信息，因为while结构访问完循环体后应该回到条件判断，而函数出口块不会作为stmtBlock的nextBlock
         //此条件下主要使用于if...else..出口块，还有嵌套作用域的出口块
-        if(lastBlock.getTerminator()==null&&lastBlock!=nextBlock){
+        if(lastBlock.getTerminator()==null&&lastBlock!=nextBlock&&lastBlock.hasNPredecessorsOrMore(1)){
             if(nextBlock!=whileEndBlock){
                 irBuilder.getBlock().setTerminator(irBuilder.createBr(nextBlock));
                 irBuilder.setBlock(nextBlock);
@@ -1798,7 +1802,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 SmallVector<Value> indices=getVisitArrayIndices(exps,0);
                 Value address=ident.getIsGlobal()?ident.getAddress():(ident.isBigArray()?ident.getAddress():block.getSSA(name));
                 Instruction instruction;
-                instruction= irBuilder.createGep(ident.getIrTy(),address,indices,function.getName(name),false);
+                instruction= irBuilder.createGep(((PointerType)address.getType()).getPointType(),address,indices,function.getName(name),false);
                 ifNeedSetFunNAloca(instruction);
                 return instruction;
             }
