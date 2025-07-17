@@ -5,12 +5,20 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Compiler2025-gogogo.iml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/Compiler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/Compiler.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/GlobalStore.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/GlobalStore.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/CallInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/CallInst.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/test/TestLexer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/test/TestLexer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/Compiler2025-gogogo-1.0-SNAPSHOT.jar" beforeDir="false" afterPath="$PROJECT_DIR$/target/Compiler2025-gogogo-1.0-SNAPSHOT.jar" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/Compiler.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/Compiler.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/MiddleCodeGenerate.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/MiddleCodeGenerate.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/test/TestLexer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/test/TestLexer.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-archiver/pom.properties" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-archiver/pom.properties" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -34,6 +42,9 @@
         <option name="userSettingsFile" value="D:\maven\apache-maven-3.8.8-bin\apache-maven-3.8.8\conf\settings.xml" />
       </MavenGeneralSettings>
     </option>
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="ProjectErrors" />
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 5
@@ -60,7 +71,8 @@
     "project.structure.side.proportion": "0.35287356",
     "settings.editor.selected.configurable": "preferences.pluginManager",
     "vue.rearranger.settings.migration": "true",
-    "应用程序.Compiler.executor": "Run"
+    "应用程序.Compiler.executor": "Debug",
+    "应用程序.TestLexer.executor": "Run"
   }
 }]]></component>
   <component name="RecentsManager">
@@ -72,7 +84,7 @@
       <recent name="E:\ideaTry\Compiler2025-gogogo\src\main\antlr4\g4" />
     </key>
   </component>
-  <component name="RunManager">
+  <component name="RunManager" selected="应用程序.Compiler">
     <configuration name="Compiler" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="Compiler" />
       <module name="Compiler2025-gogogo" />
@@ -80,9 +92,23 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <configuration name="TestLexer" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="test.TestLexer" />
+      <module name="Compiler2025-gogogo" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="test.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <recent_temporary>
       <list>
         <item itemvalue="应用程序.Compiler" />
+        <item itemvalue="应用程序.TestLexer" />
       </list>
     </recent_temporary>
   </component>
@@ -115,7 +141,9 @@
       <workItem from="1752651421054" duration="7853000" />
       <workItem from="1752659796403" duration="6430000" />
       <workItem from="1752669507968" duration="6428000" />
-      <workItem from="1752680130739" duration="5268000" />
+      <workItem from="1752680130739" duration="8395000" />
+      <workItem from="1752719960456" duration="1378000" />
+      <workItem from="1752722130554" duration="1296000" />
     </task>
     <servers />
   </component>
@@ -125,21 +153,6 @@
   <component name="XDebuggerManager">
     <breakpoint-manager>
       <breakpoints>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/tool/Tool.java</url>
-          <line>306</line>
-          <option name="timeStamp" value="87" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/tool/Tool.java</url>
-          <line>310</line>
-          <option name="timeStamp" value="91" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/tool/Tool.java</url>
-          <line>309</line>
-          <option name="timeStamp" value="92" />
-        </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/ir/value/function/Function.java</url>
           <line>212</line>
@@ -172,62 +185,37 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>450</line>
-          <option name="timeStamp" value="191" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1647</line>
-          <option name="timeStamp" value="192" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1646</line>
-          <option name="timeStamp" value="193" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>451</line>
-          <option name="timeStamp" value="198" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>454</line>
-          <option name="timeStamp" value="199" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1497</line>
+          <line>1508</line>
           <option name="timeStamp" value="209" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1508</line>
+          <line>1519</line>
           <option name="timeStamp" value="210" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1517</line>
+          <line>1528</line>
           <option name="timeStamp" value="211" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>891</line>
+          <line>902</line>
           <option name="timeStamp" value="212" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>715</line>
+          <line>726</line>
           <option name="timeStamp" value="216" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>711</line>
+          <line>722</line>
           <option name="timeStamp" value="217" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>884</line>
+          <line>895</line>
           <option name="timeStamp" value="220" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
@@ -237,27 +225,27 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>896</line>
+          <line>907</line>
           <option name="timeStamp" value="222" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>895</line>
+          <line>906</line>
           <option name="timeStamp" value="224" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>890</line>
+          <line>901</line>
           <option name="timeStamp" value="225" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1048</line>
+          <line>1059</line>
           <option name="timeStamp" value="237" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1045</line>
+          <line>1056</line>
           <option name="timeStamp" value="241" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
@@ -267,7 +255,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1578</line>
+          <line>1589</line>
           <option name="timeStamp" value="256" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
@@ -314,6 +302,31 @@
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
           <line>629</line>
           <option name="timeStamp" value="278" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
+          <line>1683</line>
+          <option name="timeStamp" value="281" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
+          <line>1659</line>
+          <option name="timeStamp" value="282" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
+          <line>1664</line>
+          <option name="timeStamp" value="283" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
+          <line>1604</line>
+          <option name="timeStamp" value="284" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
+          <line>1605</line>
+          <option name="timeStamp" value="285" />
         </line-breakpoint>
         <breakpoint enabled="true" type="java-exception">
           <properties class="java.lang.NullPointerException" package="java.lang" />

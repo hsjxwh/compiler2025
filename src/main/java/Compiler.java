@@ -19,7 +19,7 @@ import java.nio.file.Paths;
 public class Compiler {
     public static void main(String[] args) {
 //        try {
-//            String filePath="E:\\compiler\\测试用例\\2025\\functional\\functional_recover\\functional\\54_hidden_var.sy";
+//            String filePath="E:\\compiler\\测试用例\\2025\\functional\\functional_recover\\functional\\95_float.sy";
 //            Path path = Paths.get(filePath);
 //            InputStream inputStream= Files.newInputStream(path);
 //            CharStream charStream = CharStreams.fromStream(inputStream);
@@ -34,6 +34,7 @@ public class Compiler {
 //            LLVMContext llvmContext=new LLVMContext();
 //            IRBuilder irBuilder=new IRBuilder(llvmContext);
 //            Module module=new Module("Compiler2025-gogogo",llvmContext);
+//            GlobalStore.irBuilder=irBuilder;
 //            MiddleCodeGenerate middleCodeGenerate=new MiddleCodeGenerate(module,llvmContext,irBuilder,symbolTable,16);
 //            middleCodeGenerate.visit(tree);
 //            module.printInform();

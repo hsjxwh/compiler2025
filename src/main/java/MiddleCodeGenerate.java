@@ -689,13 +689,24 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         };
     }
 
+    public float getFloatV(String value){
+        if(value.contains(".")||value.contains("e")||value.contains("E")){
+            Scanner scanner = new Scanner(value).useLocale(Locale.US);
+            float res = scanner.nextFloat();
+            scanner.close();
+            return res;
+        }
+        else
+            return geIntV(value);
+    }
+
     //根据基本类型获取ident存储的string形式的值对应整型常量的方式
     public Constant getInitialVal(LLVMType type,String value){
         if(type.isInteger()){
-            return llvmContext.getConstInt(type.getBitNum(),geIntV(value));
+            return llvmContext.getConstInt(type.getBitNum(),(int)getFloatV(value));
         }
         else if(type.isFloat()){
-            return llvmContext.getConstFloat(type.getBitNum(),Float.parseFloat(value));
+            return llvmContext.getConstFloat(type.getBitNum(),getFloatV(value));
         }
         else if(type.isDouble()){
             return llvmContext.getConstInt(type.getBitNum(),Integer.parseInt(value));

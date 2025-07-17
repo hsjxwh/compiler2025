@@ -1,5 +1,6 @@
 package ir.value.instruction;
 
+import ir.GlobalStore;
 import ir.SmallVector;
 import ir.identity.Opcode;
 import ir.type.FunctionType;
@@ -44,8 +45,18 @@ public class CallInst extends Instruction{
                 Value v=args.getElement(i);
                 if(i<fixed){
                     LLVMType need=functionType.getParam(i+1);
-                    if(v.getType()==need)
+                    LLVMType giveType=v.getType();
+                    if(giveType==need)
                         initOperand(v,i+1);
+                    else if(need.isInteger()&&giveType.isFloat()||need.isFloat()&&giveType.isInteger()){
+                        if(need.isFloat()){
+                            v=GlobalStore.irBuilder.createIToFP(need,v,String.valueOf(function.getTempCounter()));
+                        }
+                        else{
+                            v= GlobalStore.irBuilder.createFPToSI(need,v,String.valueOf(function.getTempCounter()));
+                        }
+                        initOperand(v,i+1);
+                    }
                     else
                         throw new IllegalArgumentException("参数类型不匹配");
                 }
