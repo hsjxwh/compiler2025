@@ -136,7 +136,7 @@ public class Ident {
         this.name = name;
     }
 
-    //对全局变量进行默认赋值的方法
+    //对全局标识符进行默认赋值的方法
     public void initialVar(List<Integer> dimensionList) {
         if(dimensionList!=null&&!dimensionList.isEmpty()){
             values=new ArrayList<>();

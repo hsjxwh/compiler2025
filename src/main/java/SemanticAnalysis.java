@@ -1,6 +1,7 @@
 
 import generate.CompilerBaseVisitor;
 import generate.CompilerParser;
+import ir.value.constant.ConstantExpr;
 import tool.Tool;
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.tree.ParseTree;
@@ -94,8 +95,6 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
 //        symbolTable.addFunction("after_main",new FunctionTb(new Scope(topScope,"after_main"),"after_main",voidIdent,false));
     }
     int layer=1;
-    //记录添加此组数据之前数组已经赋值过的元素数量
-    int beforeAddSize=0;
     //获取数组的维数列表，如arr[1][2]维数为1，2,当isFinal为真的时候，需要检查数组是否为常数
     private List<Integer> getDimensionList(List<? extends ParserRuleContext> contexts,boolean isFinal){
         List<Integer> dimensionList=new ArrayList<>();
@@ -210,73 +209,74 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
             level为1代表所处arr[][]，当前位置连续被两个{}包裹的形式，即包裹着当前位置的{}外面还有一层{}把它包裹
             处于同一个{}的多个{}属于并列关系，每当一个{}外层有一个{}将它包围，那么它的维度（level）+1，其中最外层level为0
          */
-    public void traversalDeclV(List<ParseTree> list,Ident ident,int level){
+    public<T> void traversalDeclV(List<T> list,Ident ident,int level){
         List<Integer> dimensionList=ident.getDimensionList();
         String type=ident.getType();
-        String id=ident.getName();
+        //直接子元素的分组的数量
+        int groupSize=level==dimensionList.size()-1?dimensionList.get(level):Tool.getGroupSize(dimensionList,level);
+        int group=0;
+        //已初始化的直接子元素的个数
+        int elementNum=0;
+        //当前维度直接子元素（分组）的个数,一维数组直接为零，因为只需要一个分组，靠group检查有没有漏的就行
+        int needElementSize=level==dimensionList.size()-1?1:dimensionList.get(level);
         //数组的数值
         List<String> v;
         if(ident.getValues()==null){
-            ident.setValues(new ArrayList<String>());
-            beforeAddSize=0;
+            ident.setValues(new ArrayList<>());
         }
         v=ident.getValues();
-        for(ParseTree c:list){
-            if(c.getText().equals("{")){
-                beforeAddSize=v.size();
-            }
-            //具体数值
-            else if(c instanceof CompilerParser.ExpContext||c instanceof CompilerParser.ConstExpContext){
-                 Ident res=visit(c);
+        for (T item : list) {
+            if ((item instanceof CompilerParser.InitValContext context1&&context1.exp()!=null)|| (item instanceof CompilerParser.ConstInitValContext context2&&context2.constExp()!=null)) {
+                Ident res = visit(item instanceof CompilerParser.InitValContext context?context.exp():((CompilerParser.ConstInitValContext)item).constExp());
                 //常量只能用常量赋值
-                if(ident.isFinal()&&!res.isFinal())
+                if (ident.isFinal() && !res.isFinal())
                     throw new IllegalArgumentException("常量数组内赋值必须用常量");
-                //由于浮点数值处置可以是整数，因此不用检查
-                if(type.equals("int")){
-                    //检查类型
-                    if(!Tool.judgeType(res,type))
-                        throw new IllegalArgumentException("数组"+id+"赋值与其类型不符");
-                    //检查结构
-                    if(res.isArray()){
-                        if(res.getDimensionList().size()!=res.getRealParams().size())
-                            Tool.judgeIdentType(ident,res,0,level);
-                        int index=Tool.realParamsSize(res.getDimensionList(),res.getRealParams()),length=Tool.getGroupSize(res.getDimensionList(),res.getRealParams().size()-1)+index;
-                        for(int i=index;i<length;i++){
-                            v.add(res.getValues().get(i));
-                        }
+                if (res.isArray()) {
+                    if (res.getDimensionList().size() != res.getRealParams().size())
+                        Tool.judgeIdentType(ident, res, 0, level);
+                    int index = Tool.realParamsSize(res.getDimensionList(), res.getRealParams()),
+                            length = Tool.getGroupSize(res.getDimensionList(), res.getRealParams().size() - 1) + index;
+                    for (int j = index; j < length; j++) {
+                        v.add(res.getValues().get(j));
                     }
-                    else
-                        v.add(res.getValue());
                 }
+                else
+                    v.add(res.getValue());
+                group++;
+                if(group==groupSize){
+                    elementNum++;
+                    group=0;
+                }
+            } else if (item instanceof CompilerParser.InitValContext || item instanceof CompilerParser.ConstInitValContext) {
+                if (group != 0) {
+                    String val = type.equals("int") ? "0" : "0.0f";
+                    while (group < groupSize) {
+                        v.add(val);
+                        group++;
+                    }
+                    group = 0;
+                    elementNum++;
+                }
+                if (item instanceof CompilerParser.InitValContext context)
+                    visitInitVal(context, ident, level + 1);
+                else
+                    visitConstInitVal((CompilerParser.ConstInitValContext) item, ident, level + 1);
+                elementNum++;
+            } else
+                throw new IllegalArgumentException("错误");
+        }
+        if(group!=0){
+            String val=type.equals("int")?"0":"0.0f";
+            while(group<groupSize){
+                v.add(val);
+                group++;
             }
-            //当前{}包裹着的{}，新的一维
-            else if(c instanceof CompilerParser.InitValContext||c instanceof CompilerParser.ConstInitValContext){
-                if(c instanceof CompilerParser.InitValContext){
-                    visitInitVal((CompilerParser.InitValContext)c,ident,level+1);
-                }
-                else{
-                    visitConstInitVal((CompilerParser.ConstInitValContext)c,ident,level+1);
-                }
-            }
-            //"}"代表这一层的这个分组赋值完毕，此时需要检查列表中的值的个数，多了报错，少了就补
-            else if(c.getText().equals("}")){
-                //防止有多个{
-                if(beforeAddSize==v.size())
-                    continue;
-                //获取遍历能力完这些数据后，已赋值的元素列表应该添加的元素数量
-                int groupSize=Tool.getGroupSize(dimensionList,level);
-                //为防止前面有些单个值也是这个组里面的，应该把已加入这个组的数组减去
-                int needAddSize=groupSize-v.size()%groupSize;
-//                int added=v.size()%groupSize;
-                //如获取值小于应获取值，补值，大于报错，等于继续操作
-                while (v.size()-beforeAddSize<needAddSize||v.size()%groupSize!=0){
-                    if(type.equals("int"))
-                        v.add("0");
-                    else
-                        v.add("0.0");
-                }
-                beforeAddSize+=needAddSize;
-            }
+            elementNum++;
+        }
+        //直接子元素不够，需要补充
+        while(elementNum<needElementSize){
+            Tool.initialArray(ident,level);
+            elementNum++;
         }
     }
 
@@ -469,9 +469,11 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
             Ident ident=new Ident(true,true,type,id,dimensionList);
             //访问每一个ConstInitVal上下文
             List<CompilerParser.ConstInitValContext> list=ctx.constInitVal();
-            for(CompilerParser.ConstInitValContext c:list){
-                visitConstInitVal(c,ident,0);
+            if(list.isEmpty()){
+                ident.initialVar(dimensionList);
             }
+            else
+                visitConstInitVal(ctx,ident,0);
             return ident;
         }
     }
@@ -493,40 +495,34 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
                 ident.initialVar(dimensionList);
             }
             else
-                for(CompilerParser.InitValContext c:list){
-                    visitInitVal(c,ident,0);
-                }
+               visitInitVal(ctx,ident,0);
             return ident;
         }
     }
 
     //访问常量所赋值上下文
     public Ident visitConstInitVal(CompilerParser.ConstInitValContext ctx,Ident ident,int level){
-        List<ParseTree> list=ctx.children;
+        List<CompilerParser.ConstInitValContext> contexts=ctx.constInitVal();
         //当当前{}内内容为空时，系统会自动将其对应范围的所有值填充为0
-        if(ctx.constExp()==null&&ctx.constInitVal()==null){
+        if(ctx.constExp()==null&&(contexts==null||contexts.isEmpty())){
             //当仅有一个{}时
-            if(level==0)
-                Tool.initialArray(ident,level-1);
-            //{}内有过赋值
-            else
-                Tool.initialArray(ident,level);
+            Tool.initialArray(ident,level-1);
         }
         else
-            traversalDeclV(list,ident,level);
+            traversalDeclV(contexts,ident,level);
         return null;
     }
 
     //访问变量所赋值上下文
     public Ident visitInitVal(CompilerParser.InitValContext ctx,Ident ident,int level){
-        List<ParseTree> list=ctx.children;
+        List<CompilerParser.InitValContext> contexts=ctx.initVal();
         //当当前{}内内容为空时，系统会自动将其对应范围的所有值填充为0
-        if(ctx.exp()==null&&(ctx.initVal()==null||ctx.initVal().isEmpty())){
-            Tool.initialArray(ident,level);
+        if(ctx.exp()==null&&(contexts==null||contexts.isEmpty())){
+            Tool.initialArray(ident,level-1);
         }
         //遍历数组当前的所有上下文
         else
-            traversalDeclV(list,ident,level);
+            traversalDeclV(contexts,ident,level);
         return null;
     }
 

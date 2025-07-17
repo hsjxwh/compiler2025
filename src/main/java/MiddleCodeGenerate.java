@@ -206,13 +206,14 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     //填充二元数组
     public void fillTwoDimensionsArray(CompilerParser.InitValContext ctx,Ident ident){
         List<Integer> dimensions=ident.getDimensionList();
-        fillTwoDimensionsArray(ctx,getArrayInitialIndices(dimensions),dimensions,ident.getIrTy(),ident.isBigArray()?ident.getAddress():irBuilder.getBlock().getSSA(ident.getName()),ident.getName(),0,0);
+        fillTwoDimensionsArray(ctx,getArrayInitialIndices(dimensions),dimensions,ident.getIrTy(),ident.isBigArray()?ident.getAddress():irBuilder.getBlock().getSSA(ident.getName()),ident.getName(),0,0,dimensions.get(dimensions.size()-1));
     }
 
-    public void fillTwoDimensionsArray(CompilerParser.InitValContext ctx, SmallVector<Value> indices, List<Integer> dimensions, LLVMType type, Value address, String name, int initialIndex, int dimension){
+    public void fillTwoDimensionsArray(CompilerParser.InitValContext ctx, SmallVector<Value> indices, List<Integer> dimensions, LLVMType type, Value address, String name, int initialIndex, int dimension,int oneDimension){
         List<CompilerParser.InitValContext> list=ctx.initVal();
         int size=dimensions.get(1);
-        int giveSize=list.size();
+        int group=0;
+        int giveSize=0;
         for(CompilerParser.InitValContext initValCtx:list){
             if(initValCtx.exp()!=null){
                 Value value=dereferenceGep(visitExp(initValCtx.exp(),null,false),String.valueOf(function.getTempCounter()));
@@ -221,13 +222,34 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 ifNeedSetFunNAloca(gep);
                 irBuilder.createStore(value,gep);
                 initialIndex++;
+                group++;
+                if(oneDimension==0)
+                    giveSize++;
+                else if(group==oneDimension){
+                    giveSize++;
+                    group=0;
+                }
             }
             else{
-                fillTwoDimensionsArray(initValCtx,indices,dimensions,type,address,name,initialIndex,dimension);
+                if(group!=0){
+                    while(group<oneDimension){
+                        getIndex(indices,initialIndex,dimensions);
+                        group++;
+                        Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()),false);
+                        ifNeedSetFunNAloca(gep);
+                        irBuilder.createStore(((ArrayType)type).getElementType().isInteger()?iZero:fZero,gep);
+                        initialIndex++;
+                    }
+                    giveSize++;
+                }
+                fillTwoDimensionsArray(initValCtx,indices,dimensions,type,address,name,initialIndex,dimension,0);
                 initialIndex=(initialIndex/size+1)*size;
                 dimension++;
+                giveSize++;
             }
         }
+        if(oneDimension!=0&&group==oneDimension)
+            giveSize++;
         while(giveSize<size){
             getIndex(indices,initialIndex,dimensions);
             Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()),false);
@@ -606,40 +628,56 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         Value address=ident.isBigArray()?ident.getAddress():irBuilder.getBlock().getSSA(ident.getName());
         LLVMType type=ident.getIrTy();
         Constant zero=((ArrayType)((PointerType)address.getType()).getPointType()).getElementType().isInteger()?iZero:fZero;
-        int giveSize=list.size();
+        int giveSize=0;
         int needSize=0;
+        int initialSize=0;
+        int subSize=Tool.getGroupSize(dimension,layer);
         needSize=dimension.get(layer);
         int group=0;
-        for(int i=0;i<giveSize;i++){
+        for(int i=0,len=list.size();i<len;i++){
             CompilerParser.InitValContext ctx=list.get(i);
             //更新当前维度的索引
             indices.add(llvmContext.getConstInt(32,i));
-            if(ctx.exp()==null&&ctx.initVal()==null){
+            if(ctx.exp()==null&&(ctx.initVal()==null||ctx.initVal().isEmpty())){
                 if(group!=0){
                     supplementZero(type,address,indices,dimension,group,layer,zero);
                     group=0;
+                    giveSize++;
+                    initialSize=subSize*(initialSize/subSize+1);
                 }
                 initZeroArrayPart(address,dimension,layer+1,indices,zero,0);
+                initialSize+=subSize;
             }
-            else if(ctx.exp()==null){
+            else if(ctx.children.size()>1){
                 if(group!=0){
                     supplementZero(type,address,indices,dimension,group,layer,zero);
                     group=0;
+                    giveSize++;
+                    initialSize=subSize*(initialSize/subSize+1);
                 }
                 //访问下一个维度
                 nestedAssign(ctx.initVal(),indices,ident,layer+1);
+                giveSize++;
+                initialSize+=subSize;
             }
             else {
-                Value value=visitExp(ctx.exp());
+                if(group!=0){
+                    giveSize++;
+                    group=0;
+                    initialSize=subSize*(initialSize/subSize+1);
+                }
+                Value value=dereferenceGep(visitExp(ctx.exp()),String.valueOf(function.getTempCounter()));
                 //当进入维度小于实际所处维度的时候，需要处理
-                initSpecificPosArrayPart(type,address,value,indices,dimension,group,layer);
+                initSpecificPosArrayPart(type,address,value,indices,dimension,initialSize,layer);
                 group++;
             }
             //恢复索引长度,layer对应数组维度，+1的原因是有个基指针
             indices.setSize(layer+1);
         }
-        if(group!=0)
+        if(group!=0){
             supplementZero(type,address,indices,dimension,group,layer,zero);
+            giveSize++;
+        }
         if(giveSize<needSize){
             initZeroArrayPart(address,dimension,layer,indices,((ArrayType)((PointerType)address.getType()).getPointType()).getElementType().isInteger()?iZero:fZero,giveSize);
         }
@@ -1537,7 +1575,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         checkIfCover(block,name);
         if(ident.isArray()){
             Instruction address=irBuilder.createAlloca(function,type,function.getName(name));
-            type=getBaseType(ident.getType());
+            LLVMType baseType=getBaseType(ident.getType());
             if(ident.isBigArray())
                 ident.setAddress(address);
             else
@@ -1548,9 +1586,9 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             SmallVector<Value> indices=getArrayInitialIndices(dimensions);
             for(int i=0;i<values.size();i++){
                 getIndex(indices,i,dimensions);
-                Instruction gep=irBuilder.createAlloca(function,type,function.getName(name));
+                Instruction gep=irBuilder.createGep(type,address,indices,function.getName(name),false);
                 ifNeedSetFunNAloca(gep);
-                irBuilder.createStore(getInitialVal(type,values.get(i)),gep);
+                irBuilder.createStore(getInitialVal(baseType,values.get(i)),gep);
             }
         }
         else {
@@ -1565,10 +1603,11 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         List<Integer> dimensionList=ident.getDimensionList();
         Value address=ident.isBigArray()?ident.getAddress():irBuilder.getBlock().getSSA(ident.getName());
         //全零数组初始化
-        if(ctx.initVal()==null&&ctx.exp()==null){
+        if(ctx.initVal()==null&&ctx.exp()==null||ctx.initVal().isEmpty()){
             SmallVector<Value> indices=new SmallVector<>(dimensionList.size()+1);
             indices.add(iZero);
             initZeroArrayPart(address,dimensionList,0,indices,baseType.isInteger()?iZero:fZero,0);
+            return;
         }
         //考虑如果多个零的话后续写ir循环来初始化，以及查看能否单个具体值的懒加载，但是得要存计算方式和当状态，需衡量
         //一维数组扁平初始化
