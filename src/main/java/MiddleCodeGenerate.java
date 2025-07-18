@@ -98,11 +98,11 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                         1）如果当前新的Block的变量遮蔽前最新ssa值表beforeCover含有此标识符，则说明当前块重新定义了此标识符，此时beforeCover中此表示负对应的值时需要的ssa值
                         2）如果beforeCover没有当前标识符，则说明当前块中出口映射currentBlock中此键对应的值就是所需要的ssa值
             */
-            nextBlock.setCurrentBlock(initSSAMapping(beforeStmtBlockStack.peekLast(),lastBlock.getCurrentBlock(),beforeCoverMap.peekLast()));
+            nextBlock.setCurrentBlock(initSSAMapping(beforeStmtBlockStack.peekLast(),lastBlock.getCurrentBlock(),beforeCover));
         }
         else{
             //当nextBlock的ssa映射不为空，说明它是有多个前驱，已经有前去块为他初始化过一次或者多次，因此我们需要根据当前提供的ssa映射结合目前nextBlock的ssa映射，生成phiNode指令或者修改旧的phiNode指令的操作数
-            nextBlock.initSSAMapping(irBuilder,function,lastBlock,initSSAMapping(beforeStmtBlockStack.peekLast(),lastBlock.getCurrentBlock(),beforeCoverMap.peekLast()));
+            nextBlock.initSSAMapping(irBuilder,function,lastBlock,initSSAMapping(beforeStmtBlockStack.peekLast(),lastBlock.getCurrentBlock(),beforeCover));
         }
     }
 
@@ -1228,7 +1228,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //恢复状态
         ifEndBlock=store;
         beforeStmtBlockStack.pollLast();
-        beforeCoverMap.pollLast();
+        beforeCover=new HashMap<>(beforeCoverMap.pollLast());
     }
 
     //while条件为假和break都会跳转到新的whileEndBlock块，即while的出口，return语句会直接跳转到函数的出口快，continue会跳转到当前while的whileJudgeBlock，即while条件的判断块
@@ -1270,7 +1270,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         whileEndBlock=preWhileEndBlock;
         beforeWhileJudeBlock=preWhilePredecessor;
         beforeStmtBlockStack.pollLast();
-        beforeCoverMap.pollLast();
+        beforeCover=new HashMap<>(beforeCoverMap.pollLast());
     }
 
     /*
@@ -1290,9 +1290,13 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //进入子作用域的符号表
         scope=scope.getScope(preSubScope);
         //访问StmtBlock的内容
-        visitBlock(ctx.block(),nextBlock);
+        boolean res=visitBlock(ctx.block(),nextBlock);
         //存储当前的StmtBlock最后一个控制流上最后一个基本块，也就是irBuilder当前的基本块(入口块和出口块对应的基本基本块可能是同一个基本块，当前讲的是逻辑上的入口块和出口块)
         BasicBlock lastBlock=irBuilder.getBlock();
+        //res代表再一个{}内直接嵌套的一个{}是否有return语句
+        if(res){
+            return;
+        }
         /*
              当前的stmtBlock，它可能是:
                                 1)if..else..的其中一个stmtBlock，
@@ -1307,7 +1311,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //由于while的末尾块需要返回到条件判断，已经统一处理过了不用再处理
         //只要出口块不是while结构的出口块，可以直接设置和改变其ssa信息，因为while结构访问完循环体后应该回到条件判断，而函数出口块不会作为stmtBlock的nextBlock
         //此条件下主要使用于if...else..出口块，还有嵌套作用域的出口块
-        if(lastBlock.getTerminator()==null&&lastBlock!=nextBlock&&lastBlock.hasNPredecessorsOrMore(1)){
+        if(lastBlock.getTerminator()==null&&lastBlock!=nextBlock){
             if(nextBlock!=whileEndBlock){
                 irBuilder.getBlock().setTerminator(irBuilder.createBr(nextBlock));
                 irBuilder.setBlock(nextBlock);
@@ -1315,10 +1319,19 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 updateNextBlockSSA(nextBlock,lastBlock);
             }
             else{
-                irBuilder.getBlock().setTerminator(irBuilder.createBr(whileJudgeBlock));
-                //修改循环判断块的PhiNode
-                changWhileJudgePhiNode(false);
-                irBuilder.setBlock(whileJudgeBlock);
+                if(lastBlock.hasNPredecessorsOrMore(1)){
+                    irBuilder.getBlock().setTerminator(irBuilder.createBr(whileJudgeBlock));
+                    //修改循环判断块的PhiNode
+                    beforeCoverMap.offer(beforeCover);
+                    changWhileJudgePhiNode(false);
+                    beforeCoverMap.pollLast();
+                    irBuilder.setBlock(whileJudgeBlock);
+                }
+            }
+        }
+        else if(lastBlock.getTerminator()!=null&&lastBlock!=nextBlock){
+            if(!nextBlock.hasNPredecessorsOrMore(1)){
+                nextBlock.removeFromFunc();
             }
         }
         //恢复信息
@@ -1337,7 +1350,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         因此需要判断end是否和当前所处while的出口块是同一个对象创造跳转指令
      */
     //此end代表当前控制结构的出口块或者所处Block的下一个基础块，比如说if...else...的出口块，while..的出口块，注意出口块只进行phiNode节点的创建，如果是end是函数出口块会由一个返回值指令，但都在if..else..,while..,FuncDef的访问方法中实现对出口快的操作
-    public void visitBlock(CompilerParser.BlockContext ctx,BasicBlock end) {
+    public boolean visitBlock(CompilerParser.BlockContext ctx,BasicBlock end) {
         int preScopeIndex=getScopeIndex();
         setScopeIndex(0);
         BasicBlock nextBlock = null;
@@ -1363,19 +1376,23 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                     nextBlock = irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()), function, end);
                     visitStmt(stmt, nextBlock);
                     irBuilder.setBlock(nextBlock);
+                    if(!nextBlock.hasNPredecessorsOrMore(1)){
+                        nextBlock.removeFromFunc();
+                        return true;
+                    }
                 }
                 //如果出现break和continue，那么当前结构和嵌套当前结构的一系列结构中一定有一个是while结构
                 else if(stmt instanceof CompilerParser.BreakContext||stmt instanceof CompilerParser.ContinueContext||stmt instanceof CompilerParser.ReturnContext) {
                     visit(stmt);
                     //如果执行到return、break、语句，那么它一定是当前Block结构中的最后一句，那么后续代码就不用继续了
                     //就算不是最后一句，也应该不再扫描了，因为不可到达
-                    return;
+                    return false;
                 }
                 else
                     visit(item);
                 if(stmt instanceof CompilerParser.StmtBlockContext stmtBlock){
                     beforeStmtBlockStack.pollLast();
-                    beforeCoverMap.pollLast();
+                    beforeCover=new HashMap<>(beforeCoverMap.pollLast());
                 }
             }
             else{
@@ -1389,6 +1406,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //消去多余的块
         deleteRedundantBlock(nextBlock,end);
         setScopeIndex(preScopeIndex);
+        return false;
     }
 
     public void visitStmt(CompilerParser.StmtContext ctx,BasicBlock nextBlock) {
@@ -1530,7 +1548,9 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
 
     //循环出口块会根据当前循环出口块的前驱的个数生成和调整phiNode
     public void visitBreak() {
+        beforeCoverMap.offer(beforeCover);
         Map<String,Value> map=initSSAMapping(beforeWhileJudeBlock,irBuilder.getBlock(),true);
+        beforeCoverMap.pollLast();
         //生成跳转指令到while的出口块
         Instruction instruction=irBuilder.createBr(whileEndBlock);
         irBuilder.getBlock().setTerminator(instruction);
@@ -1550,8 +1570,10 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //直接跳转到while循环的判断块
         Instruction instruction=irBuilder.createBr(whileJudgeBlock);
         irBuilder.getBlock().setTerminator(instruction);
+        beforeCoverMap.offer(beforeCover);
         //修改循环判断块的PhiNode
         changWhileJudgePhiNode(true);
+        beforeCoverMap.pollLast();
     }
 
     public void visitCond(CompilerParser.CondContext ctx, BasicBlock ifTrue, BasicBlock ifFalse) {
