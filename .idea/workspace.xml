@@ -8,6 +8,7 @@
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/Compiler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/Compiler.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/type/LLVMType.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/type/LLVMType.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/Compiler.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/Compiler.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/MiddleCodeGenerate.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/MiddleCodeGenerate.class" afterDir="false" />
     </list>
@@ -62,7 +63,7 @@
     "project.structure.side.proportion": "0.35287356",
     "settings.editor.selected.configurable": "preferences.pluginManager",
     "vue.rearranger.settings.migration": "true",
-    "应用程序.Compiler.executor": "Debug",
+    "应用程序.Compiler.executor": "Run",
     "应用程序.TestLexer.executor": "Run"
   }
 }]]></component>
@@ -143,7 +144,8 @@
       <workItem from="1752829288638" duration="20690000" />
       <workItem from="1752886456128" duration="5346000" />
       <workItem from="1752893463887" duration="6680000" />
-      <workItem from="1752901602091" duration="5514000" />
+      <workItem from="1752901602091" duration="10977000" />
+      <workItem from="1752920978209" duration="1259000" />
     </task>
     <servers />
   </component>
@@ -215,12 +217,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>634</line>
-          <option name="timeStamp" value="273" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1760</line>
+          <line>1765</line>
           <option name="timeStamp" value="332" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
@@ -230,102 +227,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>690</line>
-          <option name="timeStamp" value="338" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>691</line>
-          <option name="timeStamp" value="339" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>622</line>
-          <option name="timeStamp" value="340" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>623</line>
-          <option name="timeStamp" value="342" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1141</line>
-          <option name="timeStamp" value="350" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>571</line>
-          <option name="timeStamp" value="541" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>578</line>
-          <option name="timeStamp" value="542" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>692</line>
-          <option name="timeStamp" value="579" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>709</line>
-          <option name="timeStamp" value="581" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>727</line>
-          <option name="timeStamp" value="582" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>732</line>
-          <option name="timeStamp" value="583" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>736</line>
-          <option name="timeStamp" value="584" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>741</line>
-          <option name="timeStamp" value="585" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>742</line>
-          <option name="timeStamp" value="586" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>751</line>
-          <option name="timeStamp" value="587" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>760</line>
-          <option name="timeStamp" value="588" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>761</line>
-          <option name="timeStamp" value="589" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>704</line>
-          <option name="timeStamp" value="590" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1215</line>
-          <option name="timeStamp" value="673" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1728</line>
+          <line>1733</line>
           <option name="timeStamp" value="674" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
@@ -340,48 +242,88 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>969</line>
-          <option name="timeStamp" value="677" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1521</line>
-          <option name="timeStamp" value="714" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1523</line>
-          <option name="timeStamp" value="715" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1609</line>
+          <line>1614</line>
           <option name="timeStamp" value="716" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1608</line>
+          <line>1613</line>
           <option name="timeStamp" value="717" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1629</line>
+          <line>1634</line>
           <option name="timeStamp" value="718" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1628</line>
+          <line>1633</line>
           <option name="timeStamp" value="719" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1622</line>
+          <line>1627</line>
           <option name="timeStamp" value="725" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1616</line>
+          <line>1621</line>
           <option name="timeStamp" value="726" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
+          <line>1160</line>
+          <option name="timeStamp" value="758" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
+          <line>1141</line>
+          <option name="timeStamp" value="795" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
+          <line>1149</line>
+          <option name="timeStamp" value="796" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/change/IToFPInst.java</url>
+          <line>19</line>
+          <option name="timeStamp" value="797" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/change/CastInst.java</url>
+          <line>60</line>
+          <option name="timeStamp" value="798" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/change/CastInst.java</url>
+          <line>63</line>
+          <option name="timeStamp" value="799" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
+          <line>408</line>
+          <option name="timeStamp" value="800" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
+          <line>391</line>
+          <option name="timeStamp" value="801" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
+          <line>395</line>
+          <option name="timeStamp" value="802" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
+          <line>396</line>
+          <option name="timeStamp" value="803" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
+          <line>398</line>
+          <option name="timeStamp" value="804" />
         </line-breakpoint>
         <breakpoint enabled="true" type="java-exception">
           <properties class="java.lang.NullPointerException" package="java.lang" />
@@ -394,15 +336,11 @@
         <PinnedItemInfo parentTag="ir.value.instruction.PHINode" memberName="operands" />
         <PinnedItemInfo parentTag="ir.value.BasicBlock" memberName="name" />
         <PinnedItemInfo parentTag="ir.value.BasicBlock" memberName="currentBlock" />
+        <PinnedItemInfo parentTag="ir.value.instruction.cmp.ICmpInst" memberName="type" />
+        <PinnedItemInfo parentTag="ir.value.instruction.cmp.FCmpInst" memberName="type" />
+        <PinnedItemInfo parentTag="ir.value.instruction.store.LoadInst" memberName="type" />
+        <PinnedItemInfo parentTag="ir.value.instruction.BinaryOperator" memberName="type" />
       </pinned-members>
     </pin-to-top-manager>
-    <watches-manager>
-      <configuration name="Application">
-        <watch expression="((ConstantInt)((HashMap.Node)((HashMap)beforeCover).entrySet().toArray()[0]).getValue()).storageMode" custom="java.util.HashMap.Node,java.util.HashMap,ir.value.constant.ConstantInt" />
-        <watch expression="((IRBuilder)this.irBuilder).block" custom="ir.IRBuilder,MiddleCodeGenerate" />
-        <watch expression="((IRBuilder)this.irBuilder).block.name" custom="ir.value.BasicBlock,ir.IRBuilder,MiddleCodeGenerate" />
-        <watch expression="beforeStmtBlockStack" />
-      </configuration>
-    </watches-manager>
   </component>
 </project>

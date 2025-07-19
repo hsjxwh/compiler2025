@@ -1347,6 +1347,10 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         BasicBlock lastBlock=irBuilder.getBlock();
         //res代表再一个{}内直接嵌套的一个{}是否有return语句
         if(res){
+            //恢复信息
+            scope=preScope;
+            //更新下一个该访问的自作用域索引
+            setScopeIndex(preSubScope+1);
             return true;
         }
         /*
@@ -1363,7 +1367,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //由于while的末尾块需要返回到条件判断，已经统一处理过了不用再处理
         //只要出口块不是while结构的出口块，可以直接设置和改变其ssa信息，因为while结构访问完循环体后应该回到条件判断，而函数出口块不会作为stmtBlock的nextBlock
         //此条件下主要使用于if...else..出口块，还有嵌套作用域的出口块
-        if(lastBlock.getTerminator()==null&&lastBlock!=nextBlock){
+        if(lastBlock.getTerminator()==null&&lastBlock!=nextBlock&&lastBlock!=whileEndBlock&&lastBlock.hasNPredecessorsOrMore(1)){
             if(nextBlock!=whileEndBlock){
                 irBuilder.getBlock().setTerminator(irBuilder.createBr(nextBlock));
                 irBuilder.setBlock(nextBlock);
@@ -1400,7 +1404,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     //此end代表当前控制结构的出口块或者所处Block的下一个基础块，比如说if...else...的出口块，while..的出口块，注意出口块只进行phiNode节点的创建，如果是end是函数出口块会由一个返回值指令，但都在if..else..,while..,FuncDef的访问方法中实现对出口快的操作
     public boolean visitBlock(CompilerParser.BlockContext ctx,BasicBlock end) {
         int preScopeIndex=getScopeIndex();
-         setScopeIndex(0);
+        setScopeIndex(0);
         BasicBlock nextBlock = null;
         //对于内嵌作用域的前驱，用于维护作用中不同块的变量遮蔽前最新SSA，也就是beforeCover
         List<CompilerParser.BlockItemContext> list = ctx.blockItem();
@@ -1426,6 +1430,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                     irBuilder.setBlock(nextBlock);
                      if(!nextBlock.hasNPredecessorsOrMore(1)){
                         nextBlock.removeFromFunc();
+                        setScopeIndex(preScopeIndex);
                         return res;
                     }
                 }

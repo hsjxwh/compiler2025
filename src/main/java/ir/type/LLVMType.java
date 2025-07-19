@@ -35,7 +35,7 @@ public class LLVMType{
     }
 
     public boolean isInteger(){
-        return this==llvmContext.getInt32();
+        return this==llvmContext.getInt32()||this==llvmContext.getInt1();
     }
 
     public boolean isFloat(){
