@@ -1109,7 +1109,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             value= Integer.parseInt(v.substring(2), 16);
         }
         else if(v.startsWith("0")&&v.length()>1){
-            value= Integer.parseInt(v.substring(1), 16);
+            value= Integer.parseInt(v.substring(1), 8);
         }
         else
             value= Integer.parseInt(v);
@@ -1260,8 +1260,12 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         }
         visitCond(ctx.cond(),ifTrue,ifFalse==null?ifEndBlock:ifFalse);
         for(int i=0;i<size;i++){
-            irBuilder.setBlock(i==0?ifTrue:ifFalse);
-            visitStmt(list.get(i),ifEndBlock);
+            BasicBlock block=i==0?ifTrue:ifFalse;
+            irBuilder.setBlock(block);
+            if(block.hasNPredecessorsOrMore(1))
+                visitStmt(list.get(i),ifEndBlock);
+            else
+                block.removeFromFunc();
         }
         //如果结束块没有出口，说明都异常退出，删除统一结束块
         if(ifEndBlock.hasNPredecessorsOrMore(1)){
@@ -1330,7 +1334,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                     （3）continue，continue只会回到循环的判断入口块，对于if...else...的统一出口块是不经过的
         特殊情况：while的循环体的最后一个基本块是返回到条件判断块，而不是跳转到正常出口nextBlock
      */
-    public void visitStmtBlock(CompilerParser.StmtBlockContext ctx,BasicBlock nextBlock) {
+    public boolean visitStmtBlock(CompilerParser.StmtBlockContext ctx,BasicBlock nextBlock) {
         //记录旧信息
         int preSubScope=getScopeIndex();//当前应当访问的子作用域的索引
         Scope preScope=scope;//当前作用域
@@ -1343,7 +1347,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         BasicBlock lastBlock=irBuilder.getBlock();
         //res代表再一个{}内直接嵌套的一个{}是否有return语句
         if(res){
-            return;
+            return true;
         }
         /*
              当前的stmtBlock，它可能是:
@@ -1377,15 +1381,11 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 }
             }
         }
-        else if(lastBlock.getTerminator()!=null&&lastBlock!=nextBlock){
-            if(!nextBlock.hasNPredecessorsOrMore(1)){
-                nextBlock.removeFromFunc();
-            }
-        }
         //恢复信息
         scope=preScope;
         //更新下一个该访问的自作用域索引
         setScopeIndex(preSubScope+1);
+        return false;
     }
 
     /*
@@ -1400,7 +1400,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     //此end代表当前控制结构的出口块或者所处Block的下一个基础块，比如说if...else...的出口块，while..的出口块，注意出口块只进行phiNode节点的创建，如果是end是函数出口块会由一个返回值指令，但都在if..else..,while..,FuncDef的访问方法中实现对出口快的操作
     public boolean visitBlock(CompilerParser.BlockContext ctx,BasicBlock end) {
         int preScopeIndex=getScopeIndex();
-        setScopeIndex(0);
+         setScopeIndex(0);
         BasicBlock nextBlock = null;
         //对于内嵌作用域的前驱，用于维护作用中不同块的变量遮蔽前最新SSA，也就是beforeCover
         List<CompilerParser.BlockItemContext> list = ctx.blockItem();
@@ -1422,16 +1422,23 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                         next.initSSAMapping(block.getCurrentBlock());
                     }
                     nextBlock = irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()), function, end);
-                    visitStmt(stmt, nextBlock);
+                    boolean res=visitStmt(stmt, nextBlock);
                     irBuilder.setBlock(nextBlock);
-                    if(!nextBlock.hasNPredecessorsOrMore(1)){
+                     if(!nextBlock.hasNPredecessorsOrMore(1)){
                         nextBlock.removeFromFunc();
-                        return true;
+                        return res;
                     }
                 }
                 //如果出现break和continue，那么当前结构和嵌套当前结构的一系列结构中一定有一个是while结构
                 else if(stmt instanceof CompilerParser.BreakContext||stmt instanceof CompilerParser.ContinueContext||stmt instanceof CompilerParser.ReturnContext) {
-                    visit(stmt);
+                    if(stmt instanceof CompilerParser.BreakContext)
+                        visitBreak();
+                    else if(stmt instanceof CompilerParser.ReturnContext returnContext){
+                        visitReturn(returnContext);
+                        return true;
+                    }
+                    else
+                        visitContinue();
                     //如果执行到return、break、语句，那么它一定是当前Block结构中的最后一句，那么后续代码就不用继续了
                     //就算不是最后一句，也应该不再扫描了，因为不可到达
                     return false;
@@ -1457,9 +1464,11 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         return false;
     }
 
-    public void visitStmt(CompilerParser.StmtContext ctx,BasicBlock nextBlock) {
+    public boolean visitStmt(CompilerParser.StmtContext ctx,BasicBlock nextBlock) {
         switch (ctx) {
-            case CompilerParser.StmtBlockContext context -> visitStmtBlock(context, nextBlock);
+            case CompilerParser.StmtBlockContext context -> {
+                return visitStmtBlock(context, nextBlock);
+            }
             case CompilerParser.IfElseContext context->visitIfElse(context, nextBlock);
             case CompilerParser.WhileContext context -> visitWhile(context, nextBlock);
             default->{
@@ -1488,6 +1497,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 }
             }
         }
+        return false;
     }
 
     @Override
@@ -1601,7 +1611,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         beforeCoverMap.pollLast();
         //生成跳转指令到while的出口块
         Instruction instruction=irBuilder.createBr(whileEndBlock);
-        irBuilder.getBlock().setTerminator(instruction);
+         irBuilder.getBlock().setTerminator(instruction);
         SmallVector<BasicBlock> vector=whileEndBlock.getAllPredecessors();
         if(vector.getSize()==1){
             whileEndBlock.initSSAMapping(map);
@@ -1718,7 +1728,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         if(ctx.initVal()==null&&ctx.exp()==null||ctx.initVal().isEmpty()){
             Constant zero=baseType.isInteger()?iZero:fZero;
             SmallVector<Value> indices=new SmallVector<>(dimensionList.size()+1);
-            indices.add(zero);
+            indices.add(iZero);
             int initialSize=0;
             int groupSize=Tool.getGroupSize(dimensionList,0);
             for(int i=0,len=dimensionList.get(0);i<len;i++){

@@ -19,7 +19,7 @@ import java.nio.file.Paths;
 public class Compiler {
     public static void main(String[] args) {
 //        try {
-//            String filePath="E:\\compiler\\测试用例\\2025\\functional\\functional_recover\\h_functional\\07_arr_init_nd.sy";
+//            String filePath="E:\\compiler\\测试用例\\2025\\functional\\functional_recover\\h_functional\\23_json.sy";
 //            Path path = Paths.get(filePath);
 //            InputStream inputStream= Files.newInputStream(path);
 //            CharStream charStream = CharStreams.fromStream(inputStream);
