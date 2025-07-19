@@ -249,7 +249,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             if(initValCtx.exp()!=null){
                 Value value=dereferenceGep(visitExp(initValCtx.exp(),null,false),String.valueOf(function.getTempCounter()));
                 getIndex(indices,initialIndex,dimensions);
-                Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()),false);
+                Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()),false,false);
                 ifNeedSetFunNAloca(gep);
                 irBuilder.createStore(value,gep);
                 initialIndex++;
@@ -263,7 +263,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 if(initialIndex%oneDimension!=0){
                     while(initialIndex%oneDimension!=0){
                         getIndex(indices,initialIndex,dimensions);
-                        Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()),false);
+                        Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()),false,false);
                         ifNeedSetFunNAloca(gep);
                         irBuilder.createStore(((ArrayType)type).getElementType().isInteger()?iZero:fZero,gep);
                         initialIndex++;
@@ -279,14 +279,14 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             if(dimension==0){
                 for(int i=0;i<oneDimension;i++,initialIndex++){
                     getIndex(indices,initialIndex,dimensions);
-                    Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()),false);
+                    Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()),false,false);
                     ifNeedSetFunNAloca(gep);
                     irBuilder.createStore(((ArrayType)type).getElementType().isInteger()?iZero:fZero,gep);
                 }
             }
             else{
                 getIndex(indices,initialIndex,dimensions);
-                Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()),false);
+                Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()),false,false);
                 ifNeedSetFunNAloca(gep);
                 irBuilder.createStore(((ArrayType)type).getElementType().isInteger()?iZero:fZero,gep);
                 initialIndex++;
@@ -318,7 +318,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 CompilerParser.InitValContext ctx=list.get(i);
                 Value value=visitExp(ctx.exp(),null,false);
                 getIndex(indices,i,dimensions);
-                Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()),false);
+                Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()),false,false);
                 ifNeedSetFunNAloca(gep);
                 irBuilder.createStore(value,gep);
             }
@@ -663,7 +663,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         indices.setSize(1);
         indices=getExpOfArrayIndex(indices,dimension,initialSize);
         //计算元素地址
-        Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()),false);
+        Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()),false,false);
         ifNeedSetFunNAloca(gep);
         //存值
         irBuilder.createStore(value,gep);
@@ -772,7 +772,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         for(int i=0;i<size;i++){
             indices.setSize(1);
             indices=getExpOfArrayIndex(indices,dimension,initialSize);
-            Instruction gep=irBuilder.createGep(((PointerType)address.getType()).getPointType(),address,indices,String.valueOf(function.getTempCounter()),false);
+            Instruction gep=irBuilder.createGep(((PointerType)address.getType()).getPointType(),address,indices,String.valueOf(function.getTempCounter()),false,false);
             ifNeedSetFunNAloca(gep);
             irBuilder.createStore(zero,gep);
             initialSize++;
@@ -1094,7 +1094,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 indices.add(dereferenceGep(visitExp(list.get(i),null,false),String.valueOf(function.getTempCounter())));
             }
         }
-        return irBuilder.createGep((((PointerType)address.getType()).getPointType()),address,indices,function.getName(name),true);
+        return irBuilder.createGep((((PointerType)address.getType()).getPointType()),address,indices,function.getName(name),true,true);
     }
 
     //将不同进制的整数数转为十进制整数
@@ -1596,7 +1596,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 if(!ident.isArg()){
                     SmallVector<Value> indices=new SmallVector<>(1);
                     indices.add(iZero);
-                    return irBuilder.createGep(((ArrayType)((GetElementPtrInst)value).getTargetType()).getContainedType(),value,indices,String.valueOf(function.getTempCounter()),true);
+                    return irBuilder.createGep(((ArrayType)((GetElementPtrInst)value).getTargetType()).getContainedType(),value,indices,String.valueOf(function.getTempCounter()),true,false);
                 }
             }
             return value;
@@ -1713,7 +1713,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             SmallVector<Value> indices=getArrayInitialIndices(dimensions);
             for(int i=0;i<values.size();i++){
                 getIndex(indices,i,dimensions);
-                Instruction gep=irBuilder.createGep(type,address,indices,function.getName(name),false);
+                Instruction gep=irBuilder.createGep(type,address,indices,function.getName(name),false,false);
                 ifNeedSetFunNAloca(gep);
                 irBuilder.createStore(getInitialVal(baseType,values.get(i)),gep);
             }
@@ -1753,7 +1753,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 SmallVector<Value> indices=new SmallVector<>(2);
                 indices.add(iZero);
                 indices.add(value);
-                Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()),false);
+                Instruction gep=irBuilder.createGep(type,address,indices,String.valueOf(function.getTempCounter()),false,false);
                 ifNeedSetFunNAloca(gep);
                 irBuilder.createStore(value,address);
             }
@@ -1893,7 +1893,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
                 SmallVector<Value> indices=getVisitArrayIndices(exps,0);
                 Value address=ident.getIsGlobal()?ident.getAddress():(ident.isBigArray()?ident.getAddress():block.getSSA(name));
                 Instruction instruction;
-                instruction= irBuilder.createGep(((PointerType)address.getType()).getPointType(),address,indices,function.getName(name),false);
+                instruction= irBuilder.createGep(((PointerType)address.getType()).getPointType(),address,indices,function.getName(name),false,false);
                 ifNeedSetFunNAloca(instruction);
                 return instruction;
             }
