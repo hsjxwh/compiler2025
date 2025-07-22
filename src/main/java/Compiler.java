@@ -73,6 +73,7 @@ public class Compiler {
     public static void compile(String inputFile, String outputFile, boolean optimize) {
         Path inPath= Paths.get(inputFile);
         Path outPath= Paths.get(outputFile);
+        Module module;
         try(InputStream inputStream= Files.newInputStream(inPath)) {
             CharStream charStream = CharStreams.fromStream(inputStream);
             Lexer lexer = new CompilerLexer(charStream);
@@ -85,19 +86,22 @@ public class Compiler {
             semanticAnalysis.visit(tree);
             LLVMContext llvmContext=new LLVMContext();
             IRBuilder irBuilder=new IRBuilder(llvmContext);
-            Module module=new Module("Compiler2025-gogogo",llvmContext);
+            module=new Module("Compiler2025-gogogo",llvmContext);
             GlobalStore.irBuilder=irBuilder;
             MiddleCodeGenerate middleCodeGenerate=new MiddleCodeGenerate(module,llvmContext,irBuilder,symbolTable,16);
             middleCodeGenerate.visit(tree);
+            lexer=null;
+            commonTokenStream=null;
+            parser=null;
+            tree=null;
             File file=new File(outputFile);
             if(!file.exists()){
                 file.createNewFile();
             }
-            RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
-            riscVAssemblyCode.asmGenerate();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-
+        RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
+        riscVAssemblyCode.asmGenerate();
     }
 }
