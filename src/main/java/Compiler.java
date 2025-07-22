@@ -97,7 +97,7 @@ public class Compiler {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
-        riscVAssemblyCode.asmGenerate();
+//        RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
+//        riscVAssemblyCode.asmGenerate();
     }
 }
