@@ -47,25 +47,26 @@ public class Compiler {
         String inputFile=null;
         String outputFile=null;
         boolean optimize=false;
-        StringBuffer sb=new StringBuffer();
-        for(int i=0;i<args.length;) {
-            sb.append(args[i]);
-            switch (args[i]){
+        for (int i = 0; i < args.length; i++) {
+            switch (args[i]) {
+                case "-S":
+                    break;
                 case "-o":
-                    outputFile=args[i+1];
-                    i+=2;
+                    if (i + 1 < args.length) {
+                        outputFile = args[++i];
+                    }
                     break;
                 case "-O1":
-                    optimize=true;
-                    outputFile=args[i+1];
-                    i+=2;
+                    optimize = true;
                     break;
                 default:
-                    if(args[i].endsWith(".sy")) {
-                        inputFile=args[i];
-                        i++;
+                    if (args[i].endsWith(".sy")) {
+                        inputFile = args[i];
                     }
             }
+        }
+        if (inputFile == null || outputFile == null){
+            throw new IllegalArgumentException("获取文件错误");
         }
         compile(inputFile, outputFile, optimize);
     }
@@ -93,7 +94,7 @@ public class Compiler {
                 file.createNewFile();
             }
             RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
-//            riscVAssemblyCode.asmGenerate();
+            riscVAssemblyCode.asmGenerate();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
