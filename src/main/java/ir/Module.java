@@ -92,6 +92,14 @@ public class Module {
         return moduleID;
     }
 
+    public ArrayList<Value> getGlobalValuesOrder() {
+        return globalValuesOrder;
+    }
+
+    public GlobalVariable getGlobalVariable() {
+        return globalVariable;
+    }
+
     public void printInform(){
         System.out.println("=== Module Output ===");
         System.out.println(";moduleID:"+moduleID);

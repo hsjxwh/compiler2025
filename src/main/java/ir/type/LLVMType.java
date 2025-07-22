@@ -17,6 +17,7 @@ public class LLVMType{
     int subClassData;
     //对齐方式
     private int alignment = 4;
+    private int asmAlignment=0;
 
     //位宽
     protected int bitNum;
@@ -130,6 +131,12 @@ public class LLVMType{
 
     public void setAlignment(int alignment) {
         this.alignment = alignment;
+    }
+
+    public int getAsmAlignment(){
+        if(asmAlignment==0)
+            asmAlignment=  (int)(Math.log(alignment)/Math.log(2));
+        return asmAlignment;
     }
 
     public void setBitNum(int bitNum) {

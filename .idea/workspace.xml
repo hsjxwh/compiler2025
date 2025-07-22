@@ -5,17 +5,24 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="">
+      <change afterPath="$PROJECT_DIR$/src/main/java/RiscVAssemblyCode.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/Compiler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/Compiler.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/IRBuilder.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/IRBuilder.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/Compiler.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/Compiler.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/Module.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/Module.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/type/LLVMType.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/type/LLVMType.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+      </list>
+    </option>
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -145,7 +152,7 @@
       <workItem from="1752886456128" duration="5346000" />
       <workItem from="1752893463887" duration="6680000" />
       <workItem from="1752901602091" duration="10977000" />
-      <workItem from="1752920978209" duration="2858000" />
+      <workItem from="1752920978209" duration="28431000" />
     </task>
     <servers />
   </component>
@@ -167,7 +174,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/ir/Module.java</url>
-          <line>102</line>
+          <line>110</line>
           <option name="timeStamp" value="165" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">

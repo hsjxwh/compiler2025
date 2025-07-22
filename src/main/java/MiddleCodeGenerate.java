@@ -211,7 +211,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         irBuilder.setBlock(nextJudge);
     }
 
-    //如果当前判断条件是一个数字，根据结果来及逆行跳转
+    //如果当前判断条件是一个数字，根据结果进行跳转
     public void createCondBr(Value value,BasicBlock ifTrue,BasicBlock ifFalse){
         boolean condRes;
         BasicBlock block=irBuilder.getBlock();

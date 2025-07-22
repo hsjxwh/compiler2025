@@ -43,20 +43,17 @@ public class Compiler {
 //        }
         String inputFile=null;
         String outputFile=null;
-        boolean generateRISCV=false;
+        boolean optimize=false;
         StringBuffer sb=new StringBuffer();
         for(int i=0;i<args.length;) {
             sb.append(args[i]);
             switch (args[i]){
-                case "-S":
-                    generateRISCV=true;
-                    i++;
-                    break;
                 case "-o":
                     outputFile=args[i+1];
                     i+=2;
                     break;
                 case "-O1":
+                    optimize=true;
                     outputFile=args[i+1];
                     i+=2;
                     break;
@@ -67,13 +64,12 @@ public class Compiler {
                     }
             }
         }
-        compile(inputFile, outputFile, generateRISCV);
+        compile(inputFile, outputFile, optimize);
     }
-    public static void compile(String inputFile, String outputFile, boolean generateRISCV) {
+    public static void compile(String inputFile, String outputFile, boolean optimize) {
         Path inPath= Paths.get(inputFile);
         Path outPath= Paths.get(outputFile);
-        try {
-            InputStream inputStream= Files.newInputStream(inPath);
+        try(InputStream inputStream= Files.newInputStream(inPath)) {
             CharStream charStream = CharStreams.fromStream(inputStream);
             Lexer lexer = new CompilerLexer(charStream);
             CommonTokenStream commonTokenStream = new CommonTokenStream(lexer);
@@ -94,6 +90,8 @@ public class Compiler {
             if(!file.exists()){
                 file.createNewFile();
             }
+            RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,Path.of(outputFile));
+            riscVAssemblyCode.asmGenerate();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
