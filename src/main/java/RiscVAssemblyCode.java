@@ -48,13 +48,13 @@ public class RiscVAssemblyCode {
             printWriter.println(".attribute stack_align, 16");
             printWriter.println(".global main");
             printWriter.println("main:");
-            printWriter.println("addi sp,sp,-16");
-            printWriter.println("sd ra,8(sp)");
-            printWriter.println("li a0,3");
-            printWriter.println("ld s0,0(sp)");
-            printWriter.println("ld ra,8(sp)");
-            printWriter.println("addi sp,sp,16");
-            printWriter.println("ret");
+//            printWriter.println("addi sp,sp,-16");
+//            printWriter.println("sd ra,8(sp)");
+//            printWriter.println("li a0,3");
+//            printWriter.println("ld s0,0(sp)");
+//            printWriter.println("ld ra,8(sp)");
+//            printWriter.println("addi sp,sp,16");
+//            printWriter.println("ret");
 //            globalIdentAsmCode(module.getGlobalValuesOrder());
         } catch (IOException e) {
             throw new RuntimeException(e);
