@@ -12,6 +12,7 @@ import org.antlr.v4.runtime.Lexer;
 import org.antlr.v4.runtime.tree.ParseTree;
 import table.SymbolTable;
 import java.io.*;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -37,7 +38,9 @@ public class Compiler {
 //            GlobalStore.irBuilder=irBuilder;
 //            MiddleCodeGenerate middleCodeGenerate=new MiddleCodeGenerate(module,llvmContext,irBuilder,symbolTable,16);
 //            middleCodeGenerate.visit(tree);
-//            module.printInform();
+//            Path outPath= Paths.get("E:\\ideaTry\\Compiler2025-gogogo\\src\\main\\java\\test.txt");
+//            RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
+//            riscVAssemblyCode.asmGenerate();
 //        } catch (IOException e) {
 //            throw new RuntimeException(e);
 //        }
@@ -85,13 +88,12 @@ public class Compiler {
             GlobalStore.irBuilder=irBuilder;
             MiddleCodeGenerate middleCodeGenerate=new MiddleCodeGenerate(module,llvmContext,irBuilder,symbolTable,16);
             middleCodeGenerate.visit(tree);
-            module.printInform();
             File file=new File(outputFile);
             if(!file.exists()){
                 file.createNewFile();
             }
-            RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,Path.of(outputFile));
-            riscVAssemblyCode.asmGenerate();
+            RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
+//            riscVAssemblyCode.asmGenerate();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
