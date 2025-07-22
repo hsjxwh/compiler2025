@@ -48,14 +48,21 @@ public class Compiler {
         String outputFile=null;
         boolean optimize=false;
         for (int i = 0; i < args.length; i++) {
-            if (args[i].equals("-O1")) {
-                optimize = true;
-            } else {
-                if (args[i].endsWith(".sy")) {
-                    inputFile = args[i];
-                } else if (args[i].endsWith(".s")) {
-                    outputFile = args[i];
-                }
+            switch (args[i]) {
+                case "-S":
+                    break;
+                case "-o":
+                    if (i + 1 < args.length) {
+                        outputFile = args[++i];
+                    }
+                    break;
+                case "-O1":
+                    optimize = true;
+                    break;
+                default:
+                    if (args[i].endsWith(".sy")) {
+                        inputFile = args[i];
+                    }
             }
         }
         if (inputFile == null || outputFile == null){
@@ -87,11 +94,10 @@ public class Compiler {
             commonTokenStream=null;
             parser=null;
             tree=null;
-            irBuilder=null;
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
         RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
-//        riscVAssemblyCode.asmGenerate();
+        riscVAssemblyCode.asmGenerate();
     }
 }
