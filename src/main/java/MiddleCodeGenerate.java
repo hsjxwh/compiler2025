@@ -1146,7 +1146,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         FunctionType functionType=llvmContext.getFunctionType(getType(functionTb.getReturnVar()),params,0);
         String funcName=functionTb.getName();
         //创造函数
-        this.function=new Function(functionType,module, Linkage.ExternalLinkage,funcName,false,functionTb.isCanCalculate(),functionTb.isLeaf());
+        this.function=new Function(functionType,module, Linkage.ExternalLinkage,funcName,false,!functionTb.isCanCalculate(),functionTb.isLeaf());
         if(funcName.equals("main")){
             module.setMainFunction(function);
         }

@@ -44,7 +44,7 @@ public class Function extends GlobalValue {
     //函数是否是叶子函数，即不调用其他函数
     boolean isLeaf=false;
     //函数是否有使用全局变量
-    boolean useGlobalVar=true;
+    boolean useGlobalVar=false;
 
     public Function(FunctionType functionType, Module parent, int linkage, String name, boolean isLibFunction,boolean useGlobalIdent,boolean isLeaf) {
         super(functionType, ValueType.FunctionVal,0, Linkage.ExternalLinkage,name);
