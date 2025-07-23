@@ -963,7 +963,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     public void initFunctionEndBlock(){
         LLVMType returnTy=((FunctionType)function.getValueType()).getReturnType();
         if(returnTy==llvmContext.getVoidType()){
-            irBuilder.createReturn();
+            funcEndBlock.setTerminator(irBuilder.createReturn());
             return;
         }
         SmallVector<BasicBlock> predecessors=funcEndBlock.getAllPredecessors();
@@ -973,7 +973,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             if(value==null){
                 throw new IllegalArgumentException("有路径没有返回值");
             }
-            irBuilder.createReturn(value);
+            funcEndBlock.setTerminator(irBuilder.createReturn(value));
             return;
         }
         irBuilder.setBlock(funcEndBlock);
@@ -987,7 +987,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             phiNode.addIncoming(value,block);
             return false;
         }));
-        irBuilder.createReturn(phiNode);
+        funcEndBlock.setTerminator(irBuilder.createReturn(phiNode));
     }
 
     //根据当前while的第一个前驱块，也就是非当前while的控制流接口的基本块的出口ssa映射来生成循环判断入口块的ssa映射表

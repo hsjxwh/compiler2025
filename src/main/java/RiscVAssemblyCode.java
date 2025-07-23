@@ -74,7 +74,7 @@ public class RiscVAssemblyCode {
         }
         return false;
     }
-    public void asmGenerate(){
+    public void asmGenerate(boolean optimize){
         try(OutputStream outputStream=Files.newOutputStream(outputFile);
             PrintWriter printWriter=new PrintWriter(outputStream)){
             if(checkIfCanReturnDirectly(printWriter)){
