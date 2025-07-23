@@ -158,7 +158,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             default:
                 throw new IllegalArgumentException("未定义函数");
         }
-        func=new Function(funcTy,module,Linkage.ExternalLinkage,functionName,true);
+        func=new Function(funcTy,module,Linkage.ExternalLinkage,functionName,true,false,false);
         return func;
     }
 
@@ -1144,12 +1144,17 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         SmallVector<LLVMType> params=initParams(functionTb.getParams());
         //创造函数信息类
         FunctionType functionType=llvmContext.getFunctionType(getType(functionTb.getReturnVar()),params,0);
+        String funcName=functionTb.getName();
         //创造函数
-        this.function=new Function(functionType,module, Linkage.ExternalLinkage,functionTb.getName(),false);
+        this.function=new Function(functionType,module, Linkage.ExternalLinkage,funcName,false,functionTb.isCanCalculate(),functionTb.isLeaf());
+        if(funcName.equals("main")){
+            module.setMainFunction(function);
+        }
         //创造和设置函数的出口块和入口块
         BasicBlock entry=irBuilder.createBasicBlock("entry",function,null);
         BasicBlock funcEndBlock=irBuilder.createBasicBlock("endBlock",function,null);
         setFuncEndBlock(funcEndBlock);
+        function.endBlock=funcEndBlock;
         function.setEntry(entry);
         irBuilder.setBlock(entry);
         //初始化参数

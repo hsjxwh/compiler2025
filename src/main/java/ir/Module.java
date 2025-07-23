@@ -16,6 +16,7 @@ public class Module {
     ArrayList<Value> globalValuesOrder=new ArrayList<>();
     ArrayList<Function> functionsOrder=new ArrayList<>();
     Function head;
+    Function mainFunction;
     GlobalVariable globalVariable;
     String moduleID;
     //模块的名字和对应的上下文
@@ -98,6 +99,14 @@ public class Module {
 
     public GlobalVariable getGlobalVariable() {
         return globalVariable;
+    }
+
+    public Function getMainFunction() {
+        return mainFunction;
+    }
+
+    public void setMainFunction(Function mainFunction) {
+        this.mainFunction = mainFunction;
     }
 
     public void printInform(){

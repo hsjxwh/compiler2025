@@ -13,12 +13,12 @@ public class FunctionTb {
     //函数参数
     ArrayList<Ident> params;
     //若参数是常量，是否可编译时求值，默认是
+    //影响因素有是否使用了全局变量标识符，以及她调用的函数
     boolean canCalculate=true;
     //函数语句块中有分支
     boolean hasIf=false;
     //函数的形参是否可变
     boolean canChangeParam=false;
-    CompilerParser.BlockContext block;
     //当前函数作用域
     Scope scope;
 //    //本文件中遇到的可编译时求值的参数和对应的结果
@@ -166,12 +166,5 @@ public class FunctionTb {
 
     public int getCount() {
         return count++;
-    }
-
-    public void setBlock(CompilerParser.BlockContext block) {
-        this.block = block;
-    }
-    public CompilerParser.BlockContext getBlock() {
-        return block;
     }
 }

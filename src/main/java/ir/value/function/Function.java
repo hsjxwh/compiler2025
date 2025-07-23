@@ -6,18 +6,15 @@ import ir.type.FunctionType;
 import ir.type.LLVMType;
 import ir.value.BasicBlock;
 import ir.identity.Linkage;
-import ir.value.Value;
 import ir.value.constant.GlobalValue;
 import ir.value.instruction.Instruction;
 import table.FunctionTb;
 import table.Ident;
-import table.Scope;
 import tool.MyFunctionInterface;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Stack;
 
 import static ir.GlobalStore.symbolTable;
 
@@ -40,14 +37,22 @@ public class Function extends GlobalValue {
     private int blockCounter=0;
     //入口块
     public BasicBlock entry;
+    //结束块
+    public BasicBlock endBlock;
     //临时ssa计数器，用于技术
     int tempCounter=0;
+    //函数是否是叶子函数，即不调用其他函数
+    boolean isLeaf=false;
+    //函数是否有使用全局变量
+    boolean useGlobalVar=true;
 
-    public Function(FunctionType functionType, Module parent, int linkage, String name, boolean isLibFunction) {
+    public Function(FunctionType functionType, Module parent, int linkage, String name, boolean isLibFunction,boolean useGlobalIdent,boolean isLeaf) {
         super(functionType, ValueType.FunctionVal,0, Linkage.ExternalLinkage,name);
         this.parent=parent;
         this.isLibFunction=isLibFunction;
         this.linkage=linkage;
+        this.isLeaf=isLeaf;
+        this.useGlobalVar=useGlobalIdent;
         numArgs=functionType.getNumParams();
         setSubClassData(functionType.getNumParams());
         if(parent!=null){
@@ -155,12 +160,12 @@ public class Function extends GlobalValue {
     }
 
     //工厂方法
-    public static Function create(FunctionType functionType,int linkage,String name,Module parent,boolean isLibFunction) {
-        return new Function(functionType,parent,linkage,name,isLibFunction);
+    public static Function create(FunctionType functionType,int linkage,String name,Module parent,boolean isLibFunction,boolean isLeaf,boolean useGlobalIdent) {
+        return new Function(functionType,parent,linkage,name,isLibFunction,useGlobalIdent,isLeaf);
     }
 
-    public static Function create(FunctionType functionType,int linkage,String name,boolean isLibFunction) {
-        return new Function(functionType,null,linkage,name,isLibFunction);
+    public static Function create(FunctionType functionType,int linkage,String name,boolean isLibFunction,boolean isLeaf,boolean useGlobalIdent) {
+        return new Function(functionType,null,linkage,name,isLibFunction,useGlobalIdent,isLeaf);
     }
 
     //获取新ssa名字
@@ -190,6 +195,16 @@ public class Function extends GlobalValue {
 
     public int getTempCounter() {
         return tempCounter++;
+    }
+
+    //是否使用全局变量
+    public boolean isUseGlobalVar() {
+        return useGlobalVar;
+    }
+
+    //是否时叶子函数
+    public boolean isLeaf() {
+        return isLeaf;
     }
 
     @Override

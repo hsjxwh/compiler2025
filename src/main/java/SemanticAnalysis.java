@@ -329,8 +329,6 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         if(ctx.funcFParams()!=null)
             visitFuncFParams(ctx.funcFParams(), func);
         visit(ctx.block());
-        if(func.isCanCalculate())
-            func.setBlock(ctx.block());
         //将函数作用域退出当前作用栈
         symbolTable.removeScope();
         funcName=null;
@@ -410,7 +408,7 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
             for(CompilerParser.ExpContext e: exps){
                 Ident ident=visit(e);
                 String value=Tool.getIdentValue(ident);
-                //当访问的表达式结果为空，代表里面的运算包含了变量，现在确认不了值，否则使用的都是常量
+                //当访问的表达式结果为空，代表里面的运算包含了变量，现在确认不了值，运行时才能确定，否则使用的都是常量
                 if(!ident.isFinal()||value==null|| value.isEmpty()){
                     symbolTable.getFunction(funcName).setCanCalculate(false);
                     dimensionList.add(-1);
@@ -632,6 +630,7 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
             throw new IllegalArgumentException("函数"+useFuncName+"未定义");
         }
         //递归不进行遍历，因为没有新增的符号表信息
+        //由于调用了函数，因此要确定当前调用者的是否是叶子函数标志为假
         FunctionTb father=symbolTable.getFunction(funcName);
         if(father.isLeaf())
             father.setLeaf(false);
@@ -681,47 +680,47 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         FunctionTb func=symbolTable.getFunction(useFuncName);
         //获取返回值标识符信息
         Ident res=func.getReturnVar();
-        //获取形参
-        ArrayList<Ident> funcParams=func.getParams();
-        //实参列表
-        ArrayList<Ident> paramList = null;
-        boolean canChangeParam=func.isCanChangeParam();
-        //是常量函数就做好在编译期运算的准备
-        if(!canChangeParam&&func.isCanCalculate()){
-            paramList=new ArrayList<>();
-            //创造一个临时作用域
-            symbolTable.enterScope(new Scope(symbolTable.getGlobalScope(),"tempCall"+useFuncName+layer++));
-        }
-        boolean canCalculate= func.isCanCalculate();
-        //由于sys只规定了初始值要类型相同（除float数组），且规定float和int可以隐式类型转换，因此如果是单个变量不用检查类型，但是如果是数组需要检查维数是否匹配
-        if(canCalculate){
-            int changArgsNum=0;
-            //根据实参和形参的列表大小来判断数量是否对应
-            if(!canChangeParam&&rList.size()!=funcParams.size()){
-                throw new IllegalArgumentException("函数"+useFuncName+"实参和形参数量不匹配");
-            }
-            for(int i=0;i<rList.size();i++){
-                Ident give=visit(rList.get(i));
-                Ident need = null;
-                //判断实参结构是否符合实参的要求
-                if(i<funcParams.size()){
-                    need=funcParams.get(i);
-                    Tool.judgeIdentType(need,give,1,0);
-                }
-            /*
-                实参都是常数，且函数为常量函数,则编译时可以提前计算出值
-             */
-                //目前检测到的实参都是常数则执行
-                canCalculate &= give.isFinal();
-                if(canCalculate&&func.isCanCalculate()){
-                    Ident ident=new Ident(give,need==null?"arg"+changArgsNum++:need.getName());
-                    //将当前实参加入此临时作用域
-                    symbolTable.addVar(ident.getName(),ident);
-                    //记录实参列表
-                    paramList.add(ident);
-                }
-            }
-        }
+//        //获取形参
+//        ArrayList<Ident> funcParams=func.getParams();
+//        //实参列表
+//        ArrayList<Ident> paramList = null;
+//        boolean canChangeParam=func.isCanChangeParam();
+//        //是常量函数就做好在编译期运算的准备
+//        if(!canChangeParam&&func.isCanCalculate()){
+//            paramList=new ArrayList<>();
+//            //创造一个临时作用域
+//            symbolTable.enterScope(new Scope(symbolTable.getGlobalScope(),"tempCall"+useFuncName+layer++));
+//        }
+//        boolean canCalculate= func.isCanCalculate();
+//        //由于sys只规定了初始值要类型相同（除float数组），且规定float和int可以隐式类型转换，因此如果是单个变量不用检查类型，但是如果是数组需要检查维数是否匹配
+//        if(canCalculate){
+//            int changArgsNum=0;
+//            //根据实参和形参的列表大小来判断数量是否对应
+//            if(!canChangeParam&&rList.size()!=funcParams.size()){
+//                throw new IllegalArgumentException("函数"+useFuncName+"实参和形参数量不匹配");
+//            }
+//            for(int i=0;i<rList.size();i++){
+//                Ident give=visit(rList.get(i));
+//                Ident need = null;
+//                //判断实参结构是否符合实参的要求
+//                if(i<funcParams.size()){?
+//                    need=funcParams.get(i);
+//                    Tool.judgeIdentType(need,give,1,0);
+//                }
+//            /*
+//                实参都是常数，且函数为常量函数,则编译时可以提前计算出值
+//             */
+//                //目前检测到的实参都是常数则执行
+//                canCalculate &= give.isFinal();
+//                if(canCalculate&&func.isCanCalculate()){
+//                    Ident ident=new Ident(give,need==null?"arg"+changArgsNum++:need.getName());
+//                    //将当前实参加入此临时作用域
+//                    symbolTable.addVar(ident.getName(),ident);
+//                    //记录实参列表
+//                    paramList.add(ident);
+//                }
+//            }
+//        }
 //        //函数是常量函数，且参数都是常量，有返回值的时候计算,并将结果假如到符号表中
 //        if(!canChangeParam&&func.isCanCalculate()&&canCalculate&&!res.getType().equals("void")){
 //            //以前计算过就直接取值
@@ -735,10 +734,10 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
 //                    func.addFinalRes(paramList,res);
 //            }
 //        }
-        //退出当前临时作用域
-        if(!canChangeParam&&func.isCanCalculate()){
-            symbolTable.removeScope();
-        }
+//        //退出当前临时作用域
+//        if(!canChangeParam&&func.isCanCalculate()){
+//            symbolTable.removeScope();
+//        }
         return res;
     }
 
@@ -814,7 +813,7 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         else{
             //当funcName不为空的时候，代表函数正在声明定义阶段，此时若使用了全局变量，则不能编译时求值
             if(funcName!=null){
-                //当当前函数额能改变全局变量的时候，不能编译时求值
+                //当当前函数访问全局变量的时候，不能编译时求值
                 if(symbolTable.getGlobalVars().containsKey(funcName)){
                     symbolTable.getFunction(funcName).setCanCalculate(false);
                 }
@@ -845,7 +844,6 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         parent.addIfCount();
         if(funcName!=null){
             symbolTable.getFunction(funcName).setHasIf(true);
-            symbolTable.getFunction(funcName).setCanCalculate(false);
         }
         List<CompilerParser.StmtContext> list=ctx.stmt();
         for (CompilerParser.StmtContext stmt : list) {
