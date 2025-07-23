@@ -77,11 +77,9 @@ public class RiscVAssemblyCode {
     public void asmGenerate(boolean optimize){
         try(OutputStream outputStream=Files.newOutputStream(outputFile);
             PrintWriter printWriter=new PrintWriter(outputStream)){
-            if(checkIfCanReturnDirectly(printWriter)){
-                return;
+            if(!checkIfCanReturnDirectly(printWriter)){
+                initTextBasicAsmCode(printWriter);
             }
-//            globalIdentAsmCode(module.getGlobalValuesOrder());
-
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
