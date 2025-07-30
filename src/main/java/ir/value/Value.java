@@ -1,5 +1,6 @@
 package ir.value;
 
+import asm.VirtualRegister;
 import ir.LLVMContext;
 import ir.identity.LLVMTypesEN;
 import ir.type.LLVMType;
@@ -10,6 +11,7 @@ import ir.value.constant.Constant;
 import ir.value.constant.ConstantExpr;
 import ir.value.constant.GlobalVariable;
 import ir.value.function.Function;
+import ir.value.instruction.Instruction;
 import ir.value.use.Use;
 import table.Scope;
 import tool.MyFunctionInterface;
@@ -17,6 +19,7 @@ import tool.MyFunctionInterface;
 public class Value {
     //表明当前值被哪些use使用
     Use usedHead=null;
+    Use usedTail=null;
     public LLVMType type;
     LLVMContext context;
     //使用的值数量
@@ -25,10 +28,18 @@ public class Value {
     private final int subClassId;
     //一个可以被子类自由使用的字段
     protected int subClassData;
+    //抢占寄存器优先系数,optimizationScore大的数据优先得到寄存器，可以抢占比自己低分的寄存器
+    int optimizationScore=-1;
     //标记是否由显示命名
     boolean hasName=true;
     //名字
     public String name;
+    //分配的虚拟寄存器
+    VirtualRegister virtualRegister;
+    //当前值是否是参数
+    boolean isArg=false;
+    //当当前值是参数且被数据存放在栈空间的时候，index不为-1.且index表示当前参数是相对于当前函数fp上上正偏移后的第i个八字节空间
+    int index=-1;
 
     protected Value(LLVMType type, int subClassId) {
         this.type = type;
@@ -53,10 +64,10 @@ public class Value {
         }
     }
 
-    //将所有使用此值的User的操作数
-    public void changeAllUseWith(Value v){
-
-    }
+//    //将所有使用此值的User的操作数
+//    public void changeAllUseWith(Value v){
+//
+//    }
 
     //检查替换值是否出现嵌套的情况
     public static boolean contains(IdentitySet identitySet, ConstantExpr expr, Constant constant){
@@ -85,6 +96,16 @@ public class Value {
         return false;
     }
 
+    //当当前phiNode的所有使用者的use的操作数改成value
+    public void replaceAllPhiUsesWith(Value value){
+        if(value==null||usedHead==null)
+            return;
+        Use use=usedHead;
+        while(use!=null){
+            use.set(value);
+            use=use.nextUse;
+        }
+    }
 
 
 //    //讲此value对应的所有使用者中的使用链use-value的value改成新的value
@@ -123,6 +144,13 @@ public class Value {
 
     //给当前的value对象添加使用者，令他作为使用者链表新的头节点
     public void addUse(Use use){
+        if(usedHead==null)
+            usedTail=use;
+        else if(usedHead==usedTail){
+            use.addToList(usedTail);
+            usedHead=use;
+            return;
+        }
         use.addToList(usedHead);
         usedHead=use;
     }
@@ -190,6 +218,60 @@ public class Value {
 
     public void setUsedHead(Use usedHead) {
         this.usedHead = usedHead;
+    }
+
+    public Use getUsedTail() {
+        return usedTail;
+    }
+
+    public void setUsedTail(Use usedTail) {
+        this.usedTail = usedTail;
+    }
+
+    public VirtualRegister getVirtualRegister() {
+        return virtualRegister;
+    }
+
+    public void setVirtualRegister(VirtualRegister virtualRegister) {
+        this.virtualRegister = virtualRegister;
+    }
+
+    //惰性加载，需要的时候才计算
+    public int getOptimizationScore() {
+        if(optimizationScore==-1){
+            optimizationScore=calculateOptimizationScore();
+        }
+        return optimizationScore;
+    }
+
+    public int calculateOptimizationScore(){
+        int useThisSSANum=((Instruction)usedTail.getParent()).getParent().traverseFindAllBlock(((Instruction)usedHead.getParent()).getParent());
+        Use use=usedHead;
+        while(use!=null){
+            useThisSSANum+=2;
+            use=use.nextUse;
+        }
+        return useThisSSANum;
+    }
+
+    public int getDataSize(){
+        return 0;
+    }
+
+    public boolean isArg() {
+        return isArg;
+    }
+
+    public void setArg(boolean arg) {
+        isArg = arg;
+    }
+
+    public int getIndex() {
+        return index;
+    }
+
+    public void setIndex(int index) {
+        this.index = index;
     }
 
     //打印信息,由子类重写

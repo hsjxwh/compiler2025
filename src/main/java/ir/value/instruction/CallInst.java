@@ -1,9 +1,14 @@
 package ir.value.instruction;
 
+import asm.*;
+import asm.identity.AsmOpcode;
+import asm.identity.Register;
 import ir.GlobalStore;
 import ir.SmallVector;
 import ir.identity.Opcode;
+import ir.type.FloatType;
 import ir.type.FunctionType;
+import ir.type.IntegerType;
 import ir.type.LLVMType;
 import ir.value.BasicBlock;
 import ir.value.Value;
@@ -62,7 +67,8 @@ public class CallInst extends Instruction{
                 }
                 else{
                     if(!v.type.isFirstClassType())
-                        throw new IllegalArgumentException("函数" + function.getName() + "的第" + (i+1) + "个实参的类型不符合要求");throw new IllegalArgumentException("");
+                        throw new IllegalArgumentException("函数" + function.getName() + "的第" + (i+1) + "个实参的类型不符合要求");
+                    initOperand(v,i+1);
                 }
             }
         }
@@ -95,6 +101,54 @@ public class CallInst extends Instruction{
         Function function=(Function) getOperand(0);
         FunctionType functionType=(FunctionType) function.getValueType();
         return functionType.getReturnType();
+    }
+
+    @Override
+    public MachineInstruction asmGenerate(MachineFunction function, MachineBasicBlock block, MachineInstruction preInstruction) {
+        int argsNum=numberUseOperate-1;
+        //初始化工具类中浮点参数和整数参数的个数,还有参数所使用的栈空间的大小
+        Tool.iRegisterNum=0;
+        Tool.fRegisterNum=0;
+        //调用函数的时候需要把每个参数放在寄存器中或者栈空间中
+        for(int i=0;i<argsNum;i++){
+            Value v=getOperand(i+1);
+            VirtualRegister virtualRegister=new VirtualRegister(function.getVirRegister(),v);
+            //第二次扫描分配的时候，可能是物理寄存器也可能是栈空间
+            preInstruction = asm.Tool.getArgRegister(function,block,virtualRegister,v,preInstruction);
+            v.setVirtualRegister(virtualRegister);
+        }
+        MachineInstruction storeReturnVToRegister=null;
+        VirtualRegister storeResultRegister=null;
+        int returnType=-1;
+        //有使用者的时候需要立即将函数调用完之后存在a0或者fa0的返回值保存到storeResultRegister
+        if(getUsedHead()!=null){
+            PhysicRegister fp=AsmGenerate.pool.get(Register.fp);
+            if(getReturnType() instanceof IntegerType){
+                storeResultRegister=new VirtualRegister(function.getVirRegister(),0,fp,4,this);
+                returnType=0;
+            }
+            else if(getReturnType() instanceof FloatType){
+                storeResultRegister=new VirtualRegister(function.getVirRegister(),1,fp,4,this);
+                returnType=1;
+            }
+            setVirtualRegister(storeResultRegister);
+        }
+        Function callFunc=(Function)getOperand(0);
+        MachineInstruction call=new MachineInstruction(block,null, AsmOpcode.call,Tool.getFuncLabel(callFunc));
+        if(preInstruction!=null){
+            preInstruction.setNextInstruction(call);
+        }
+        else
+            block.setFirstInstruction(call);
+        //后续考虑优化，因为此处默认了数值将要存放在栈空间中
+        if(storeResultRegister!=null){
+            if(returnType==0)
+                storeReturnVToRegister=new MachineInstruction(block,null,AsmOpcode.sw,AsmGenerate.pool.get(Register.a0),storeResultRegister);
+            else
+                storeReturnVToRegister=new MachineInstruction(block,null,AsmOpcode.fsw, AsmGenerate.pool.get(Register.fa0),storeResultRegister);
+            call.setNextInstruction(storeReturnVToRegister);
+        }
+        return storeReturnVToRegister==null?call:storeReturnVToRegister;
     }
 
     @Override

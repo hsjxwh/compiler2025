@@ -5,6 +5,7 @@ import ir.value.function.Function;
 import ir.value.Value;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 
 public class Module {
@@ -15,6 +16,8 @@ public class Module {
     //全局变量和函数的声明顺序
     ArrayList<Value> globalValuesOrder=new ArrayList<>();
     ArrayList<Function> functionsOrder=new ArrayList<>();
+    //文件中用到的库函数
+    HashSet<String> libFunctions=new HashSet<>();
     Function head;
     Function mainFunction;
     GlobalVariable globalVariable;
@@ -105,8 +108,21 @@ public class Module {
         return mainFunction;
     }
 
+    public ArrayList<Function> getFunctionsOrder() {
+        return functionsOrder;
+    }
+
     public void setMainFunction(Function mainFunction) {
         this.mainFunction = mainFunction;
+    }
+
+    public HashSet<String> getLibFunctions() {
+        return libFunctions;
+    }
+
+    //添加使用的库函数名称
+    public void addLibFunction(String libFunction){
+        libFunctions.add(libFunction);
     }
 
     public void printInform(){

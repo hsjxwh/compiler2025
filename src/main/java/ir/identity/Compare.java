@@ -16,6 +16,11 @@ public final class Compare {
                         FSLE=12//浮点等于
                         ;
 
+    //是否是浮点比较
+    public static boolean isFComp(int opcode){
+        return opcode>=FEQ&&opcode<=FSLE;
+    }
+
     public static String getOperate(int opcode) {
         return switch (opcode){
             case EQ -> "eq";
@@ -29,7 +34,7 @@ public final class Compare {
             case FSGT -> "fsgt";
             case FSGE -> "fsge";
             case FSLT -> "fslt";
-            case FSLE -> "fslt";
+            case FSLE -> "fsle";
             default -> throw new IllegalArgumentException("Unknown opcode: " + opcode);
         };
     }

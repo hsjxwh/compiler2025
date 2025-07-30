@@ -1,0 +1,500 @@
+package asm;
+
+import asm.identity.AsmOpcode;
+import asm.identity.Register;
+import ir.identity.Compare;
+import ir.identity.Opcode;
+import ir.type.ArrayType;
+import ir.type.IntegerType;
+import ir.type.LLVMType;
+import ir.type.PointerType;
+import ir.value.BasicBlock;
+import ir.value.Value;
+import ir.value.constant.Constant;
+import ir.value.constant.GlobalVariable;
+import ir.value.function.Argument;
+import ir.value.function.Function;
+import ir.value.instruction.GetElementPtrInst;
+
+//汇编工具类
+public class Tool {
+    //某个调用的函数的浮点参数的个数和整型参数的个数
+    public static int fRegisterNum=0;
+    public static int iRegisterNum=0;
+    //获取寄存器类型
+    public static int getRegisterType(LLVMType type){
+        if(type instanceof PointerType pointerType)
+            type=pointerType.getPointType();
+        if(type instanceof ArrayType||type.isInteger())
+            return 0;
+        else
+            return 1;
+    }
+
+    //获取函数标签
+    public static Label getFuncLabel(Function func){
+        Label l=func.getLabel();
+        if(l==null){
+            l=new Label(func.getName());
+            func.setLabel(l);
+        }
+        return l;
+    }
+
+    //获取全局标识符的标签
+    public static Label getGlobalVLabel(GlobalVariable globalVariable){
+        Label label=globalVariable.getLabel();
+        if(label==null){
+            label=new Label(globalVariable.getName());
+            globalVariable.setLabel(label);
+        }
+        return label;
+    }
+
+    //获取块的标签
+    public static Label getBlockVLabel(BasicBlock block){
+        Label label=block.getLabel();
+        if(label==null){
+            label=new Label(".L"+block.getName());
+            block.setLabel(label);
+        }
+        return label;
+    }
+
+    //从全局单值标识符加载值，opcode不是flw就是lw
+    public static MachineInstruction loadGlobalV(MachineFunction function,MachineBasicBlock block,GlobalVariable globalVariable,VirtualRegister register,MachineInstruction preInstruction,int opcode){
+        //获取全局标识符的标签
+        Label label=Tool.getGlobalVLabel(globalVariable);
+        //存放标签地址的寄存器
+        VirtualRegister storeLabelAddress=new VirtualRegister(function.getVirRegister(),0,globalVariable);
+        //获取标签地址，存放在storeLabelAddress
+        MachineInstruction storeLabelAddressToRegister=new MachineInstruction(block,null,AsmOpcode.la,storeLabelAddress,label);
+        //将storeLabelAddress对应地址+0偏移的值加载到register
+        MachineInstruction storeArg=new MachineInstruction(block,null,opcode,register,new VirtualRegister(function.getVirRegister(),0,storeLabelAddress,0,globalVariable));
+        if(preInstruction!=null){
+            preInstruction.setNextInstruction(storeLabelAddressToRegister);
+        }
+        else {
+            block.setFirstInstruction(storeLabelAddressToRegister);
+        }
+        storeLabelAddressToRegister.setNextInstruction(storeArg);
+        return storeArg;
+    }
+
+    //从全局单值标识符加地址
+    public static MachineInstruction loadGlobalAddress(MachineBasicBlock block,GlobalVariable globalVariable,VirtualRegister register,MachineInstruction preInstruction){
+        //获取全局标识符的标签
+        Label label=Tool.getGlobalVLabel(globalVariable);
+        //获取标签地址，存放在register
+        MachineInstruction storeLabelAddressToRegister=new MachineInstruction(block,null,AsmOpcode.la,register,label);
+        if(preInstruction!=null){
+            preInstruction.setNextInstruction(storeLabelAddressToRegister);
+        }
+        else {
+            block.setFirstInstruction(storeLabelAddressToRegister);
+        }
+        return storeLabelAddressToRegister;
+    }
+
+    //获取操作数
+    public static Operand getOperand(MachineFunction function,Value value){
+        Operand operand;
+        if(value instanceof Constant constant){
+            operand=ImmPool.getImm(constant);
+        }
+        else if(value instanceof Argument argument&&argument.getIndex()!=-1){
+            VirtualRegister virtualRegister=value.getVirtualRegister();
+            if(virtualRegister==null){
+                virtualRegister=new VirtualRegister(function.getVirRegister(),getRegisterType(value.getType()),AsmGenerate.pool.get(Register.fp),argument.getIndex()*8,argument);
+                value.setVirtualRegister(virtualRegister);
+            }
+            return virtualRegister;
+        }
+        else{
+            //后续分配寄存器的时候需要根据是寄存器还是分配到栈空间选择插入将栈空间中的数据加载到实际寄存器的指令，因为计算要么用的是立即数，要么用的是寄存器，栈空间只起到存储的作用
+            operand= value.getVirtualRegister();
+            if(operand==null){
+                throw new IllegalArgumentException("当前编译器中操作数只能是立即数和某体哦啊指令的结果，如果为null说明有指令的asmGenerate方法没写好");
+            }
+        }
+        return operand;
+    }
+
+    //更新指令顺序
+    public static void updateInstructionRel(MachineBasicBlock block,MachineInstruction preInstruction,MachineInstruction getLabelAddress,MachineInstruction load){
+        if(preInstruction==null){
+            block.setFirstInstruction(getLabelAddress);
+            getLabelAddress.setNextInstruction(load);
+        }
+        else{
+            preInstruction.setNextInstruction(getLabelAddress);
+            getLabelAddress.setNextInstruction(load);
+        }
+    }
+
+    //获取一块栈空间或者一个整数参数寄存器
+    public static void getArgIVirtualRegister(VirtualRegister register){
+        register.setType(0);
+        if(iRegisterNum<8){
+            register.setPhysicRegister(AsmGenerate.pool.get(Register.a0+iRegisterNum++));
+        }
+        else{
+            //统一分配8字节空间，方便被调用函数在他的函数中基于fp+偏移取得战术的栈空间基址
+            register.setPhysicRegister(AsmGenerate.pool.get(Register.fp));
+            register.stackPosition=8;
+        }
+    }
+
+    //获取一块栈空间或者一个浮点参数寄存器,只存单精度浮点数字，因此用4字空间
+    public static void getArgFVirtualRegister(VirtualRegister register){
+        register.setType(1);
+        if(fRegisterNum<8){
+            register.setPhysicRegister(AsmGenerate.pool.get(Register.fa0+fRegisterNum++));
+        }
+        else{
+            //统一分配8字节空间，方便被调用函数在他的函数中基于fp+偏移取得战术的栈空间基址
+            register.setPhysicRegister(AsmGenerate.pool.get(Register.fp));
+            register.stackPosition=8;
+        }
+    }
+
+    //获取参数存储的寄存器位置,插入保存寄存器原来的值的指令,后续需要判断sw指令的第一个操作数的寄存器是否有使用者，没有的话需要是你出保存参数寄存器原来的值的指令
+    public static MachineInstruction getArgRegister(MachineFunction function, MachineBasicBlock block, VirtualRegister register, Value value, MachineInstruction preInstruction){
+        //存储地址的指令
+        MachineInstruction storeArg;
+        //是全局标识符的时候一定是单值全局标识符
+        if(value instanceof GlobalVariable globalVariable){
+            int type=globalVariable.getValueType() instanceof IntegerType?0:1;
+            if(type==0)
+                getArgIVirtualRegister(register);
+            else
+                getArgFVirtualRegister(register);
+            if(!Tool.useSpaceIsStackSpace(register)){
+                //后续需要注意没有使用的参数寄存器是不需要保存的，此时需要删除storeRegisterVToStack指令
+                VirtualRegister storeRegisterV=new VirtualRegister(function.getVirRegister(),type,AsmGenerate.pool.get(Register.fp),0,null);
+                MachineInstruction storeRegisterVToStack=new MachineInstruction(block,null,type==0?AsmOpcode.ld:AsmOpcode.flw,register,storeRegisterV);
+                storeRegisterVToStack.isSavingARegister=true;
+                if(preInstruction!=null){
+                    preInstruction.setNextInstruction(storeRegisterVToStack);
+                }
+                else{
+                    block.setFirstInstruction(storeRegisterVToStack);
+                }
+                preInstruction=storeRegisterVToStack;
+            }
+            return loadGlobalV(function,block,globalVariable,register,preInstruction,type==0?AsmOpcode.lw:AsmOpcode.flw);
+        }
+        //gep指令的时候代表索取的是一个数组的地址,gep指令一定先于使用的使用的时候解析，因此直接获取虚拟寄存器即可,如果是数组的具体值会是一个load指令获取gep指令指向的值
+        else if(value instanceof GetElementPtrInst){
+            getArgIVirtualRegister(register);
+            //获取地址
+            storeArg=new MachineInstruction(block,null,AsmOpcode.mv,register,value.getVirtualRegister());
+        }
+        //获取值
+        else{
+            //参数是整型值
+            if(getRegisterType(value.getType())==0)
+                getArgIVirtualRegister(register);
+            //参数是浮点值
+            else
+                getArgFVirtualRegister(register);
+            Operand operand=getOperand(function,value);
+            //参数可能是一个立即数实参，也可能是一个ssa值，也可能是一条指令的结果
+            if(value instanceof Constant){
+                return loadImmToRegister(function,block,(Imm)operand,register,preInstruction,false );
+            }
+            else{
+                //使用的物理寄存器不是fp则是寄存器,是fp则是从栈空间取内内容
+                if(register.getPhysicRegister().id!=Register.fp)
+                    storeArg=new MachineInstruction(block,null,getRegisterType(value.getType())==0?AsmOpcode.mv:AsmOpcode.fmv_s,register,value.getVirtualRegister());
+                else
+                    storeArg=new MachineInstruction(block,null,getRegisterType(value.getType())==0?AsmOpcode.lw:AsmOpcode.flw,register,value.getVirtualRegister());
+            }
+        }
+        if(preInstruction!=null)
+            preInstruction.setNextInstruction(storeArg);
+        else
+            block.setFirstInstruction(storeArg);
+        return storeArg;
+    }
+
+    //判断当前虚拟寄存器使用的空间是栈空间还是寄存器空间
+    public static boolean useSpaceIsStackSpace(VirtualRegister register){
+        if(Register.isStack(register.getPhysicRegister().id))
+            return true;
+        if(register.getRegister()!=null){
+            VirtualRegister temp=register.getRegister();
+            while(temp.getRegister()!=null){
+                temp=temp.getRegister();
+            }
+            return Register.isStack(temp.getPhysicRegister().id);
+        }
+        return false;
+    }
+
+    //整数立即数是否可以直接计算
+    public static boolean immCanUse(int opcode,Imm imm){
+        return switch (opcode){
+            case Opcode.Add-> imm.iValue>=-2048&&imm.iValue<=2047;
+            case Opcode.Sub->-imm.iValue>=-2048&&-imm.iValue<=2047;
+            case Opcode.Shl,Opcode.LShr,Opcode.AShr-> imm.iValue>=0&&imm.iValue<=31;
+            default -> false;
+        };
+    }
+
+    //判断当前指令的操作数是否需要分配寄存器或者分配栈空间
+    //一下情况不需要抢夺：(1)操作数是立即数
+    //                 （2）操作数已经是一个物理寄存器
+    //                 （3）操作数是一个虚拟寄存器，但是其内部已经分配了物理寄存器
+    //                  (4)操作数是一个虚拟寄存器，其内部虚拟寄存器对象不为空，因为在当前代码中虚拟寄存器中包含虚拟寄存器的代表虚拟寄存器的地址取其虚拟寄存器成员指向的地址加上0偏移
+    public static boolean ifNeedRegisterOrStackSpace(Operand operand){
+        if(operand instanceof Imm)
+            return false;
+        if(operand instanceof PhysicRegister)
+            return false;
+        if(operand instanceof Label)
+            return false;
+        if(operand instanceof VirtualRegister virtualRegister){
+            return virtualRegister.physicRegister == null && virtualRegister.getRegister() == null;
+        }
+        return true;
+    }
+
+    //根据位置获取use对象
+    public static Use getUse(MachineInstruction inst,int position){
+        //修改指令的信息，因为他的结果只能是寄存器类型，操作数能是立即数和寄存器，但是都不能是栈空间
+        return switch (position){
+            case Distribute.ValueNeedSpace.operand1 -> inst.operand1;
+            case Distribute.ValueNeedSpace.operand2 -> inst.operand2;
+            case Distribute.ValueNeedSpace.res -> inst.res;
+            default -> throw new RuntimeException("更改指令操作数的时候，位置错误");
+        };
+    }
+
+    //当virtualRegister更新的时候，更新指令的数据，更新虚拟寄存器的使用者链
+    public static VirtualRegister checkUpdateVirtualRegister(MachineInstruction instruction,VirtualRegister virtualRegister,int position){
+        if(virtualRegister.value.getVirtualRegister()!=virtualRegister){
+            instruction.changeData(virtualRegister.value.getVirtualRegister(),Tool.getUse(instruction,position),position);
+        }
+        return virtualRegister.value.getVirtualRegister();
+    }
+
+    //将立即数加载到寄存器
+    public static MachineInstruction loadImmToRegister(MachineFunction function,MachineBasicBlock block,Imm imm,VirtualRegister register,MachineInstruction preInstruction,boolean useTmpRegister){
+        MachineInstruction loadImm;
+        register.useTmpRegister=useTmpRegister;
+        //如果是浮点寄存器，那吗立即数需要先加载到整数寄存器当中，再加入到浮点寄存器当中
+        if(register.getType()==1){
+            //存放浮点立即数的整数寄存器
+            VirtualRegister storeFImmIRegister=new VirtualRegister(function.getVirRegister(),0,imm.getConstant());
+            storeFImmIRegister.useTmpRegister=true;
+            //将浮点数存放到整数寄存器当中
+            MachineInstruction loadFImmToIRegister=new MachineInstruction(block,null,AsmOpcode.li,storeFImmIRegister,imm);
+            if(preInstruction!=null){
+                preInstruction.setNextInstruction(loadFImmToIRegister);
+            }
+            else{
+                block.setFirstInstruction(loadFImmToIRegister);
+            }
+            preInstruction=loadFImmToIRegister;
+            //将整数寄存器当中的值存入到目标浮点寄存器当中的类型当中
+            loadImm=new MachineInstruction(block,null,AsmOpcode.fmv_s_x,register,storeFImmIRegister);
+        }
+        else{
+            loadImm=new MachineInstruction(block,null,AsmOpcode.li,register,imm);
+        }
+        if(preInstruction!=null){
+            preInstruction.setNextInstruction(loadImm);
+        }
+        else{
+            block.setFirstInstruction(loadImm);
+        }
+        return loadImm;
+    }
+
+    //获取寄存器的名字
+    public static String getRegisterName(Operand operand){
+        if(operand instanceof PhysicRegister physicRegister){
+            return Register.getName(physicRegister.id);
+        }
+        else{
+            return ((VirtualRegister)operand).getPhysicRegisterName();
+        }
+    }
+
+    //获取地址立即数加法指令
+    public static MachineInstruction getI64AddInstruction(MachineFunction function,MachineBasicBlock block,MachineInstruction preInstruction,Operand res,Operand operand1,Imm imm){
+        MachineInstruction instruction;
+        if(immCanUse(Opcode.Add,imm)){
+            return new MachineInstruction(block,res,AsmOpcode.addi,operand1,imm);
+        }
+        else{
+            //创建存放立即数的虚拟寄存器
+            VirtualRegister storeImm=new VirtualRegister(function.getVirRegister(),0,imm.getConstant());
+            //将立即数存到虚拟寄存器，并更新指令流
+            MachineInstruction loadImm=loadImmToRegister(function,block,imm,storeImm,preInstruction,true);
+            if(preInstruction!=null){
+                preInstruction.setNextInstruction(loadImm);
+            }
+            else{
+                block.setFirstInstruction(loadImm);
+            }
+            //创建指令，什么位置是立即数，那么对应操作数的位置填写存放立即数的虚拟寄存器storeImm
+            instruction=getIBinaryInstructionForAllRegister(block,res,operand1,storeImm,Opcode.Add);
+            loadImm.setNextInstruction(instruction);
+            return instruction;
+        }
+    }
+
+    //获取操作数包含一个立即数的整数指令
+    public static MachineInstruction getIBinaryInstructionHasImm(MachineFunction function,MachineBasicBlock block,MachineInstruction preInstruction,Operand res,Operand operand1,Operand operand2,int opcode){
+        MachineInstruction instruction;
+        int immPosition=operand1 instanceof Imm?0:1;
+        Imm imm=immPosition==0?(Imm) operand1:(Imm) operand2;
+        //当指令是加法或者与、或、异或的时候不用遵循第二个操作数是立即数的规则，因为可以互换位置
+        //加减法立即数超过12位则不能再使用寄存器与立即数交互的指令
+        if(immPosition==1&&immCanUse(opcode,imm)||immCanUse(opcode,imm)&&(Opcode.Add==opcode||opcode==Opcode.And||opcode==Opcode.Or||opcode==Opcode.Xor)){
+            instruction=getIBinaryInstructionForOneRegister(block,res,immPosition==0?operand2:operand1,imm,opcode);
+            if(preInstruction!=null){
+                preInstruction.setNextInstruction(instruction);
+            }
+            else{
+                block.setFirstInstruction(instruction);
+            }
+        }
+        else{
+            //创建存放立即数的虚拟寄存器
+            VirtualRegister storeImm=new VirtualRegister(function.getVirRegister(),0,imm.getConstant());
+            //将立即数存到虚拟寄存器，并更新指令流
+            MachineInstruction loadImm=loadImmToRegister(function,block,imm,storeImm,preInstruction,true);
+            if(preInstruction!=null){
+                preInstruction.setNextInstruction(loadImm);
+            }
+            else{
+                block.setFirstInstruction(loadImm);
+            }
+            //创建指令，什么位置是立即数，那么对应操作数的位置填写存放立即数的虚拟寄存器storeImm
+            instruction=getIBinaryInstructionForAllRegister(block,res,immPosition==0?storeImm:operand1,immPosition==1?storeImm:operand2,opcode);
+            loadImm.setNextInstruction(instruction);
+        }
+        return instruction;
+    }
+
+    //创建一条二元指令，其中两个操作数都是寄存器
+    public static MachineInstruction getIBinaryInstructionForAllRegister(MachineBasicBlock block,Operand res,Operand operand1,Operand operand2,int opcode){
+        return switch (opcode){
+            case Opcode.Add->new MachineInstruction(block,res,AsmOpcode.addw, operand1, operand2);
+            case Opcode.Sub -> new MachineInstruction(block,res,AsmOpcode.subw, operand1, operand2);
+            case Opcode.Mul -> new MachineInstruction(block,res,AsmOpcode.mulw, operand1, operand2);
+            case Opcode.Div -> new MachineInstruction(block,res,AsmOpcode.divw, operand1, operand2);
+            case Opcode.Rem -> new MachineInstruction(block,res,AsmOpcode.remw, operand1, operand2);
+            case Opcode.And -> new MachineInstruction(block,res,AsmOpcode.andw, operand1, operand2);
+            case Opcode.Or -> new MachineInstruction(block,res,AsmOpcode.orw, operand1, operand2);
+            case Opcode.Xor -> new MachineInstruction(block,res,AsmOpcode.xorw, operand1, operand2);
+            case Opcode.Shl -> new MachineInstruction(block,res,AsmOpcode.sllw, operand1, operand2);
+            case Opcode.LShr -> new MachineInstruction(block,res,AsmOpcode.srlw, operand1, operand2);
+            case Opcode.AShr -> new MachineInstruction(block,res,AsmOpcode.sraw, operand1, operand2);
+            default -> throw new IllegalArgumentException("当前方法getIBinaryInstructionHasImm不支持操作码"+opcode);
+        };
+    }
+
+    //创建一条二元指令，其中第一个操作数是寄存器，第二个是整数立即数
+    public static MachineInstruction getIBinaryInstructionForOneRegister(MachineBasicBlock block,Operand res,Operand operand,Imm imm,int opcode){
+        return switch (opcode){
+            case Opcode.Add->new MachineInstruction(block,res,AsmOpcode.addiw,operand,imm);
+            case Opcode.Sub -> new MachineInstruction(block,res,AsmOpcode.addiw,operand,ImmPool.getImm(-imm.iValue));
+            case Opcode.Shl->new MachineInstruction(block,res,AsmOpcode.slliw,operand,imm);
+            case Opcode.LShr->new MachineInstruction(block,res,AsmOpcode.srliw,operand,imm);
+            case Opcode.AShr->new MachineInstruction(block,res,AsmOpcode.sraiw,operand,imm);
+            default -> throw new IllegalArgumentException("立即数指令中不含操作码"+opcode);
+        };
+    }
+
+    //获取一条二元操作浮点数指令的汇编指令类
+    public static MachineInstruction getFBinaryInstruction(MachineFunction function,MachineBasicBlock block,MachineInstruction preInstruction,Operand res,Operand operand1,Operand operand2,int opcode){
+        VirtualRegister storeImmPosition0=null;
+        MachineInstruction storeImmPosition0ToRegister;
+        VirtualRegister storeImmPosition1=null;
+        MachineInstruction storeImmPosition1ToRegister;
+        if(operand1 instanceof Imm imm){
+            storeImmPosition0=new VirtualRegister(function.getVirRegister(),1,imm.getConstant());
+            storeImmPosition0ToRegister=loadImmToRegister(function,block,imm,storeImmPosition0,preInstruction,true);
+            preInstruction=storeImmPosition0ToRegister;
+        }
+        if(operand2 instanceof Imm imm){
+            storeImmPosition1=new VirtualRegister(function.getVirRegister(),1,imm.getConstant());
+            storeImmPosition1ToRegister=loadImmToRegister(function,block,imm,storeImmPosition1,preInstruction,true);
+            preInstruction=storeImmPosition1ToRegister;
+        }
+        MachineInstruction instruction;
+        if(storeImmPosition0!=null){
+            instruction=getFBinaryInstructionForAllRegister(block,res,storeImmPosition0,operand2,opcode);
+        }
+        else if(storeImmPosition1!=null){
+            instruction=getFBinaryInstructionForAllRegister(block,res,operand1,storeImmPosition1,opcode);
+        }
+        else{
+            instruction=getFBinaryInstructionForAllRegister(block,res,operand1,operand2,opcode);
+        }
+        if(preInstruction!=null){
+            preInstruction.setNextInstruction(instruction);
+        }
+        else if(block.firstInstruction==null){
+            block.firstInstruction=instruction;
+        }
+        return instruction;
+    }
+
+    //获取两个操作数是寄存器的浮点运算指令
+    public static MachineInstruction getFBinaryInstructionForAllRegister(MachineBasicBlock block,Operand res,Operand operand1,Operand operand2,int opcode){
+        return switch (opcode){
+            case Opcode.FAdd -> new MachineInstruction(block,res,AsmOpcode.fadd_s,operand1,operand2);
+            case Opcode.FSub -> new MachineInstruction(block,res,AsmOpcode.fsub_s,operand1,operand2);
+            case Opcode.FMUL -> new MachineInstruction(block,res,AsmOpcode.fmul_s,operand1,operand2);
+            case Opcode.FDiv -> new MachineInstruction(block,res,AsmOpcode.fdiv_s,operand1,operand2);
+            default -> throw new IllegalArgumentException("浮点指令没有操作码"+opcode);
+        };
+    }
+
+    //获取一条二元操作整数指令的汇编指令类
+    public static MachineInstruction getIBinaryInstruction(MachineFunction function,MachineBasicBlock block,MachineInstruction preInstruction,Operand res,Operand operand1,Operand operand2,int opcode){
+        if(operand1 instanceof Imm||operand2 instanceof Imm){
+            return getIBinaryInstructionHasImm(function,block,preInstruction,res,operand1,operand2,opcode);
+        }
+        else{
+            MachineInstruction instruction=getIBinaryInstructionForAllRegister(block,res,operand1,operand2,opcode);
+            if(preInstruction!=null){
+                preInstruction.setNextInstruction(instruction);
+            }
+            else{
+                block.firstInstruction=instruction;
+            }
+            return instruction;
+        }
+    }
+
+    //获取比较浮点数的指令
+    public static MachineInstruction getFCmpInstruction(MachineBasicBlock block,Operand res,Operand operand1,Operand operand2,int subClassData){
+        return switch (subClassData) {
+            case Compare.FEQ, Compare.FNEQ -> new MachineInstruction(block, res, AsmOpcode.feq_s, operand1, operand2);
+            case Compare.FSGT -> new MachineInstruction(block, res, AsmOpcode.flt_s, operand2, operand1);
+            case Compare.FSGE -> new MachineInstruction(block, res, AsmOpcode.fle_s, operand2, operand1);
+            case Compare.SLT -> new MachineInstruction(block, res, AsmOpcode.flt_s, operand1, operand2);
+            case Compare.SLE -> new MachineInstruction(block, res, AsmOpcode.fle_s, operand1, operand2);
+            default -> throw new IllegalArgumentException("没有这种浮点比较");
+        };
+    }
+
+    //获取整数比较指令
+    public static MachineInstruction getICmpInstruction(MachineBasicBlock block,Operand res,Operand register1,Operand register2,int subClassData){
+        return switch (subClassData){
+            case Compare.EQ ->new MachineInstruction(block,res, AsmOpcode.seq,register1,register2);
+            case Compare.NEQ -> new MachineInstruction(block,res,AsmOpcode.sne,register1,register2);
+            case Compare.SLT -> new MachineInstruction(block,res,AsmOpcode.slt,register1,register2);
+            case Compare.SLE -> new MachineInstruction(block,res,AsmOpcode.sle,register1,register2);
+            case Compare.SGT -> new MachineInstruction(block,res,AsmOpcode.sgt,register1,register2);
+            case Compare.SGE -> new MachineInstruction(block,res,AsmOpcode.sge,register1,register2);
+            default -> throw new IllegalArgumentException("没有这种整数比较");
+        };
+    }
+}

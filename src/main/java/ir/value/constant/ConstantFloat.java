@@ -20,6 +20,11 @@ public final class ConstantFloat extends Constant {
     }
 
     @Override
+    public int getDataSize() {
+        return 4;
+    }
+
+    @Override
     public String printInform() {
         return String.valueOf(value);
     }

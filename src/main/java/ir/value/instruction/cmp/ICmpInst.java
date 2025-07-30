@@ -1,5 +1,8 @@
 package ir.value.instruction.cmp;
 
+import asm.*;
+import asm.identity.AsmOpcode;
+import ir.identity.Compare;
 import ir.identity.Opcode;
 import ir.value.BasicBlock;
 import ir.value.Value;

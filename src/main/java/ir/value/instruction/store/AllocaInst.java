@@ -1,5 +1,8 @@
 package ir.value.instruction.store;
 
+import asm.*;
+import asm.identity.AsmOpcode;
+import asm.identity.Register;
 import ir.identity.Opcode;
 import ir.type.ArrayType;
 import ir.type.LLVMType;
@@ -56,6 +59,29 @@ public class AllocaInst extends UnaryInstruction {
 
     public int getAlignment() {
         return alignment;
+    }
+
+    //alloc在当前编译器中只会出现在局部数据的定义中,栈空间分配都采用的是整数
+    @Override
+    public MachineInstruction asmGenerate(MachineFunction function, MachineBasicBlock block,MachineInstruction preInstruction) {
+        //获取需要分配内存空间的数组类型
+        ArrayType arrayType=(ArrayType) allocatedType;
+        //获取数组所需要的空间大小，单位是字节
+        int size=arrayType.getElementNums()*arrayType.getElementType().getAlignment();
+        //分配栈空间，address应当指向分配给数组的栈空间的首地址
+        VirtualRegister address=new VirtualRegister(function.getVirRegister(),0,AsmGenerate.pool.get(Register.fp),size,this);
+        address.isAllocAddress=true;
+        address.needAdjustAddress=true;
+        //将虚拟寄存器当作当前value的虚拟寄存器
+        setVirtualRegister(address);
+        AsmGenerate.ssaMap.put(this,address);
+        function.allocSize+=size;
+        return null;
+    }
+
+    @Override
+    public int getDataSize() {
+        return ((ArrayType)allocatedType).getDataSize();
     }
 
     @Override

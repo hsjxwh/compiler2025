@@ -82,13 +82,9 @@ public class User extends Value {
                 System.arraycopy(operands,0,uses,0,size-4);
             }
             operands=uses;
-            operands[numberUseOperate++]=useBlock;
-            operands[numberUseOperate++]=useValue;
         }
-        else{
-            operands[numberUseOperate++]=useBlock;
-            operands[numberUseOperate++]=useValue;
-        }
+        operands[numberUseOperate++]=useBlock;
+        operands[numberUseOperate++]=useValue;
     }
 
     //初始化某个位置的操作数

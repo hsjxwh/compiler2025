@@ -29,6 +29,7 @@ public class ArrayType extends LLVMType{
                     !containedType.isFunctionTyType();
     }
 
+    //整数数组所占用字节的大小
     public int getDataSize() {
         if(dataSize==0){
             if(containedType instanceof ArrayType arrayType){

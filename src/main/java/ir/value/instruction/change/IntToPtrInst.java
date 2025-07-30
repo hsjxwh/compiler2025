@@ -1,9 +1,13 @@
 package ir.value.instruction.change;
 
+import asm.*;
+import asm.identity.AsmOpcode;
 import ir.identity.Opcode;
 import ir.type.LLVMType;
 import ir.value.BasicBlock;
 import ir.value.Value;
+import ir.value.constant.ConstantFloat;
+import ir.value.constant.ConstantInt;
 import ir.value.instruction.Instruction;
 //整型转指针
 public class IntToPtrInst extends CastInst{

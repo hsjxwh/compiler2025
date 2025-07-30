@@ -1,5 +1,9 @@
 package ir.value.instruction.terminator;
 
+import asm.*;
+import asm.identity.AsmOpcode;
+import asm.identity.Register;
+import ir.identity.Compare;
 import ir.identity.Opcode;
 import ir.value.BasicBlock;
 import ir.value.Value;
@@ -93,6 +97,43 @@ public class BranchInst extends Instruction {
 
     public void setValue(Value value) {
         this.value = value;
+    }
+
+    @Override
+    public MachineInstruction asmGenerate(MachineFunction function, MachineBasicBlock block, MachineInstruction preInstruction) {
+        //无条件分支
+        MachineInstruction lastInstruction=null;
+        if(numberUseOperate==1){
+            Label label= Tool.getBlockVLabel((BasicBlock) getOperand(0));
+            lastInstruction=new MachineInstruction(block,null, AsmOpcode.j,label);
+            if(preInstruction!=null){
+                preInstruction.setNextInstruction(lastInstruction);
+            }
+            else if(block.getFirstInstruction()==null)
+                block.setFirstInstruction(lastInstruction);
+        }
+        //条件分支
+        else {
+            Value cond=getOperand(0);
+            Operand operand=Tool.getOperand(function,cond);
+            Label trueLabel=Tool.getBlockVLabel((BasicBlock) getOperand(1));
+            Label falseLabel=Tool.getBlockVLabel((BasicBlock) getOperand(2));
+            MachineInstruction jump1;
+            if(cond.getSubClassData()== Compare.FNEQ){
+                jump1=new MachineInstruction(block,null,AsmOpcode.beqz,operand,trueLabel);
+            }
+            else{
+                jump1=new MachineInstruction(block,null,AsmOpcode.bnez,operand,falseLabel);
+            }
+            lastInstruction=new MachineInstruction(block,null,AsmOpcode.j,falseLabel);
+            if(preInstruction!=null){
+                preInstruction.setNextInstruction(jump1);
+            }
+            else if(block.getFirstInstruction()==null)
+                block.setFirstInstruction(jump1);
+            jump1.setNextInstruction(lastInstruction);
+        }
+        return lastInstruction;
     }
 
     @Override

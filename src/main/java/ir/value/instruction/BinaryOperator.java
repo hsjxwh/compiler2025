@@ -1,5 +1,6 @@
 package ir.value.instruction;
 
+import asm.*;
 import ir.identity.Opcode;
 import ir.type.LLVMType;
 import ir.value.BasicBlock;
@@ -37,6 +38,24 @@ public class BinaryOperator extends Instruction{
     }
 
     @Override
+    public MachineInstruction asmGenerate(MachineFunction function, MachineBasicBlock block, MachineInstruction preInstruction) {
+        Value value1=getOperand(0);
+        Value value2=getOperand(1);
+        Operand operand1= asm.Tool.getOperand(function,value1);
+        Operand operand2= asm.Tool.getOperand(function,value2);
+        int registerType=Tool.getRegisterType(type);
+        VirtualRegister res=new VirtualRegister(function.getVirRegister(),registerType,this);
+        setVirtualRegister(res);
+        AsmGenerate.ssaMap.put(this,res);
+        if(Opcode.isFloat(getSubClassId())){
+            return Tool.getFBinaryInstruction(function,block,preInstruction,res,operand1,operand2,getOpcode());
+        }
+        else{
+            return Tool.getIBinaryInstruction(function,block,preInstruction,res,operand1,operand2,getOpcode());
+        }
+    }
+
+    @Override
     public String printInform(){
         Value left=getOperand(0);
         Value right=getOperand(1);
@@ -52,5 +71,10 @@ public class BinaryOperator extends Instruction{
         else {
             return "%"+getName()+" = "+ Opcode.getOperate(getOpcode())+" "+left.getType().printInform()+" "+left.printInform()+", "+right.printInform();
         }
+    }
+
+    @Override
+    public int getDataSize() {
+        return 4;
     }
 }

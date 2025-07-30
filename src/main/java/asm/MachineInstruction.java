@@ -1,0 +1,188 @@
+package asm;
+
+import asm.identity.AsmOpcode;
+import asm.identity.Register;
+
+import java.io.PrintWriter;
+
+//指令类，指令本身是一个user，因为它使用了操作数，即虚拟寄存器VirtualRegister
+public class MachineInstruction extends Operand {
+    MachineBasicBlock parent;
+    //该指令处于当前块中的哪一条指令
+    MachineInstruction preInstruction;
+    MachineInstruction nextInstruction;
+    //由于当前函数的参数揩油直接在第二阶段设置成正确的栈帧，此时needAdjustAtStep为false
+    boolean needAdjustAtStep3=true;
+    //指令类型
+    int opcode;
+    //指令结果的生命周期
+    int life;
+    Use res;
+    Use operand1;
+    Use operand2;
+    int numOperands;
+    //如果是传递函数实参的时候将原来存储在参数寄存器的值保存到栈空间中的指令，则此标志为真
+    public boolean isSavingARegister=false;
+    public MachineInstruction(MachineBasicBlock parent,Operand res,int opcode,Operand operand1,Operand operand2) {
+        this.parent = parent;
+        this.opcode = opcode;
+        if(operand1!=null)
+            this.operand1 = new Use(this,operand1);
+        if(operand2!=null)
+            this.operand2 = new Use(this,operand2);
+        if(res!=null)
+            this.res = new Use(this,res);
+        updateUserList(operand1,this.operand1);
+        updateUserList(operand2,this.operand2);
+        updateUserList(res,this.res);
+        numOperands=2;
+    }
+
+    public MachineInstruction(MachineBasicBlock parent,Operand res,int opcode,Operand operand1) {
+        this.parent = parent;
+        this.opcode = opcode;
+        if(operand1!=null)
+            this.operand1 = new Use(this,operand1);
+        updateUserList(operand1,this.operand1);
+        if(res!=null)
+            this.res = new Use(this,res);
+        updateUserList(res,this.res);
+        numOperands=1;
+    }
+
+    public MachineInstruction(MachineBasicBlock parent,int opcode) {
+        this.parent = parent;
+        this.opcode = opcode;
+        numOperands=0;
+    }
+
+    //仅再阶段1使用，当前节点后面一定没节点
+    public void setNextInstruction(MachineInstruction nextInstruction) {
+        this.nextInstruction = nextInstruction;
+        if(nextInstruction!=null)
+            nextInstruction.preInstruction=this;
+    }
+
+    //往前插入指令
+    public void insertPreInstruction(MachineInstruction instruction) {
+        instruction.nextInstruction=this;
+        instruction.preInstruction=preInstruction;
+        if(preInstruction!=null)
+            preInstruction.setNextInstruction(instruction);
+        this.preInstruction=instruction;
+    }
+
+    //往后插入指令
+    public void insertNextInstruction(MachineInstruction instruction) {
+        instruction.nextInstruction=preInstruction;
+        instruction.preInstruction=this;
+        if(nextInstruction!=null)
+            nextInstruction.insertPreInstruction(instruction);
+        this.nextInstruction=instruction;
+    }
+
+    //更新操作数的使用者链
+    public void updateUserList(Operand operand,Use use){
+        if(operand instanceof VirtualRegister virtualRegister&&use!=null)
+            virtualRegister.addUse(use);
+    }
+
+    public int getOpcode() {
+        return opcode;
+    }
+
+    public void setOpcode(int opcode) {
+        this.opcode = opcode;
+    }
+
+    //修改某个位置的数据
+    public void changeData(VirtualRegister operand,Use use,int position){
+        use.removeUserFromList();
+        Use use1=new Use(this,operand);
+        operand.addUse(use1);
+        switch(position){
+            case Distribute.ValueNeedSpace.res ->{
+                res=use1;
+            }
+            case Distribute.ValueNeedSpace.operand1->{
+                operand1=use1;
+            }
+            case Distribute.ValueNeedSpace.operand2->{
+                operand2=use1;
+            }
+            default -> throw new IllegalArgumentException("汇编指令没有这个位置的数据可以修改");
+        }
+    }
+
+    public boolean isNeedAdjustAtStep3() {
+        return needAdjustAtStep3;
+    }
+
+    public void setNeedAdjustAtStep3(boolean needAdjustAtStep3) {
+        this.needAdjustAtStep3 = needAdjustAtStep3;
+    }
+
+    //从指令链中移除某指令
+    public void removeInstructionFromList(){
+        if(preInstruction!=null)
+            preInstruction.setNextInstruction(nextInstruction);
+        if(nextInstruction!=null)
+            nextInstruction.preInstruction=preInstruction;
+    }
+
+    public String printToFile() {
+        StringBuilder stringBuilder=new StringBuilder();
+        Operand operand1=this.operand1.operand;
+        Operand operand2=this.operand2.operand;
+        Operand res=this.res.operand;
+        stringBuilder.append(AsmOpcode.getOperate(opcode)).append(" ");
+        switch(opcode){
+            //加载/存储运算,寄存器栈空间草子哦
+            case AsmOpcode.sw,AsmOpcode.lw,AsmOpcode.sd,AsmOpcode.ld,AsmOpcode.fsw,AsmOpcode.flw,AsmOpcode.fld,AsmOpcode.fsd:
+                stringBuilder.append(Tool.getRegisterName(operand1)).append(",");
+                stringBuilder.append(((VirtualRegister) operand2).getOffsetAndBaseAdd());
+                break;
+            //寄存器寄存器操作
+                //整数运算操作
+            case AsmOpcode.add,AsmOpcode.addw,AsmOpcode.subw,AsmOpcode.mulw,AsmOpcode.divw,AsmOpcode.remw,AsmOpcode.andw,AsmOpcode.orw,AsmOpcode.xorw,AsmOpcode.sraw,AsmOpcode.srlw,AsmOpcode.sllw,
+                 //浮点数运算操作
+                 AsmOpcode.fadd_s,AsmOpcode.fsub_s,AsmOpcode.fmul_s,AsmOpcode.fdiv_s,AsmOpcode.fsgnjn_s,
+                 //类型转换指令
+                 AsmOpcode.fcvt_s_w,AsmOpcode.fcvt_w_s,
+                 //浮点移动指令
+                 AsmOpcode.fmv_s_x,AsmOpcode.fmv_s,
+                 //整数移动
+                 AsmOpcode.mv,
+                 //整数比较
+                 AsmOpcode.sle,AsmOpcode.slt,AsmOpcode.sge,AsmOpcode.sgt,AsmOpcode.seq,AsmOpcode.sne,
+                 //浮点比较
+                 AsmOpcode.flt_s,AsmOpcode.fle_s,AsmOpcode.feq_s
+                 :
+                stringBuilder.append(Tool.getRegisterName(res)).append(",");
+                stringBuilder.append(Tool.getRegisterName(operand1)).append(",");
+                stringBuilder.append(Tool.getRegisterName(operand2));
+                break;
+            //整数寄存器立即数操作
+            case AsmOpcode.addi,AsmOpcode.addiw,AsmOpcode.slliw,AsmOpcode.srliw,AsmOpcode.sraiw:
+                stringBuilder.append(Tool.getRegisterName(res)).append(",");
+                stringBuilder.append(Tool.getRegisterName(operand1)).append(",");
+                stringBuilder.append(((Imm)operand2).iValue);
+                break;
+            //函数调用,无条件跳转,加载地址，条件跳转
+            case AsmOpcode.call,AsmOpcode.j,AsmOpcode.la,AsmOpcode.beqz,AsmOpcode.bnez:
+                stringBuilder.append(((Label)operand1).name);
+                break;
+            case AsmOpcode.li:
+                stringBuilder.append(Tool.getRegisterName(operand1)).append(",");
+                stringBuilder.append(((Imm)operand2).iValue);
+                break;
+            case AsmOpcode.ret:
+                break;
+            default:
+                throw new IllegalArgumentException("没有这个指令操作码"+opcode);
+        }
+        return stringBuilder.toString();
+    }
+}
+
+

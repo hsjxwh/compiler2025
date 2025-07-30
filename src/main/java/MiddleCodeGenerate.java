@@ -170,8 +170,11 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             String name=ident.getName();
             Constant constant;
             if(ident.isArray()){
-                if(Tool.getGroupSize(ident.getDimensionList(),-1)>100&&ident.isAllZero()){
-                    ident.setAddress(new GlobalVariable(module,type,ident.isFinal(),null,name));
+                int size=Tool.getGroupSize(ident.getDimensionList(),-1);
+                if(size>100&&ident.isAllZero()){
+                    GlobalVariable globalVariable=new GlobalVariable(module,type,ident.isFinal(),null,name);
+                    ident.setAddress(globalVariable);
+                    globalVariable.elementCount=size;
                     continue;
                 }
                 constant=getConstArray((ArrayType) type,ident.getValues(),ident.getDimensionList());
@@ -556,8 +559,8 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //当只有一个前驱的时候，需要判断一下里面有没有指令，
         if(nextBlock!=null&&!nextBlock.hasNPredecessorsOrMore(2)){
             //有可能是一个没有指令空快，只是需要吧它消除，并将指向它的块的终结跳转指令消除
-            //没有指令说明是个空快且只有一个前驱，那么直接移除
-            if(nextBlock.head==null){
+            //没有指令说明是个空快且只有一个前驱，那么直接移除，由于赋值的时候如果表达式都是常量会自动计算结果，不会生成指令，因此还要考虑这种情况
+            if(nextBlock.head==null&&!nextBlock.hasAssign){
                 BasicBlock predecessor=nextBlock.getSinglePredecessor();
                 if(predecessor!=null){
                     predecessor.removeInstruction(predecessor.getTerminator());
@@ -1523,6 +1526,8 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         else{
             irBuilder.createStore(value,left);
         }
+        if(!block.hasAssign)
+            block.hasAssign=true;
         return null;
     }
 
@@ -1785,8 +1790,10 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
     public Value visitFunctionCall(CompilerParser.FunctionCallContext ctx,String initialName) {
         String functionName=ctx.IDENT().getText();
         Function callFunction=module.getFunction(functionName);
-        if(callFunction==null)
+        if(callFunction==null){
             callFunction=initLibFunction(functionName);
+            module.addLibFunction(functionName);
+        }
         FunctionTb functionTb=symbolTable.getFunction(functionName);
         Instruction instruction;
         if(ctx.funcRParams()==null){
@@ -1844,7 +1851,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         }
         else{
             int size=exps.size();
-            SmallVector<Value> args=new SmallVector<>(1);
+            SmallVector<Value> args=new SmallVector<>(size);
             for(int i=0;i<size;i++){
                 Value value=visitExp(exps.get(i),null,true);
                 Ident arg=argsTb.get(i);

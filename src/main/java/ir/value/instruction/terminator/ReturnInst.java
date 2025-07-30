@@ -1,11 +1,13 @@
 package ir.value.instruction.terminator;
 
+import asm.*;
+import asm.identity.AsmOpcode;
+import asm.identity.Register;
 import ir.LLVMContext;
 import ir.identity.Opcode;
 import ir.value.BasicBlock;
 import ir.value.Value;
 import ir.value.instruction.Instruction;
-import ir.value.instruction.PHINode;
 
 //返回值指令
 //指令本神不产生值，是一条终止指令
@@ -47,6 +49,26 @@ public class ReturnInst extends Instruction {
 
     public static ReturnInst create(LLVMContext context,Value retV,Instruction insertBefore) {
         return new ReturnInst(context,retV,insertBefore);
+    }
+
+    //此时需要把sp，fp还有ra都复原
+    @Override
+    public MachineInstruction asmGenerate(MachineFunction function, MachineBasicBlock block, MachineInstruction preInstruction) {
+        //返回值存储到a0/fa0指令在分配寄存器的时候处理生成，因为需要根据值在寄存器还是栈空间，还是一个立即数来操作
+        PhysicRegister sp=AsmGenerate.pool.get(Register.sp);
+        MachineInstruction restoreFp=new MachineInstruction(block,null,AsmOpcode.ld,AsmGenerate.pool.get(Register.fp),new VirtualRegister(function.getVirRegister(),0,sp,-16,null));
+        MachineInstruction restoreRa=new MachineInstruction(block,null,AsmOpcode.ld,AsmGenerate.pool.get(Register.ra),new VirtualRegister(function.getVirRegister(),0,sp,-8,null));
+        MachineInstruction restoreSp=new MachineInstruction(block,sp,AsmOpcode.addi,sp,null);
+        MachineInstruction ret=new MachineInstruction(block,AsmOpcode.ret);
+        if(preInstruction!=null)
+            preInstruction.setNextInstruction(restoreFp);
+        else if(block.getFirstInstruction()==null)
+            block.setFirstInstruction(restoreFp);
+        restoreFp.setNextInstruction(restoreRa);
+        function.setRestoreFp(restoreFp);
+        restoreRa.setNextInstruction(restoreSp);
+        restoreSp.setNextInstruction(ret);
+        return ret;
     }
 
     @Override

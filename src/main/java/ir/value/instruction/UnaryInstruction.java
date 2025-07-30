@@ -1,5 +1,8 @@
 package ir.value.instruction;
 
+import asm.*;
+import asm.identity.AsmOpcode;
+import asm.identity.Register;
 import ir.identity.Opcode;
 import ir.type.LLVMType;
 import ir.value.BasicBlock;
@@ -61,6 +64,48 @@ public class UnaryInstruction extends Instruction{
     }
 
     @Override
+    public MachineInstruction asmGenerate(MachineFunction function, MachineBasicBlock block, MachineInstruction preInstruction) {
+        int registerType=asm.Tool.getRegisterType(type);
+        VirtualRegister res=new VirtualRegister(function.getVirRegister(),registerType,this);
+        Value value=getOperand(0);
+        Operand operand=asm.Tool.getOperand(function,value);
+        VirtualRegister immRegister=new VirtualRegister(function.getVirRegister(),registerType,this);
+        MachineInstruction instruction;
+        switch (getOpcode()){
+            case Opcode.FNeg :
+                if(operand instanceof Imm imm){
+                    MachineInstruction inst=asm.Tool.loadImmToRegister(function,block,imm,immRegister,preInstruction,true);
+                    if(preInstruction!=null)
+                        preInstruction.setNextInstruction(inst);
+                    else
+                        block.setFirstInstruction(inst);
+                    preInstruction=inst;
+                    operand=immRegister;
+                }
+                instruction=new MachineInstruction(block,res, AsmOpcode.fsgnjn_s,operand,operand);
+                if(preInstruction!=null)
+                    preInstruction.setNextInstruction(instruction);
+                else
+                    block.setFirstInstruction(instruction);
+                break;
+            case Opcode.Neg :
+                instruction=asm.Tool.getIBinaryInstruction(function,block,preInstruction,res,AsmGenerate.pool.get(Register.zero),operand,Opcode.Sub );
+                break;
+            case Opcode.Not:
+                instruction=asm.Tool.getIBinaryInstruction(function,block,preInstruction,res,operand,ImmPool.getImm(-1),Opcode.Xor);
+                break;
+            default:
+                throw new ArithmeticException("一元操作数没有操作码"+getOpcode());
+        }
+        return instruction;
+    }
+
+    @Override
+    public int getDataSize() {
+        return 4;
+    }
+
+    @Override
     public String printInform() {
         StringBuilder sb=new StringBuilder();
         sb.append("%").append(name).append(" = ");
@@ -88,4 +133,6 @@ public class UnaryInstruction extends Instruction{
         }
         return sb.toString();
     }
+
+
 }

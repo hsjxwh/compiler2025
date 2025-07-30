@@ -12,7 +12,6 @@ import org.antlr.v4.runtime.Lexer;
 import org.antlr.v4.runtime.tree.ParseTree;
 import table.SymbolTable;
 import java.io.*;
-import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -20,7 +19,7 @@ import java.nio.file.Paths;
 public class Compiler {
     public static void main(String[] args) {
 //        try {
-//            String filePath="E:\\compiler\\测试用例\\2025\\functional\\functional_recover\\functional\\00_main.sy";
+//            String filePath="E:\\ideaTry\\Compiler2025-gogogo\\src\\main\\java\\test\\aaa.html";
 //            Path path = Paths.get(filePath);
 //            InputStream inputStream= Files.newInputStream(path);
 //            CharStream charStream = CharStreams.fromStream(inputStream);
@@ -38,6 +37,7 @@ public class Compiler {
 //            GlobalStore.irBuilder=irBuilder;
 //            MiddleCodeGenerate middleCodeGenerate=new MiddleCodeGenerate(module,llvmContext,irBuilder,symbolTable,16);
 //            middleCodeGenerate.visit(tree);
+//            module.printInform();
 //            Path outPath= Paths.get("E:\\ideaTry\\Compiler2025-gogogo\\src\\main\\java\\test.txt");
 //            RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
 //            riscVAssemblyCode.asmGenerate(false);
@@ -94,6 +94,8 @@ public class Compiler {
             commonTokenStream=null;
             parser=null;
             tree=null;
+            RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
+            riscVAssemblyCode.asmGenerate(optimize);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

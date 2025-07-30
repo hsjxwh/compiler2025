@@ -16,6 +16,7 @@ public class ConstArray extends ConstantAggregate{
 //    }
 
     //返回数组占用的总字节数
+    @Override
     public int getDataSize(){
         return ((ArrayType)getType()).getDataSize();
     }

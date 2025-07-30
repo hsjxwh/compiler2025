@@ -75,20 +75,20 @@ public class ConstantExpr extends Constant {
 //        }
 //        LLVMType reducedType=onlyIfReduced?type:null;
 //        switch (getOpcode()){
-//            case Opcode.Trunc:
-//            case Opcode.ZExt:
-//            case Opcode.SExt:
-//            case Opcode.IntToFP:
-//            case Opcode.FPTrunc:
-//            case Opcode.FPToInt:
+//            case AsmOpcode.Trunc:
+//            case AsmOpcode.ZExt:
+//            case AsmOpcode.SExt:
+//            case AsmOpcode.IntToFP:
+//            case AsmOpcode.FPTrunc:
+//            case AsmOpcode.FPToInt:
 //                return getCast(getOpcode(),operands.getElement(0),type,onlyIfReduced);
-//            case Opcode.GetElementPtr:
+//            case AsmOpcode.GetElementPtr:
 //                //类型检查，如果没有提供新的源类型，那么源类型就不改变，此时其基指针类型和原类型应该是相等的
 //                if(sourceType==null&&operands.getElement(0).getType()!=getOperand(0).getType())
 //                    throw new IllegalArgumentException("创建新的");
 //                return getGetElementPtr(sourceType!=null?sourceType:);
-//            case Opcode.ICmp:
-//            case Opcode.FCmp:
+//            case AsmOpcode.ICmp:
+//            case AsmOpcode.FCmp:
 //                return getCompare(?);
 //            default:
 //                if(numberUseOperate!=2)

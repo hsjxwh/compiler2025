@@ -1,5 +1,7 @@
 package ir.value.instruction.cmp;
 
+import asm.*;
+import asm.identity.AsmOpcode;
 import ir.identity.Compare;
 import ir.identity.Opcode;
 import ir.type.LLVMType;
@@ -68,5 +70,63 @@ public class CmpInst extends Instruction {
         else{
             return "%"+getName()+" = "+Opcode.getOperate(getOpcode())+" "+ Compare.getOperate(getSubClassData())+" "+left.getType().printInform()+" "+left.printInform()+", "+right.printInform();
         }
+    }
+
+    @Override
+    public MachineInstruction asmGenerate(MachineFunction function, MachineBasicBlock block,MachineInstruction preInstruction) {
+        //获取操作数
+        Value value1=getOperand(0);
+        Value value2=getOperand(1);
+        Operand operand1= Tool.getOperand(function,value1);
+        Operand operand2=Tool.getOperand(function,value2);
+        VirtualRegister storeOperand1=null;
+        VirtualRegister storeOperand2=null;
+        MachineInstruction loadOperand1=null;
+        MachineInstruction loadOperand2=null;
+        //操作数寄存器类型
+        int registerType=Compare.isFComp(subClassData)?1:0;
+        //比较结果一定是整数
+        VirtualRegister res=new VirtualRegister(function.getVirRegister(), 0,this);
+        //经存放结果的寄存器作为当前指令的虚拟寄存器
+        setVirtualRegister(res);
+        AsmGenerate.ssaMap.put(this,res);
+        boolean operand1UseTempRegister=false;
+        //如果操作数是立即数，需要将立即数加载到寄存器当中
+        if(operand1 instanceof Imm imm){
+            storeOperand1=new VirtualRegister(function.getVirRegister(),registerType,value1);
+            //整数寄存器只设置了一个专用用来栈空间，因此整数只有一个操作数能用专门的临时寄存器t6
+            loadOperand1=Tool.loadImmToRegister(function,block,imm,storeOperand1,preInstruction,true);
+            operand1UseTempRegister=true;
+            preInstruction=loadOperand1;
+            operand1=storeOperand1;
+        }
+        if(operand2 instanceof Imm imm){
+            storeOperand2=new VirtualRegister(function.getVirRegister(),registerType,value2);
+            if(getOpcode()==Opcode.FCmp||!operand1UseTempRegister)
+                loadOperand2=Tool.loadImmToRegister(function,block,imm,storeOperand2,preInstruction,true);
+            else
+                loadOperand2=Tool.loadImmToRegister(function,block,imm,storeOperand2,preInstruction,false);
+            preInstruction=loadOperand2;
+            operand2=storeOperand2;
+        }
+        //比较指令
+        MachineInstruction instruction;
+        if(registerType==0){
+            instruction=Tool.getICmpInstruction(block,res,operand1,operand2,subClassData);
+        }
+        else{
+            instruction=Tool.getFCmpInstruction(block,res,operand1,operand2,subClassData);
+        }
+        if(preInstruction!=null){
+            preInstruction.setNextInstruction(instruction);
+        }
+        else if(block.getFirstInstruction()==null)
+            block.setFirstInstruction(instruction);
+        return instruction;
+    }
+
+    @Override
+    public int getDataSize() {
+        return 4;
     }
 }

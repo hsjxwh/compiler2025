@@ -34,6 +34,11 @@ public final class ConstantInt extends Constant{
         return new ConstantInt(type,1);
     }
 
+    @Override
+    public int getDataSize() {
+        return 4;
+    }
+
     public int getValue() {
         return value;
     }

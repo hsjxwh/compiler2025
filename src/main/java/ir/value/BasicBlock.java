@@ -1,5 +1,7 @@
 package ir.value;
 
+import asm.Label;
+import asm.MachineBasicBlock;
 import ir.IRBuilder;
 import ir.SmallVector;
 import ir.LLVMContext;
@@ -41,7 +43,10 @@ public final class BasicBlock extends Value {
     Instruction terminator=null;
     //当前基本块的ssa映射，左边是标识符的名字，右边是当前ssa版本值
     HashMap<String, Value> currentBlock=new HashMap<>();
-
+    //本是否有过赋值，由于常量计算的时候会自动计算结果更改ssa的映射表而不生成计算指令，因此需要有一个标志
+    public boolean hasAssign=false;
+    Label label=null;
+    MachineBasicBlock machineBasicBlock=null;
 
     public BasicBlock(LLVMContext context, String name, Function parent, BasicBlock insertBefore) {
         super(context.getLabelType(), ValueType.BasicBlockVal);
@@ -400,6 +405,33 @@ public final class BasicBlock extends Value {
 
     public Value getSSA(String name) {
         return currentBlock.get(name);
+    }
+
+    public Label getLabel() {
+        return label;
+    }
+
+    public void setLabel(Label label) {
+        this.label = label;
+    }
+
+    public MachineBasicBlock getMachineBasicBlock() {
+        return machineBasicBlock;
+    }
+
+    public void setMachineBasicBlock(MachineBasicBlock machineBasicBlock) {
+        this.machineBasicBlock = machineBasicBlock;
+    }
+
+    //遍历块链，找出ssa在最后一个使用块前经过了多少个块
+    public int traverseFindAllBlock(BasicBlock block){
+        BasicBlock basicBlock=this;
+        int num=1;
+        while(basicBlock!=block){
+            num++;
+            basicBlock=basicBlock.nextBlock;
+        }
+        return num;
     }
 
     @Override

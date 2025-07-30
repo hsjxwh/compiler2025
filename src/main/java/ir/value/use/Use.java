@@ -35,6 +35,16 @@ public class Use{
 
 
     public void removeFromList(){
+        if(parent.getUsedHead()==this&&parent.getUsedTail()==this){
+            parent.setUsedHead(null);
+            parent.setUsedTail(null);
+        }
+        else if(parent.getUsedTail()==this){
+            parent.setUsedTail(preUse);
+        }
+        else if(parent.getUsedHead()==this){
+            parent.setUsedHead(nextUse);
+        }
         if(preUse!=null)
             preUse.nextUse=nextUse;
         if(nextUse!=null)

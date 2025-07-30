@@ -1,5 +1,8 @@
 package ir.value.instruction;
 
+import asm.*;
+import asm.identity.AsmOpcode;
+import asm.identity.Register;
 import ir.SmallVector;
 import ir.identity.Opcode;
 import ir.type.ArrayType;
@@ -7,8 +10,8 @@ import ir.type.LLVMType;
 import ir.type.PointerType;
 import ir.value.BasicBlock;
 import ir.value.Value;
-import ir.value.function.Argument;
-import ir.value.instruction.store.LoadInst;
+import ir.value.constant.ConstantInt;
+import ir.value.constant.GlobalVariable;
 
 //GEP类型指令，计算一个内存地址，此GEP类型指令在函数体内，动态计算地址，索引可以是变量
 public class GetElementPtrInst extends Instruction{
@@ -51,7 +54,7 @@ public class GetElementPtrInst extends Instruction{
     }
 
 //    GetElementPtrInst( Value value, SmallVector<Value> vector, String name, BasicBlock block){
-//        super(getGEPReturnType(value),Opcode.GetElementPtr,vector.getSize(),block);
+//        super(getGEPReturnType(value),AsmOpcode.GetElementPtr,vector.getSize(),block);
 //        sourceType=((PointerType)value.getType()).getPointType();
 //        targetType=getIndexedType(type, vector);
 //        init(value,vector,name);
@@ -114,13 +117,77 @@ public class GetElementPtrInst extends Instruction{
         return new GetElementPtrInst(type,ptr,vector,name,insertAtEnd,needReduceDimension,isArg);
     }
 
-
     public LLVMType getSourceType() {
         return sourceType;
     }
 
     public LLVMType getTargetType() {
         return targetType;
+    }
+
+    @Override
+    public MachineInstruction asmGenerate(MachineFunction function, MachineBasicBlock block, MachineInstruction preInstruction) {
+        //gep指令永远返回的是一个地址,由于用途一般是
+        //  （1）取值，会用load指令得到地址对应的值，因此整个地址只是临时的
+        //  （2）参数，会将地址结果存到参数寄存器或者指定栈空间，因此整个地址临时
+        //  （3）赋值运算的左右之值，需要注意是赋值表达式左值的时候，地址不能是临时的，因为它的右边也可能需要获取一个gep指令得到的地址对应的值
+        //基址
+        Value address=getOperand(0);
+        //内容是提供的地址空间的基址
+        VirtualRegister storeAddressRegister;
+        //可能是一个全局标识符标签
+        if(address instanceof GlobalVariable getGlobalVariable){
+            storeAddressRegister=new VirtualRegister(function.getVirRegister(),0,address);
+            preInstruction=asm.Tool.loadGlobalAddress(block,getGlobalVariable,storeAddressRegister,preInstruction);
+        }
+        //否则可能是alloc分配的地址空间的基址，或者另外一条gep指令的结果
+        else{
+            //获取alloc分配空间的基址，偏移量为0，新建是为了防止修改原来alloc分配的地址的基址，会序会根据
+            storeAddressRegister=new VirtualRegister(function.getVirRegister(),0,address.getVirtualRegister(),0,address);
+        }
+        int offset=0;
+        //当前索引对应的数组维度的子元素类型
+        LLVMType indexType=sourceType instanceof ArrayType arrayType?arrayType.getContainedType():sourceType;
+        //索引要么是一个整数立即数，要么是一条指令的计算结果
+        for(int i=1;i<numberUseOperate;i++){
+            Value indexV=getOperand(i);
+            //索引
+            int index=0;
+            if(indexV instanceof ConstantInt constantInt){
+                index=constantInt.getValue();
+                if(indexType instanceof ArrayType arrayType){
+                    offset+=arrayType.getSmallestElementSize()*index;
+                    indexType=arrayType.getContainedType();
+                }
+                else{
+                    offset+=index*4;
+                }
+            }
+            //否则是ssa值或者一条指令的结果
+            else{
+                //获取结果值
+                Operand operand=asm.Tool.getOperand(function,indexV);
+                MachineInstruction updateAddress=new MachineInstruction(block,storeAddressRegister,AsmOpcode.add,storeAddressRegister,operand);
+                if(preInstruction!=null)
+                    preInstruction.setNextInstruction(updateAddress);
+                else
+                    block.setFirstInstruction(updateAddress);
+                preInstruction=updateAddress;
+            }
+            if(indexType instanceof ArrayType arrayType){
+                indexType=arrayType.getContainedType();
+            }
+        }
+        if(offset!=0){
+            preInstruction= Tool.getI64AddInstruction(function,block,preInstruction,storeAddressRegister,storeAddressRegister,ImmPool.getImm(offset));
+        }
+        setVirtualRegister(storeAddressRegister);
+        return preInstruction;
+    }
+
+    @Override
+    public int getDataSize() {
+        return 8;
     }
 
     @Override

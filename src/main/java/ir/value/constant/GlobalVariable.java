@@ -1,5 +1,6 @@
 package ir.value.constant;
 
+import asm.Label;
 import ir.Module;
 import ir.identity.Linkage;
 import ir.identity.ValueType;
@@ -13,6 +14,8 @@ public class GlobalVariable extends GlobalValue{
     //对齐方式
     private int alignment;
     String section;
+    public int elementCount=0;
+    Label label;
 
     //默认插入到模块全局变/常量队列末尾
     public GlobalVariable(Module module,LLVMType type,boolean constant,Constant initial,String name) {
@@ -65,6 +68,14 @@ public class GlobalVariable extends GlobalValue{
 
     public int getAlignment() {
         return alignment;
+    }
+
+    public Label getLabel() {
+        return label;
+    }
+
+    public void setLabel(Label label) {
+        this.label = label;
     }
 
     @Override

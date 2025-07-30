@@ -1,9 +1,9 @@
 package ir.value.function;
 
+import asm.Label;
 import ir.Module;
 import ir.identity.ValueType;
-import ir.type.FunctionType;
-import ir.type.LLVMType;
+import ir.type.*;
 import ir.value.BasicBlock;
 import ir.identity.Linkage;
 import ir.value.constant.GlobalValue;
@@ -12,6 +12,7 @@ import table.FunctionTb;
 import table.Ident;
 import tool.MyFunctionInterface;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -30,6 +31,7 @@ public class Function extends GlobalValue {
     Map<String,Integer> varCounter=new HashMap<>();
     //不可变形参列表参数名字
     private ArrayList<String> arguments;
+    ArrayList<Argument> args;
     int numArgs;
     //链接类型
     int linkage;
@@ -45,6 +47,7 @@ public class Function extends GlobalValue {
     boolean isLeaf=false;
     //函数是否有使用全局变量
     boolean useGlobalVar=false;
+    Label label;
 
     public Function(FunctionType functionType, Module parent, int linkage, String name, boolean isLibFunction,boolean useGlobalIdent,boolean isLeaf) {
         super(functionType, ValueType.FunctionVal,0, Linkage.ExternalLinkage,name);
@@ -69,6 +72,9 @@ public class Function extends GlobalValue {
         if(numArgs>0){
             arguments=new ArrayList<>();
             Function function=this;
+            ArrayDeque<Argument> argUseStack=new ArrayDeque<>();
+            int iRegisterNum=0;
+            int fRegisterNum=0;
             if(!isLibFunction){
                 FunctionTb funcTb = symbolTable.getFunction(function.getName());
                 ArrayList<Ident> parameters=funcTb.getParams();
@@ -77,6 +83,8 @@ public class Function extends GlobalValue {
                     String name=ident.getName();
                     arguments.add(getName(name));
                     Argument argument=new Argument(type,arguments.getLast(),function,index);
+                    argument.setArg(true);
+                    args.add(argument);
                     block.addSSA(name,argument);
                     return false;
                 }));
@@ -86,9 +94,33 @@ public class Function extends GlobalValue {
                     String name="arg"+index;
                     arguments.add(getName(name));
                     Argument arg=new Argument(type,arguments.getLast(),function,index);
+                    args.add(arg);
+                    arg.setArg(true);
                     block.addSSA(name,arg);
                     return false;
                 }));
+            //确定参数使用的是栈空间的话，看他是哪一个栈空间的值
+            int useStackSpaceIndex=0;
+            for(Argument arg:args){
+                if(arg.type instanceof PointerType||arg.type instanceof ArrayType||arg.type instanceof IntegerType){
+                    if(iRegisterNum>8){
+                        argUseStack.push(arg);
+                    }
+                    else
+                        iRegisterNum++;
+                }
+                else{
+                    if(fRegisterNum>8){
+                        argUseStack.push(arg);
+                    }
+                    else
+                        fRegisterNum++;
+                }
+            }
+            while(!argUseStack.isEmpty()){
+                Argument arg=argUseStack.pop();
+                arg.setIndex(useStackSpaceIndex++);
+            }
         }
     }
 
@@ -136,7 +168,7 @@ public class Function extends GlobalValue {
         block.preBlock=target.preBlock;
         block.nextBlock=target;
         //更新基本块物理链表的头节点
-        if(target.preBlock==null){
+        if(target.preBlock==null||head==tail){
             head=block;
         }
         //更新target的前一个块的nextBlock
@@ -151,6 +183,12 @@ public class Function extends GlobalValue {
         if(tail == null) {
             tail=block;
             head=block;
+        }
+        else if(head==tail){
+            tail.nextBlock=block;
+            head.preBlock=null;
+            tail=block;
+            tail.preBlock=head;
         }
         else {
             block.preBlock=tail;
@@ -205,6 +243,30 @@ public class Function extends GlobalValue {
     //是否时叶子函数
     public boolean isLeaf() {
         return isLeaf;
+    }
+
+    public int getNumArgs() {
+        return numArgs;
+    }
+
+    public BasicBlock getHead() {
+        return head;
+    }
+
+    public BasicBlock getTail() {
+        return tail;
+    }
+
+    public Label getLabel() {
+        return label;
+    }
+
+    public void setLabel(Label label) {
+        this.label = label;
+    }
+
+    public LLVMType getReturnType() {
+        return returnType;
     }
 
     @Override

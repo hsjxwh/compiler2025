@@ -1,5 +1,8 @@
 package ir.value.instruction;
 
+import asm.MachineBasicBlock;
+import asm.MachineFunction;
+import asm.MachineInstruction;
 import ir.identity.Opcode;
 import ir.identity.ValueType;
 import ir.type.LLVMType;
@@ -110,6 +113,8 @@ public abstract class Instruction extends User {
         nextInstruction = null;
         parent=null;
     }
+
+    public abstract MachineInstruction asmGenerate(MachineFunction function, MachineBasicBlock block,MachineInstruction preInstruction);
 
     public int getOpcode(){
         return getSubClassId()-ValueType.InstructionVal;

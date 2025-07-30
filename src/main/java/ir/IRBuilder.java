@@ -4,7 +4,6 @@ import ir.identity.Compare;
 import ir.identity.Opcode;
 import ir.type.FunctionType;
 import ir.type.LLVMType;
-import ir.type.PointerType;
 import ir.value.BasicBlock;
 import ir.value.function.Function;
 import ir.value.instruction.*;
@@ -16,9 +15,6 @@ import ir.value.instruction.store.LoadInst;
 import ir.value.instruction.store.StoreInst;
 import ir.value.instruction.terminator.BranchInst;
 import ir.value.instruction.terminator.ReturnInst;
-import ir.value.instruction.terminator.UnreachableInst;
-
-import java.util.Vector;
 
 public class IRBuilder {
     LLVMContext llvmContext;
@@ -394,29 +390,6 @@ public class IRBuilder {
         return ReturnInst.create(llvmContext,block);
     }
 
-    //无法到达指令
-    public Instruction createUnreachable() {
-        if(instruction!=null)
-            return UnreachableInst.create(llvmContext,instruction);
-        else
-            return UnreachableInst.create(llvmContext,block);
-    }
-
-    //不改变位模式的类型转换
-    public Value createBitCast(LLVMType type,Value value,String name) {
-        if(instruction!=null)
-            return CastInst.create(value,type,Opcode.BitCast,name,instruction);
-        else
-            return CastInst.create(value,type,Opcode.BitCast,name,block);
-    }
-
-    //浮点扩展
-    public Value createFPEx(LLVMType type,Value value,String name) {
-        if(instruction!=null)
-            return CastInst.create(value,type,Opcode.FPExt,name,instruction);
-        else
-            return CastInst.create(value,type,Opcode.FPExt,name,block);
-    }
 
     //浮点->整数
     public Instruction createFPToSI(LLVMType type,Value value,String name) {
@@ -426,21 +399,13 @@ public class IRBuilder {
             return CastInst.create(value,type,Opcode.FPToInt,name,block);
     }
 
-    //浮点截断
-    public Value createFPTrunc(LLVMType type,Value value,String name) {
-        if(instruction!=null)
-            return CastInst.create(value,type,Opcode.FPTrunc,name,instruction);
-        else
-            return CastInst.create(value,type,Opcode.FPTrunc,name,block);
-    }
-
-    //整数->指针
-    public Value createIntToPtr(LLVMType type,Value value,String name) {
-        if(instruction!=null)
-            return CastInst.create(value,type,Opcode.IntToPtr,name,instruction);
-        else
-            return CastInst.create(value,type,Opcode.IntToPtr,name,block);
-    }
+//    //整数->指针
+//    public Value createIntToPtr(LLVMType type,Value value,String name) {
+//        if(instruction!=null)
+//            return CastInst.create(value,type,AsmOpcode.IntToPtr,name,instruction);
+//        else
+//            return CastInst.create(value,type,AsmOpcode.IntToPtr,name,block);
+//    }
 
     //整数->浮点
     public Instruction createIToFP(LLVMType type,Value value,String name) {
@@ -450,37 +415,11 @@ public class IRBuilder {
             return CastInst.create(value,type,Opcode.IntToFP,name,block);
     }
 
-    //指针->整数
-    public Value createPtrToInt(LLVMType type,Value value,String name) {
-        if(instruction!=null)
-            return CastInst.create(value,type,Opcode.PtrToInt,name,instruction);
-        else
-            return CastInst.create(value,type,Opcode.PtrToInt,name,block);
-    }
-
-    //整数扩展,高位补符号位
-    public Value createSExt(LLVMType type,Value value,String name) {
-        if(instruction!=null)
-            return CastInst.create(value,type,Opcode.SExt,name,instruction);
-        else
-            return CastInst.create(value,type,Opcode.SExt,name,block);
-    }
-
-    //整数截断
-    public Value createTrunc(LLVMType type,Value value,String name) {
-        if(instruction!=null)
-            return CastInst.create(value,type,Opcode.Trunc,name,instruction);
-        else
-            return CastInst.create(value,type,Opcode.Trunc,name,block);
-    }
-
-    //整数扩展，高位补零
-    public Value createZExt(LLVMType type,Value value,String name) {
-        if(instruction!=null)
-            return CastInst.create(value,type,Opcode.ZExt,name,instruction);
-        else
-            return CastInst.create(value,type,Opcode.ZExt,name,block);
-    }
-
-
+//    //指针->整数
+//    public Value createPtrToInt(LLVMType type,Value value,String name) {
+//        if(instruction!=null)
+//            return CastInst.create(value,type,AsmOpcode.PtrToInt,name,instruction);
+//        else
+//            return CastInst.create(value,type,AsmOpcode.PtrToInt,name,block);
+//    }
 }
