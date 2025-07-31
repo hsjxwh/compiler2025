@@ -55,7 +55,7 @@ public class Tool {
     public static Label getBlockVLabel(BasicBlock block){
         Label label=block.getLabel();
         if(label==null){
-            label=new Label(".L"+block.getName());
+            label=new Label(".L"+block.getName()+"_"+block.getParent().getName());
             block.setLabel(label);
         }
         return label;

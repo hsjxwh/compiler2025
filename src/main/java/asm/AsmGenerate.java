@@ -46,7 +46,7 @@ public class AsmGenerate {
         MachineBasicBlock preBlock=null;
         MachineInstruction preInstruction=null;
         while (irBlock != null) {
-            MachineBasicBlock block=new MachineBasicBlock(func,".L"+irBlock.getName());
+            MachineBasicBlock block=new MachineBasicBlock(func,".L"+irBlock.getName()+"_"+funcName);
             irBlock.setMachineBasicBlock(block);
             if(preBlock!=null){
                 preBlock.nextBlock=block;
