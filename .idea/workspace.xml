@@ -6,13 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/Compiler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/Compiler.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/RiscVAssemblyCode.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/RiscVAssemblyCode.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/test.txt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/test.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/Compiler.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/Compiler.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/RiscVAssemblyCode.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/RiscVAssemblyCode.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/MachineFunction.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/MachineFunction.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -160,7 +155,7 @@
       <workItem from="1752920978209" duration="55752000" />
       <workItem from="1753265572534" duration="291895000" />
       <workItem from="1753924333133" duration="4234000" />
-      <workItem from="1753929752378" duration="775000" />
+      <workItem from="1753929752378" duration="1782000" />
     </task>
     <servers />
   </component>

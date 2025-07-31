@@ -4,13 +4,13 @@
 .attribute stack_align, 16
 .global main
 main:
-.Lentry
+.Lentry:
 	addi sp,sp,-48
 	sd ra,40(sp)
 	sd fp,32(sp)
 	addi fp,sp,32
 	j .LendBlock
-.LendBlock
+.LendBlock:
 	li a0,3
 	ld fp,32(sp)
 	ld ra,40(sp)

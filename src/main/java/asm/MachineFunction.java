@@ -111,7 +111,7 @@ public class MachineFunction {
     public void printToFile(PrintWriter writer) {
         MachineBasicBlock block=entry;
         while(block!=null){
-            writer.println(block.getName());
+            writer.println(block.getName()+":");
             block.printToFile(writer);
             block=block.nextBlock;
         }

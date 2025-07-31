@@ -162,8 +162,8 @@ public class RiscVAssemblyCode {
     public void asmGenerate(boolean optimize){
         try(OutputStream outputStream=Files.newOutputStream(outputFile);
             PrintWriter printWriter=new PrintWriter(outputStream)){
-            if(optimize)
-                printWriter.println(".extern _sysy_starttime, _sysy_stoptime");
+//            if(optimize)
+//                printWriter.println(".extern _sysy_starttime, _sysy_stoptime");
             HashSet<String> libFunc=module.getLibFunctions();
             for(String libFuncName:libFunc){
                 printWriter.println(".extern "+libFuncName);
