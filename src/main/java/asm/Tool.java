@@ -114,7 +114,7 @@ public class Tool {
             //后续分配寄存器的时候需要根据是寄存器还是分配到栈空间选择插入将栈空间中的数据加载到实际寄存器的指令，因为计算要么用的是立即数，要么用的是寄存器，栈空间只起到存储的作用
             operand= value.getVirtualRegister();
             if(operand==null){
-                throw new IllegalArgumentException("当前编译器中操作数只能是立即数和某体哦啊指令的结果，如果为null说明有指令的asmGenerate方法没写好");
+                throw new IllegalArgumentException("当前编译器中操作数只能是立即数或者某条指令的结果的结果，如果为null说明有指令的asmGenerate方法没写好");
             }
         }
         return operand;
@@ -341,10 +341,13 @@ public class Tool {
 
     //在跳转指令前插入指令
     public static void insertBeforeJump(MachineInstruction des,MachineInstruction instruction){
-        while(AsmOpcode.isJump(des.opcode)){
+        //最远的
+        MachineInstruction farJump=des;
+        while(des!=null&&AsmOpcode.isJump(des.opcode)){
+            farJump=des;
             des=des.preInstruction;
         }
-        des.insertPreInstruction(instruction);
+        farJump.insertPreInstruction(instruction);
     }
 
     //获取寄存器的名字
@@ -377,7 +380,14 @@ public class Tool {
     public static MachineInstruction getI64AddInstruction(MachineFunction function,MachineBasicBlock block,MachineInstruction preInstruction,Operand res,Operand operand1,Imm imm){
         MachineInstruction instruction;
         if(immCanUse(Opcode.Add,imm)){
-            return new MachineInstruction(block,res,AsmOpcode.addi,operand1,imm);
+            MachineInstruction inst= new MachineInstruction(block,res,AsmOpcode.addi,operand1,imm);
+            if(preInstruction!=null){
+                preInstruction.setNextInstruction(inst);
+            }
+            else{
+                block.setFirstInstruction(inst);
+            }
+            return inst;
         }
         else{
             //创建存放立即数的虚拟寄存器

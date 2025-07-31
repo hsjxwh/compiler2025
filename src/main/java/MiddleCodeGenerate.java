@@ -1259,13 +1259,13 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         //存储上一层if..else..的出口块，因为当前if..else..会生成新的出口块，生成完换回来就好
         BasicBlock store=ifEndBlock;
         BasicBlock ifTrue=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
-        //创建出口块rB
-        ifEndBlock=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
 //        ifTrue.initSSAMapping(beforeStmtBlock.getCurrentBlock());
         BasicBlock ifFalse=null;
         if(size>1){
             ifFalse=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
         }
+        //创建出口块rB
+        ifEndBlock=irBuilder.createBasicBlock(String.valueOf(function.getBlockCounter()),function,end);
         visitCond(ctx.cond(),ifTrue,ifFalse==null?ifEndBlock:ifFalse);
         for(int i=0;i<size;i++){
             BasicBlock block=i==0?ifTrue:ifFalse;

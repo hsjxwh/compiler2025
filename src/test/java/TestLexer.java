@@ -20,7 +20,7 @@ import ir.*;
 public class TestLexer {
     public static void main(String []args) throws IOException {
         try {
-            String filePath="E:\\compiler\\测试用例\\2025\\functional\\functional_recover\\functional\\49_if_complex_expr.sy";
+            String filePath="E:\\compiler\\测试用例\\2025\\functional\\functional_recover\\functional\\05_arr_defn4.sy";
             Path path = Paths.get(filePath);
             InputStream inputStream= Files.newInputStream(path);
             CharStream charStream = CharStreams.fromStream(inputStream);

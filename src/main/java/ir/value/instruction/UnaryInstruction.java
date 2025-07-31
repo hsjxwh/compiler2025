@@ -67,6 +67,7 @@ public class UnaryInstruction extends Instruction{
     public MachineInstruction asmGenerate(MachineFunction function, MachineBasicBlock block, MachineInstruction preInstruction) {
         int registerType=asm.Tool.getRegisterType(type);
         VirtualRegister res=new VirtualRegister(function.getVirRegister(),registerType,this);
+        setVirtualRegister(res);
         Value value=getOperand(0);
         Operand operand=asm.Tool.getOperand(function,value);
         VirtualRegister immRegister=new VirtualRegister(function.getVirRegister(),registerType,this);
