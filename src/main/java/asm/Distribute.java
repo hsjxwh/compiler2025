@@ -102,6 +102,10 @@ public class Distribute {
             }
             return;
         }
+//        //如果是将函数的结果存入目标寄存器的指令，我们需要判断数据来源是栈空间还是
+//        if(instruction.isReturnNoPhi){
+//
+//        }
         //由于立即数只会出现在第二个操作数，因此第一个操作数如果非null，那么一定会是一个虚拟寄存器
         if(instruction.operand1!=null){
             //对于操作数
@@ -339,7 +343,7 @@ public class Distribute {
     }
 
     //针对la和li指令，还有运算指令的结果的时候，由于我们指令操作的是寄存器，当分配到的空间是栈空间的时候，我们需要用一个临时寄存器来存放结果或者操作数，使用完再存放到栈空间,因此需要在指令后方插入从寄存器获取数据存到栈空间的值（la，li实际上是把第二个操作数的数据存放到第一个操作数中）
-    //正对普通指令的操作数，由于我们指令操作的是寄存器或者立即数，因此当分配的空间是栈空间的时候，我们需要从栈空间中加载数据到一个临时寄存器，加载完才执行指令，因此需要在指令前方插入从栈空间中读取数据的指令
+    //针对普通指令的操作数，由于我们指令操作的是寄存器或者立即数，因此当分配的空间是栈空间的时候，我们需要从栈空间中加载数据到一个临时寄存器，加载完才执行指令，因此需要在指令前方插入从栈空间中读取数据的指令
     public void useRegisterAtAsm(MachineBasicBlock block,MachineInstruction inst,VirtualRegister virtualRegister,int position,int registerType,int size,boolean isAfter){
         VirtualRegister temp;
         //可直接使用专用的临时寄存器，因为指令操作完之后才将值覆盖

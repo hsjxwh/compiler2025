@@ -49,7 +49,7 @@ public class LoadInst extends UnaryInstruction {
             //获取全局标识符的标签
             Label label=Tool.getGlobalVLabel(globalVariable);
             //存放标签的地址的寄存器
-            VirtualRegister storeAddress=new VirtualRegister(function.getVirRegister(),0,value);
+            VirtualRegister storeAddress=new VirtualRegister(function.getVirRegister(),0,null);
             //获取标签地址，存在寄存器storeAddress
             MachineInstruction getLabelAddress=new MachineInstruction(block,null,AsmOpcode.la,storeAddress,label);
             //从storeAddress地址偏移为0的地方中获取值存储到store中

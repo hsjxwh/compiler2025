@@ -28,7 +28,7 @@ public class VirtualRegister extends Operand {
     //需要注意的是寄存器被抢夺的时候并不会修改当前使用者链的关系，而是等遍历到把VirtualRegister当作操作数使用的指令对象的时候才会更新
     //因为过程中可能发生过很多次抢夺或者被抢夺的情况，避免因为实时修改而花费多些时间
     int stackBase=-1;
-    int stackOffset=-1;
+    int stackOffset=0;
     public static StringBuilder stringBuilder;
     //虚拟寄存器需要增加一个value的成员是因为：
     // （1）在第二此扫描的时候才能确定具体的位置，可能存在寄存器，也可能存在栈空间当中，而在指令执行的过程中，也有可能遇到抢夺成功了别人的寄存器或者说寄存器被抢夺的情况，此时value的应该创建一个新的虚拟寄存器对象给value

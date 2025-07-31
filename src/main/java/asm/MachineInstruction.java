@@ -1,9 +1,6 @@
 package asm;
 
 import asm.identity.AsmOpcode;
-import asm.identity.Register;
-
-import java.io.PrintWriter;
 
 //指令类，指令本身是一个user，因为它使用了操作数，即虚拟寄存器VirtualRegister
 public class MachineInstruction extends Operand {
@@ -13,6 +10,10 @@ public class MachineInstruction extends Operand {
     MachineInstruction nextInstruction;
     //由于当前函数的参数揩油直接在第二阶段设置成正确的栈帧，此时needAdjustAtStep为false
     boolean needAdjustAtStep3=true;
+    //如果当前函数的返回值不是phi节点的话，需要根据返回值是计算指令还是说是单值来选择调整指令
+    //在第一阶段的时候如果不是立即数会默认使用将一个寄存器的值移动到另一条指令的位移指令
+    //因此如果是栈空间需要转换指令
+    boolean isReturnNoPhi=false;
     //指令类型
     int opcode;
     //指令结果的生命周期
@@ -123,12 +124,21 @@ public class MachineInstruction extends Operand {
         this.needAdjustAtStep3 = needAdjustAtStep3;
     }
 
+
     //从指令链中移除某指令
     public void removeInstructionFromList(){
         if(preInstruction!=null)
             preInstruction.setNextInstruction(nextInstruction);
         if(nextInstruction!=null)
             nextInstruction.preInstruction=preInstruction;
+    }
+
+    public boolean isReturnNoPhi() {
+        return isReturnNoPhi;
+    }
+
+    public void setReturnNoPhi(boolean returnNoPhi) {
+        isReturnNoPhi = returnNoPhi;
     }
 
     public String printToFile() {
@@ -143,17 +153,13 @@ public class MachineInstruction extends Operand {
                 stringBuilder.append(Tool.getRegisterName(operand1)).append(",");
                 stringBuilder.append(((VirtualRegister) operand2).getOffsetAndBaseAdd());
                 break;
-            //寄存器寄存器操作
+            //有结果的寄存器寄存器操作
                 //整数运算操作
             case AsmOpcode.add,AsmOpcode.addw,AsmOpcode.subw,AsmOpcode.mulw,AsmOpcode.divw,AsmOpcode.remw,AsmOpcode.andw,AsmOpcode.orw,AsmOpcode.xorw,AsmOpcode.sraw,AsmOpcode.srlw,AsmOpcode.sllw,
                  //浮点数运算操作
                  AsmOpcode.fadd_s,AsmOpcode.fsub_s,AsmOpcode.fmul_s,AsmOpcode.fdiv_s,AsmOpcode.fsgnjn_s,
                  //类型转换指令
                  AsmOpcode.fcvt_s_w,AsmOpcode.fcvt_w_s,
-                 //浮点移动指令
-                 AsmOpcode.fmv_s_x,AsmOpcode.fmv_s,
-                 //整数移动
-                 AsmOpcode.mv,
                  //整数比较
                  AsmOpcode.sle,AsmOpcode.slt,AsmOpcode.sge,AsmOpcode.sgt,AsmOpcode.seq,AsmOpcode.sne,
                  //浮点比较
@@ -169,13 +175,25 @@ public class MachineInstruction extends Operand {
                 stringBuilder.append(Tool.getRegisterName(operand1)).append(",");
                 stringBuilder.append(((Imm)operand2).iValue);
                 break;
-            //函数调用,无条件跳转,加载地址，条件跳转
-            case AsmOpcode.call,AsmOpcode.j,AsmOpcode.la,AsmOpcode.beqz,AsmOpcode.bnez:
+            //无结果(没有三个操作数的那种)的寄存器寄存器操作
+                //浮点移动指令
+            case AsmOpcode.fmv_s_x,AsmOpcode.fmv_s,
+                 //整数移动
+                 AsmOpcode.mv:
+                stringBuilder.append(Tool.getRegisterName(operand1)).append(",");
+                stringBuilder.append(Tool.getRegisterName(operand2));
+                break;
+            //函数调用,无条件跳转，条件跳转
+            case AsmOpcode.call,AsmOpcode.j,AsmOpcode.beqz,AsmOpcode.bnez:
                 stringBuilder.append(((Label)operand1).name);
                 break;
             case AsmOpcode.li:
                 stringBuilder.append(Tool.getRegisterName(operand1)).append(",");
                 stringBuilder.append(((Imm)operand2).iValue);
+                break;
+            case AsmOpcode.la:
+                stringBuilder.append(Tool.getRegisterName(operand1)).append(",");
+                stringBuilder.append(((Label)operand2).name);
                 break;
             case AsmOpcode.ret:
                 break;

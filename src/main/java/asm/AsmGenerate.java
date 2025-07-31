@@ -219,7 +219,7 @@ public class AsmGenerate {
             //保存原来的值的栈空间
             VirtualRegister storeStackSpace=null;
             if(needStoreTmpRegisterV){
-                storeStackSpace=new VirtualRegister(function.getVirRegister(),0,pool.get(Register.fp),offset,null);
+                storeStackSpace=new VirtualRegister(function.getVirRegister(),0,pool.get(Register.fp),offset, Distribute.distribute.get(tmpRegisterId).value);
                 //保存原来的值
                 MachineInstruction storeTmpRegisterV=new MachineInstruction(block,null,AsmOpcode.sd,tmp,storeStackSpace);
                 instruction.insertPreInstruction(storeTmpRegisterV);

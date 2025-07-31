@@ -137,13 +137,13 @@ public class GetElementPtrInst extends Instruction{
         VirtualRegister storeAddressRegister;
         //可能是一个全局标识符标签
         if(address instanceof GlobalVariable getGlobalVariable){
-            storeAddressRegister=new VirtualRegister(function.getVirRegister(),0,address);
+            storeAddressRegister=new VirtualRegister(function.getVirRegister(),0,null);
             preInstruction=asm.Tool.loadGlobalAddress(block,getGlobalVariable,storeAddressRegister,preInstruction);
         }
         //否则可能是alloc分配的地址空间的基址，或者另外一条gep指令的结果
         else{
             //获取alloc分配空间的基址，偏移量为0，新建是为了防止修改原来alloc分配的地址的基址，会序会根据
-            storeAddressRegister=new VirtualRegister(function.getVirRegister(),0,address.getVirtualRegister(),0,address);
+            storeAddressRegister=new VirtualRegister(function.getVirRegister(),0,address.getVirtualRegister(),0,null);
         }
         int offset=0;
         //当前索引对应的数组维度的子元素类型

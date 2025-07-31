@@ -86,15 +86,15 @@ public class RiscVAssemblyCode {
             if(rodata==null){
                 rodata=new StringBuilder();
                 rodata.append(".section .rodata\n");
-                stringBuilder=rodata;
             }
+            stringBuilder=rodata;
         }
         else{
             if(data==null){
                 data=new StringBuilder();
                 data.append(".section .data\n");
-                stringBuilder=data;
             }
+            stringBuilder=data;
         }
         stringBuilder.append(".global ").append(name).append("\n");
         stringBuilder.append(".align ").append(globalVariable.getType().getAsmAlignment()).append("\n");

@@ -10,6 +10,7 @@ import ir.value.Value;
 import ir.value.constant.Constant;
 import ir.value.constant.ConstantInt;
 import ir.value.instruction.Instruction;
+import ir.value.instruction.PHINode;
 
 //返回值指令
 //指令本神不产生值，是一条终止指令
@@ -57,17 +58,31 @@ public class ReturnInst extends Instruction {
     @Override
     public MachineInstruction asmGenerate(MachineFunction function, MachineBasicBlock block, MachineInstruction preInstruction) {
         Value value=getOperand(0);
-        if(value instanceof Constant constant){
+        if(!(value instanceof PHINode)){
             MachineInstruction storeReturnV;
             VirtualRegister virtualRegister;
-            if(value instanceof ConstantInt){
-                virtualRegister=new VirtualRegister(function.getVirRegister(),0,AsmGenerate.pool.get(Register.a0),value);
+            if(value instanceof Constant constant){
+                if(value instanceof ConstantInt){
+                    virtualRegister=new VirtualRegister(function.getVirRegister(),0,AsmGenerate.pool.get(Register.a0),value);
+                }
+                else{
+                    virtualRegister=new VirtualRegister(function.getVirRegister(),1,AsmGenerate.pool.get(Register.fa0),value);
+                }
+                value.setVirtualRegister(virtualRegister);
+                storeReturnV=Tool.loadImmToRegister(function,block,ImmPool.getImm(constant),virtualRegister,preInstruction,true);
             }
-            else{
-                virtualRegister=new VirtualRegister(function.getVirRegister(),1,AsmGenerate.pool.get(Register.fa0),value);
+            else if(value instanceof Instruction instruction){
+                virtualRegister=instruction.getVirtualRegister();
+                int registerType=virtualRegister.getType();
+                //现在展示不知道结果存在栈空间中还是寄存器中，如果是栈空间中的话，需要换指令的操作数
+                if(registerType==0)
+                    storeReturnV=new MachineInstruction(block,null,AsmOpcode.mv,AsmGenerate.pool.get(Register.a0),virtualRegister);
+                else
+                    storeReturnV=new MachineInstruction(block,null,AsmOpcode.fmv_s,AsmGenerate.pool.get(Register.fa0),virtualRegister);
+                storeReturnV.setReturnNoPhi(true);
             }
-            value.setVirtualRegister(virtualRegister);
-            storeReturnV=Tool.loadImmToRegister(function,block,ImmPool.getImm(constant),virtualRegister,preInstruction,true);
+            else
+                throw new IllegalArgumentException("返回值雷总没考虑吧到");
             if(preInstruction!=null)
                 preInstruction.setNextInstruction(storeReturnV);
             else if(block.getFirstInstruction()==null)

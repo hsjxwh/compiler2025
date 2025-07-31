@@ -66,7 +66,7 @@ public class Tool {
         //获取全局标识符的标签
         Label label=Tool.getGlobalVLabel(globalVariable);
         //存放标签地址的寄存器
-        VirtualRegister storeLabelAddress=new VirtualRegister(function.getVirRegister(),0,globalVariable);
+        VirtualRegister storeLabelAddress=new VirtualRegister(function.getVirRegister(),0,null);
         //获取标签地址，存放在storeLabelAddress
         MachineInstruction storeLabelAddressToRegister=new MachineInstruction(block,null,AsmOpcode.la,storeLabelAddress,label);
         //将storeLabelAddress对应地址+0偏移的值加载到register
@@ -81,7 +81,7 @@ public class Tool {
         return storeArg;
     }
 
-    //从全局单值标识符加地址
+    //从全局标识符加地址
     public static MachineInstruction loadGlobalAddress(MachineBasicBlock block,GlobalVariable globalVariable,VirtualRegister register,MachineInstruction preInstruction){
         //获取全局标识符的标签
         Label label=Tool.getGlobalVLabel(globalVariable);
@@ -170,10 +170,9 @@ public class Tool {
             else
                 getArgFVirtualRegister(register);
             if(!Tool.useSpaceIsStackSpace(register)){
-                //后续需要注意没有使用的参数寄存器是不需要保存的，此时需要删除storeRegisterVToStack指令
+                //默认使用寄存器直接的移动，因为就算不是寄存器，第二阶段也会将栈空间的值加载到一个临时寄存器当中
                 VirtualRegister storeRegisterV=new VirtualRegister(function.getVirRegister(),type,AsmGenerate.pool.get(Register.fp),0,null);
                 MachineInstruction storeRegisterVToStack=new MachineInstruction(block,null,type==0?AsmOpcode.ld:AsmOpcode.flw,register,storeRegisterV);
-                storeRegisterVToStack.isSavingARegister=true;
                 if(preInstruction!=null){
                     preInstruction.setNextInstruction(storeRegisterVToStack);
                 }
@@ -188,27 +187,30 @@ public class Tool {
         else if(value instanceof GetElementPtrInst){
             getArgIVirtualRegister(register);
             //获取地址
+            //地址可能存在一块栈空间，也右可能存在寄存器里面，默认存在寄存器里面，第二阶段分配了寄存器的时候，需要检查是否是栈空间，是的话需要改变指令
             storeArg=new MachineInstruction(block,null,AsmOpcode.mv,register,value.getVirtualRegister());
         }
         //获取值
         else{
+            int registerType;
             //参数是整型值
-            if(getRegisterType(value.getType())==0)
+            if(getRegisterType(value.getType())==0) {
                 getArgIVirtualRegister(register);
+                registerType=0;
+            }
             //参数是浮点值
-            else
+            else {
                 getArgFVirtualRegister(register);
+                registerType=1;
+            }
             Operand operand=getOperand(function,value);
             //参数可能是一个立即数实参，也可能是一个ssa值，也可能是一条指令的结果
             if(value instanceof Constant){
                 return loadImmToRegister(function,block,(Imm)operand,register,preInstruction,false );
             }
             else{
-                //使用的物理寄存器不是fp则是寄存器,是fp则是从栈空间取内内容
-                if(register.getPhysicRegister().id!=Register.fp)
-                    storeArg=new MachineInstruction(block,null,getRegisterType(value.getType())==0?AsmOpcode.mv:AsmOpcode.fmv_s,register,value.getVirtualRegister());
-                else
-                    storeArg=new MachineInstruction(block,null,getRegisterType(value.getType())==0?AsmOpcode.lw:AsmOpcode.flw,register,value.getVirtualRegister());
+                //数据可能存在一块栈空间，也右可能存在寄存器里面，默认存在寄存器里面，第二阶段分配了寄存器的时候，需要检查是否是栈空间，是的话需要改变指令
+                 storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s,register,value.getVirtualRegister());
             }
         }
         if(preInstruction!=null)
@@ -220,7 +222,7 @@ public class Tool {
 
     //判断当前虚拟寄存器使用的空间是栈空间还是寄存器空间
     public static boolean useSpaceIsStackSpace(VirtualRegister register){
-        if(Register.isStack(register.getPhysicRegister().id))
+        if(register.physicRegister!=null&&Register.isStack(register.getPhysicRegister().id))
             return true;
         if(register.getRegister()!=null){
             VirtualRegister temp=register.getRegister();
@@ -275,10 +277,11 @@ public class Tool {
     public static VirtualRegister checkUpdateVirtualRegister(MachineInstruction instruction,VirtualRegister virtualRegister,int position){
         if(virtualRegister.value==null)
             return virtualRegister;
-        if(virtualRegister.value.getVirtualRegister()!=virtualRegister){
+        if(virtualRegister.value.getVirtualRegister()!=null&&virtualRegister.value.getVirtualRegister()!=virtualRegister){
             instruction.changeData(virtualRegister.value.getVirtualRegister(),Tool.getUse(instruction,position),position);
+            virtualRegister=virtualRegister.value.getVirtualRegister();
         }
-        return virtualRegister.value.getVirtualRegister();
+        return virtualRegister;
     }
 
     //将立即数加载到寄存器
