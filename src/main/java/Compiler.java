@@ -18,32 +18,6 @@ import java.nio.file.Paths;
 
 public class Compiler {
     public static void main(String[] args) {
-//        try {
-//            String filePath="E:\\compiler\\测试用例\\2025\\functional\\functional_recover\\h_functional\\06_func_name.sy";
-//            Path path = Paths.get(filePath);
-//            InputStream inputStream= Files.newInputStream(path);
-//            CharStream charStream = CharStreams.fromStream(inputStream);
-//            Lexer lexer = new CompilerLexer(charStream);
-//            CommonTokenStream commonTokenStream = new CommonTokenStream(lexer);
-//            CompilerParser parser = new CompilerParser(commonTokenStream);
-//            ParseTree tree=parser.prog();
-//            SymbolTable symbolTable=new SymbolTable();
-//            GlobalStore.symbolTable=symbolTable;
-//            SemanticAnalysis semanticAnalysis=new SemanticAnalysis(symbolTable);
-//            semanticAnalysis.visit(tree);
-//            LLVMContext llvmContext=new LLVMContext();
-//            IRBuilder irBuilder=new IRBuilder(llvmContext);
-//            Module module=new Module("Compiler2025-gogogo",llvmContext);
-//            GlobalStore.irBuilder=irBuilder;
-//            MiddleCodeGenerate middleCodeGenerate=new MiddleCodeGenerate(module,llvmContext,irBuilder,symbolTable,16);
-//            middleCodeGenerate.visit(tree);
-//            module.printInform();
-//            Path outPath= Paths.get("E:\\ideaTry\\Compiler2025-gogogo\\src\\main\\java\\test.txt");
-//            RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
-//            riscVAssemblyCode.asmGenerate(false);
-//        } catch (IOException e) {
-//            throw new RuntimeException(e);
-//        }
         String inputFile=null;
         String outputFile=null;
         boolean optimize=false;

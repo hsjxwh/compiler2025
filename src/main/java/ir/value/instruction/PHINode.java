@@ -70,8 +70,8 @@ public class PHINode extends Instruction{
         //存储当前phiNode结果的地址
         VirtualRegister virtualRegister=new VirtualRegister(function.getVirRegister(),registerType,this);
         for(int i=0,len=numberUseOperate/2;i<len;i++){
-            MachineBasicBlock machineBasicBlock=((BasicBlock)getOperand((i-1)*2)).getMachineBasicBlock();
-            Value sourceV=getOperand((i-1)*2+1);
+            MachineBasicBlock machineBasicBlock=((BasicBlock)getOperand((Math.max(i-1,0))*2)).getMachineBasicBlock();
+            Value sourceV=getOperand((Math.max(i-1,0))*2+1);
             MachineInstruction preIns=machineBasicBlock.getEndInstruction();
             //注意这里直接存到了栈空间里面,后续也许可以优化，根据需要存到寄存器还是栈空间
             MachineInstruction instruction=new MachineInstruction(block,null, registerType==0?AsmOpcode.sw:AsmOpcode.fsw,sourceV.getVirtualRegister(),virtualRegister);
