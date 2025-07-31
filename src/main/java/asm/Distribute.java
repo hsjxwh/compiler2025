@@ -82,6 +82,9 @@ public class Distribute {
         stackTop +=8*protectedRegisters.size();
         //加上保存返回地址和旧栈帧的
         stackTop +=2*8;
+        if(stackTop%16!=0){
+            stackTop=(stackTop/16+1)*16;
+        }
         function.stackSize=stackTop;
     }
 

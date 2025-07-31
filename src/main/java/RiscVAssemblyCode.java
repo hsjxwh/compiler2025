@@ -131,7 +131,7 @@ public class RiscVAssemblyCode {
     }
 
     //初始化最基础的text信息
-    public static void initTextBasicAsmCode(PrintWriter printWriter,boolean optimize){
+    public static void initTextBasicAsmCode(PrintWriter printWriter){
         printWriter.println(".section .text");
         printWriter.println(".attribute arch, \"rv64i2p0_m2p0_a2p0_f2p0_d2p0_c2p0\"");
         printWriter.println(".attribute unaligned_access, 0");
@@ -181,6 +181,7 @@ public class RiscVAssemblyCode {
                 printWriter.println(bss);
                 bss=null;
             }
+            initTextBasicAsmCode(printWriter);
             funcAsmGenerate(printWriter,optimize);
         } catch (IOException e) {
             throw new RuntimeException(e);

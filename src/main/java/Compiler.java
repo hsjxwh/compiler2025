@@ -19,7 +19,7 @@ import java.nio.file.Paths;
 public class Compiler {
     public static void main(String[] args) {
 //        try {
-//            String filePath="E:\\ideaTry\\Compiler2025-gogogo\\src\\main\\java\\test\\aaa.html";
+//            String filePath="E:\\compiler\\测试用例\\2025\\functional\\functional_recover\\functional\\00_main.sy";
 //            Path path = Paths.get(filePath);
 //            InputStream inputStream= Files.newInputStream(path);
 //            CharStream charStream = CharStreams.fromStream(inputStream);

@@ -215,7 +215,7 @@ public class AsmGenerate {
                 default :
                     throw new IllegalStateException("Unexpected value: " + position);
             }
-            VirtualRegister tmp=new VirtualRegister(function.getVirRegister(),0,pool.get(tmpRegisterId),null);
+            VirtualRegister tmp=new VirtualRegister(function.getVirRegister(),0,pool.get(tmpRegisterId),0,null);
             //保存原来的值的栈空间
             VirtualRegister storeStackSpace=null;
             if(needStoreTmpRegisterV){
