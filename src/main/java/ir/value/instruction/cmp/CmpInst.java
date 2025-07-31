@@ -102,7 +102,7 @@ public class CmpInst extends Instruction {
         }
         if(operand2 instanceof Imm imm){
             storeOperand2=new VirtualRegister(function.getVirRegister(),registerType,value2);
-            if(getOpcode()==Opcode.FCmp||!operand1UseTempRegister)
+            if(!operand1UseTempRegister)
                 loadOperand2=Tool.loadImmToRegister(function,block,imm,storeOperand2,preInstruction,true);
             else
                 loadOperand2=Tool.loadImmToRegister(function,block,imm,storeOperand2,preInstruction,false);

@@ -101,10 +101,13 @@ public class Value {
         if(value==null||usedHead==null)
             return;
         Use use=usedHead;
-        while(use!=null){
+        Use next=use.nextUse;
+        do{
             use.set(value);
-            use=use.nextUse;
-        }
+            use=next;
+            if(next!=null)
+                next=next.nextUse;
+        }while(use!=null);
     }
 
 

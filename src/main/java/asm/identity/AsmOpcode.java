@@ -111,6 +111,11 @@ public final class AsmOpcode {
         };
     }
 
+    //是否是跳转指令
+    public static boolean isJump(int opcode){
+        return opcode==j||opcode==beqz||opcode==bnez;
+    }
+
     //当某条指令的某个操作数被分配了寄存器的时候，判断需不需要将操作数存储到寄存器，比如说加载立即数的伪指令li不需要插入将值放到寄存器的指令，整数和浮点之间的转换比叫特殊，他的结果寄存器不用将操作数存储到寄存器
     public static boolean ifNeedStoreToRegister(int opcode){
         return !(opcode==la||opcode==li||opcode==lw||opcode==flw||opcode==ld);

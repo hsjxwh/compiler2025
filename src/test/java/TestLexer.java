@@ -20,7 +20,7 @@ import ir.*;
 public class TestLexer {
     public static void main(String []args) throws IOException {
         try {
-            String filePath="E:\\ideaTry\\Compiler2025-gogogo\\src\\test\\java\\aaa.html";
+            String filePath="E:\\compiler\\测试用例\\2025\\functional\\functional_recover\\functional\\49_if_complex_expr.sy";
             Path path = Paths.get(filePath);
             InputStream inputStream= Files.newInputStream(path);
             CharStream charStream = CharStreams.fromStream(inputStream);
@@ -39,7 +39,7 @@ public class TestLexer {
             MiddleCodeGenerate middleCodeGenerate=new MiddleCodeGenerate(module,llvmContext,irBuilder,symbolTable,16);
             middleCodeGenerate.visit(tree);
             module.printInform();
-            Path outPath= Paths.get("E:\\ideaTry\\Compiler2025-gogogo\\src\\main\\java\\test.txt");
+            Path outPath= Paths.get("E:\\ideaTry\\Compiler2025-gogogo\\src\\test\\java\\test.txt");
             RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
             riscVAssemblyCode.asmGenerate(false);
         } catch (IOException e) {

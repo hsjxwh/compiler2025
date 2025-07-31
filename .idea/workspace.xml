@@ -4,7 +4,33 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="" />
+    <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="">
+      <change afterPath="$PROJECT_DIR$/src/main/java/ir/Simplify.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/Tool.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/Tool.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/identity/AsmOpcode.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/identity/AsmOpcode.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/Value.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/Value.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/function/Function.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/function/Function.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/PHINode.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/PHINode.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/cmp/CmpInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/cmp/CmpInst.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/BranchInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/BranchInst.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/ReturnInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/ReturnInst.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/test.txt" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/test.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/TestLexer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/TestLexer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/Compiler.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/Compiler.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/MachineInstruction.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/MachineInstruction.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/Tool.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Tool.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/Value.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/Value.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/function/Function.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/function/Function.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/PHINode.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/PHINode.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/cmp/CmpInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/cmp/CmpInst.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/BranchInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/BranchInst.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/ReturnInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/ReturnInst.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/TestLexer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/TestLexer.class" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -70,17 +96,17 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="E:\ideaTry\Compiler2025-gogogo\src\test\java" />
       <recent name="E:\ideaTry\Compiler2025-gogogo\src\main\antlr4\generate" />
       <recent name="E:\ideaTry\Compiler2025-gogogo\target\generated-sources\antlr4\generate" />
       <recent name="E:\ideaTry\Compiler2025-gogogo\src\main\antlr4" />
       <recent name="E:\ideaTry\Compiler2025-gogogo\src\main\antlr4\g4\generate" />
-      <recent name="E:\ideaTry\Compiler2025-gogogo\src\main\antlr4\g4" />
     </key>
     <key name="MoveClassesOrPackagesDialog.RECENTS_KEY">
       <recent name="" />
     </key>
   </component>
-  <component name="RunManager" selected="应用程序.Compiler">
+  <component name="RunManager" selected="应用程序.TestLexer (1)">
     <configuration name="Compiler" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="Compiler" />
       <module name="Compiler2025-gogogo" />
@@ -110,8 +136,8 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="应用程序.Compiler" />
         <item itemvalue="应用程序.TestLexer (1)" />
+        <item itemvalue="应用程序.Compiler" />
         <item itemvalue="应用程序.TestLexer" />
       </list>
     </recent_temporary>
@@ -163,7 +189,8 @@
       <workItem from="1753929752378" duration="2998000" />
       <workItem from="1753936187029" duration="7379000" />
       <workItem from="1753943649507" duration="2918000" />
-      <workItem from="1753946791767" duration="298000" />
+      <workItem from="1753946791767" duration="7177000" />
+      <workItem from="1753954502526" duration="2610000" />
     </task>
     <servers />
   </component>
@@ -240,36 +267,6 @@
           <option name="timeStamp" value="800" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1790</line>
-          <option name="timeStamp" value="811" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1803</line>
-          <option name="timeStamp" value="812" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1854</line>
-          <option name="timeStamp" value="814" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1855</line>
-          <option name="timeStamp" value="816" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1869</line>
-          <option name="timeStamp" value="817" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java</url>
-          <line>1871</line>
-          <option name="timeStamp" value="818" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java</url>
           <line>64</line>
           <option name="timeStamp" value="826" />
@@ -280,39 +277,14 @@
           <option name="timeStamp" value="828" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/asm/Tool.java</url>
-          <line>289</line>
-          <option name="timeStamp" value="829" />
+          <url>file://$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java</url>
+          <line>241</line>
+          <option name="timeStamp" value="871" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java</url>
-          <line>190</line>
-          <option name="timeStamp" value="830" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/asm/Tool.java</url>
-          <line>280</line>
-          <option name="timeStamp" value="831" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java</url>
-          <line>103</line>
-          <option name="timeStamp" value="833" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java</url>
-          <line>167</line>
-          <option name="timeStamp" value="844" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/ReturnInst.java</url>
-          <line>73</line>
-          <option name="timeStamp" value="850" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java</url>
-          <line>168</line>
-          <option name="timeStamp" value="852" />
+          <url>file://$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java</url>
+          <line>249</line>
+          <option name="timeStamp" value="873" />
         </line-breakpoint>
         <breakpoint enabled="true" type="java-exception">
           <properties class="java.lang.NullPointerException" package="java.lang" />
@@ -325,6 +297,7 @@
         <PinnedItemInfo parentTag="ir.value.BasicBlock" memberName="currentBlock" />
         <PinnedItemInfo parentTag="ir.value.constant.GlobalVariable" memberName="virtualRegister" />
         <PinnedItemInfo parentTag="asm.VirtualRegister" memberName="register" />
+        <PinnedItemInfo parentTag="asm.MachineBasicBlock" memberName="name" />
         <PinnedItemInfo parentTag="asm.VirtualRegister" memberName="value" />
         <PinnedItemInfo parentTag="ir.value.instruction.cmp.FCmpInst" memberName="type" />
         <PinnedItemInfo parentTag="ir.value.instruction.store.LoadInst" memberName="type" />
@@ -344,6 +317,7 @@
         <watch expression="((IRBuilder)this.irBuilder).block" custom="ir.IRBuilder,MiddleCodeGenerate" />
         <watch expression="beforeCover" />
         <watch expression="((IRBuilder)this.irBuilder).block.name" />
+        <watch expression="virtualRegister.stackPosition" />
       </configuration>
     </watches-manager>
   </component>

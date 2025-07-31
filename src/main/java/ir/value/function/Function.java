@@ -84,6 +84,9 @@ public class Function extends GlobalValue {
                     arguments.add(getName(name));
                     Argument argument=new Argument(type,arguments.getLast(),function,index);
                     argument.setArg(true);
+                    if(args==null){
+                        args=new ArrayList<>();
+                    }
                     args.add(argument);
                     block.addSSA(name,argument);
                     return false;
@@ -94,6 +97,9 @@ public class Function extends GlobalValue {
                     String name="arg"+index;
                     arguments.add(getName(name));
                     Argument arg=new Argument(type,arguments.getLast(),function,index);
+                    if(args==null){
+                        args=new ArrayList<>();
+                    }
                     args.add(arg);
                     arg.setArg(true);
                     block.addSSA(name,arg);

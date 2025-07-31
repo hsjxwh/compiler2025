@@ -183,18 +183,20 @@ public class MachineInstruction extends Operand {
                 stringBuilder.append(Tool.getRegisterName(operand1)).append(",");
                 stringBuilder.append(Tool.getRegisterName(operand2));
                 break;
-            //函数调用,无条件跳转，条件跳转
-            case AsmOpcode.call,AsmOpcode.j,AsmOpcode.beqz,AsmOpcode.bnez:
+            //函数调用
+            case AsmOpcode.call,AsmOpcode.j:
                 stringBuilder.append(((Label)operand1).name);
                 break;
             case AsmOpcode.li:
                 stringBuilder.append(Tool.getRegisterName(operand1)).append(",");
                 stringBuilder.append(((Imm)operand2).iValue);
                 break;
-            case AsmOpcode.la:
+            //加载地址，无条件跳转，条件跳转
+            case AsmOpcode.la,AsmOpcode.beqz,AsmOpcode.bnez:
                 stringBuilder.append(Tool.getRegisterName(operand1)).append(",");
                 stringBuilder.append(((Label)operand2).name);
                 break;
+            //函数返回
             case AsmOpcode.ret:
                 break;
             default:

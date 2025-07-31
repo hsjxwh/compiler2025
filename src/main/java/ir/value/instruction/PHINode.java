@@ -1,14 +1,12 @@
 package ir.value.instruction;
 
-import asm.MachineBasicBlock;
-import asm.MachineFunction;
-import asm.MachineInstruction;
-import asm.VirtualRegister;
+import asm.*;
 import asm.identity.AsmOpcode;
 import ir.identity.Opcode;
 import ir.type.LLVMType;
 import ir.value.BasicBlock;
 import ir.value.Value;
+import ir.value.constant.Constant;
 import ir.value.instruction.store.LoadInst;
 
 public class PHINode extends Instruction{
@@ -47,36 +45,26 @@ public class PHINode extends Instruction{
 
     @Override
     public MachineInstruction asmGenerate(MachineFunction function, MachineBasicBlock block, MachineInstruction preInstruction) {
-        //首先检查不同来源的值是否值一致，一致的话，将所有使用当前phiNode节点的地方替换乘这个值
-        boolean allSame=true;
-        Value value=getOperand(1);
-        for(int i=1,len=numberUseOperate/2;i<len;i++){
-            if(getOperand(i*2+1)!=value){
-                allSame=false;
-                break;
-            }
-        }
-        if(allSame){
-            replaceAllPhiUsesWith(value);
-            Instruction preIns=getPreInstruction();
-            Instruction nextIns=getNextInstruction();
-            if(preIns!=null)
-                preIns.setNextInstruction(nextIns);
-            if(nextIns!=null)
-                nextIns.setPreInstruction(preIns);
-            return null;
-        }
         int registerType=asm.Tool.getRegisterType(type);
-        //存储当前phiNode结果的地址
+        //存储当前phiNode结果的空间
         VirtualRegister virtualRegister=new VirtualRegister(function.getVirRegister(),registerType,this);
         for(int i=0,len=numberUseOperate/2;i<len;i++){
-            MachineBasicBlock machineBasicBlock=((BasicBlock)getOperand((Math.max(i-1,0))*2)).getMachineBasicBlock();
-            Value sourceV=getOperand((Math.max(i-1,0))*2+1);
-            MachineInstruction preIns=machineBasicBlock.getEndInstruction();
-            //注意这里直接存到了栈空间里面,后续也许可以优化，根据需要存到寄存器还是栈空间
-            MachineInstruction instruction=new MachineInstruction(block,null, registerType==0?AsmOpcode.sw:AsmOpcode.fsw,sourceV.getVirtualRegister(),virtualRegister);
-            preIns.setNextInstruction(instruction);
+            MachineBasicBlock machineBasicBlock=((BasicBlock)getOperand(i*2)).getMachineBasicBlock();
+            Value sourceV=getOperand(i*2+1);
+            if(sourceV instanceof PHINode)
+                continue;
+            MachineInstruction inst=machineBasicBlock.getEndInstruction();
+            MachineInstruction instruction;
+            //注意这里直接默认了存到了寄存器,第二阶段会自己分配空间类型来插入将栈空间的数据加载到寄存器的指令
+            if(sourceV instanceof Constant constant){
+                instruction=Tool.loadImmToRegisterForPhi(function,block,ImmPool.getImm(constant),virtualRegister,inst,false);
+            }
+            else {
+                instruction = new MachineInstruction(block, null, registerType == 0 ? AsmOpcode.sw : AsmOpcode.fsw, sourceV.getVirtualRegister(), virtualRegister);
+            }
+            Tool.insertBeforeJump(inst,instruction);
         }
+        setVirtualRegister(virtualRegister);
         return null;
     }
 

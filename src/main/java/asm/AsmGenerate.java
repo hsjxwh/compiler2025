@@ -101,8 +101,8 @@ public class AsmGenerate {
         //当是第二条结果是sp的指令的时候，这个时候应该用加法，因为是恢复sp
         int adjustSp=0;
         MachineBasicBlock block=function.entry;
-        //所有标志了需要在第三阶段改变的以fp为基址的偏移都要减去当前保存保护寄存器所使用的栈空间和保存旧栈帧的栈空间，因为帧指针指向的是保存旧栈帧的栈空间的起始地址
-        int fpShouldAdd=-8*function.protectedRegisters.size()-8;
+        //所有标志了需要在第三阶段改变的以fp为基址的偏移都要减去当前保存保护寄存器所使用的栈空间和保存旧栈帧的栈空间,还有当偏移值多大的时候需要寄存器，栈空间留了24字节来保存寄存器原来的值，因为帧指针指向的是保存旧栈帧的栈空间的起始地址
+        int fpShouldAdd=-8*function.protectedRegisters.size()-8-24;
         //所有基于sp进行操作的指令偏移都需要加上栈帧大小，因为调用者sp-栈帧大小才是被调用函数也就是当前函数的sp指向的位置，sp指向的是栈帧空间最低地址，因此实际上应当计算正偏移，之前是只记录了栈帧大小应当减去的数字
         int spShouldAdd=function.stackSize;
         Imm minusStackSize=ImmPool.getImm(-spShouldAdd);
@@ -195,19 +195,19 @@ public class AsmGenerate {
             Use use;
             switch (position){
                 case Distribute.ValueNeedSpace.operand1 :
-                    offset=fpShouldAdd;
+                    offset=fpShouldAdd+8;
                     tmpRegisterId=Register.t5;
                     needStoreTmpRegisterV=Distribute.distribute.containsKey(tmpRegisterId);
                     use=instruction.operand1;
                     break;
                 case Distribute.ValueNeedSpace.operand2 :
-                    offset=fpShouldAdd-8;
+                    offset=fpShouldAdd+2*8;
                     tmpRegisterId=Register.t4;
                     needStoreTmpRegisterV=Distribute.distribute.containsKey(tmpRegisterId);
                     use=instruction.operand2;
                     break;
                 case Distribute.ValueNeedSpace.res :
-                    offset=fpShouldAdd-16;
+                    offset=fpShouldAdd+3*8;
                     tmpRegisterId=Register.t3;
                     needStoreTmpRegisterV=Distribute.distribute.containsKey(tmpRegisterId);
                     use=instruction.res;

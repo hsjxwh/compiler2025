@@ -317,6 +317,36 @@ public class Tool {
         return loadImm;
     }
 
+    //将立即数加载到寄存器,并将指令插入到instruction前方,在phinode节点使用
+    public static MachineInstruction loadImmToRegisterForPhi(MachineFunction function,MachineBasicBlock block,Imm imm,VirtualRegister register,MachineInstruction nextInstruction,boolean useTmpRegister){
+        MachineInstruction loadImm;
+        register.useTmpRegister=useTmpRegister;
+        //如果是浮点寄存器，那吗立即数需要先加载到整数寄存器当中，再加入到浮点寄存器当中
+        if(register.getType()==1){
+            //存放浮点立即数的整数寄存器
+            VirtualRegister storeFImmIRegister=new VirtualRegister(function.getVirRegister(),0,imm.getConstant());
+            storeFImmIRegister.useTmpRegister=true;
+            //将浮点数存放到整数寄存器当中
+            MachineInstruction loadFImmToIRegister=new MachineInstruction(block,null,AsmOpcode.li,storeFImmIRegister,imm);
+            insertBeforeJump(nextInstruction,loadFImmToIRegister);
+            //将整数寄存器当中的值存入到目标浮点寄存器当中的类型当中
+            loadImm=new MachineInstruction(block,null,AsmOpcode.fmv_s_x,register,storeFImmIRegister);
+            loadFImmToIRegister.setNextInstruction(loadImm);
+        }
+        else{
+            loadImm=new MachineInstruction(block,null,AsmOpcode.li,register,imm);
+        }
+        return loadImm;
+    }
+
+    //在跳转指令前插入指令
+    public static void insertBeforeJump(MachineInstruction des,MachineInstruction instruction){
+        while(AsmOpcode.isJump(des.opcode)){
+            des=des.preInstruction;
+        }
+        des.insertPreInstruction(instruction);
+    }
+
     //获取寄存器的名字
     public static String getRegisterName(Operand operand){
         if(operand instanceof PhysicRegister physicRegister){

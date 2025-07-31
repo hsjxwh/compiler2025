@@ -1,0 +1,114 @@
+.extern putint
+.section .text
+.attribute arch, "rv64i2p0_m2p0_a2p0_f2p0_d2p0_c2p0"
+.attribute unaligned_access, 0
+.attribute stack_align, 16
+.global main
+main:
+.Lentry_main:
+	addi sp,sp,-128
+	sd ra,120(sp)
+	sd fp,112(sp)
+	sd s10,32(sp)
+	sd s9,40(sp)
+	sd s1,48(sp)
+	sd s8,56(sp)
+	sd s7,64(sp)
+	sd s6,72(sp)
+	sd s5,80(sp)
+	sd s4,88(sp)
+	sd s3,96(sp)
+	sd s2,104(sp)
+	addi fp,sp,112
+	li t6,-1
+	li t0,0
+	li t1,2
+	li t2,5
+	li t3,5
+	li t4,1
+	li t5,-2
+	slt t6,t6,a0
+	bnez t6,.L1_main
+	j .L3_main
+.L3_main:
+	li t6,0
+	li a0,0
+	li a1,2
+	li a2,5
+	li a3,5
+	li a4,1
+	li a5,-2
+	sne a6,a0,a0
+	bnez a6,.L4_main
+	j .L2_main
+.L4_main:
+	li t6,0
+	li a7,0
+	li a0,2
+	li t2,5
+	li t3,5
+	li t4,1
+	li t5,-2
+	li a1,2
+	li a2,5
+	li a3,5
+	li a4,1
+	li a5,-2
+	sne s1,a0,a0
+	bnez s1,.L1_main
+	j .L2_main
+.L1_main:
+	mv a0,a0
+	call putint
+	j .L2_main
+.L2_main:
+	j .L0_main
+.L0_main:
+	li t6,2
+	remw s2,a5,t6
+	addiw s3,s2,67
+	li t6,0
+	slt s4,s3,a0
+	bnez s4,.L6_main
+	j .L8_main
+.L8_main:
+	subw s5,a2,a3
+	li t6,0
+	sne s6,s5,a0
+	bnez s6,.L9_main
+	j .L7_main
+.L9_main:
+	addiw s7,a4,2
+	li t6,2
+	remw s8,s7,t6
+	li t6,0
+	sne s9,s8,a0
+	bnez s9,.L6_main
+	j .L7_main
+.L6_main:
+	li a0,4
+	li s10,4
+	call putint
+	j .L7_main
+.L7_main:
+	j .L5_main
+.L5_main:
+	j .LendBlock_main
+.LendBlock_main:
+	li a0,0
+	ld s2,104(sp)
+	ld s3,96(sp)
+	ld s4,88(sp)
+	ld s5,80(sp)
+	ld s6,72(sp)
+	ld s7,64(sp)
+	ld s8,56(sp)
+	ld s1,48(sp)
+	ld s9,40(sp)
+	ld s10,32(sp)
+	ld fp,112(sp)
+	ld ra,120(sp)
+	addi sp,sp,128
+	ret 
+.global putint
+putint:

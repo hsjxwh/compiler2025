@@ -123,7 +123,7 @@ public class BranchInst extends Instruction {
                 jump1=new MachineInstruction(block,null,AsmOpcode.beqz,operand,trueLabel);
             }
             else{
-                jump1=new MachineInstruction(block,null,AsmOpcode.bnez,operand,falseLabel);
+                jump1=new MachineInstruction(block,null,AsmOpcode.bnez,operand,trueLabel);
             }
             lastInstruction=new MachineInstruction(block,null,AsmOpcode.j,falseLabel);
             if(preInstruction!=null){

@@ -62,21 +62,21 @@ public class Distribute {
             }
             block=block.nextBlock;
         }
-        //因为fp指向的是旧fp，需要跳过这块空间,因此是8
-        int offset=8;
+        //因为已经用了两块空间2*8，第三块空间基址偏移应该是-24，因为是基于sp保存的
+        int offset=-24;
+        PhysicRegister sp=AsmGenerate.pool.get(Register.sp);
         //使用了保护寄存器的话，需要在函数的开头保存保护寄存器的数据，将指令插入到调整fp指向位置的后方，还需要在将fp恢复成调用者的栈帧指令之前，插入将保存寄存器的数据恢复的指令
         for(Integer integer:protectedRegisters){
             int registerType=Register.isInteger(integer)?0:1;
             //保存保护寄存器内栈空间，需要根据他生成保存保护寄存器内容到栈空间的指令，还有从栈空间加载内容数保护寄存器的指令
-            VirtualRegister storeSRegister=new VirtualRegister(function.getVirRegister(),registerType,fp,offset,null);
-            MachineInstruction storeProtectedRegisterToStackSpace=new MachineInstruction(block,null,registerType==0?AsmOpcode.sd:AsmOpcode.fsd,AsmGenerate.pool.get(integer),storeSRegister);
+            MachineInstruction storeProtectedRegisterToStackSpace=new MachineInstruction(block,null,registerType==0?AsmOpcode.sd:AsmOpcode.fsd,AsmGenerate.pool.get(integer),new VirtualRegister(function.getVirRegister(),registerType,sp,offset,null));
             storeProtectedRegisterToStackSpace.setNeedAdjustAtStep3(false);
             //将保存保护寄存器内容的指令插入到调整栈帧指令零的厚岩棉
             function.updateFp.insertNextInstruction(storeProtectedRegisterToStackSpace);
-            MachineInstruction restoreProtectedRegisterV=new MachineInstruction(block,null,registerType==0?AsmOpcode.ld:AsmOpcode.fld,AsmGenerate.pool.get(integer),storeSRegister);
+            MachineInstruction restoreProtectedRegisterV=new MachineInstruction(block,null,registerType==0?AsmOpcode.ld:AsmOpcode.fld,AsmGenerate.pool.get(integer),new VirtualRegister(function.getVirRegister(),registerType,sp,offset,null));
             restoreProtectedRegisterV.setNeedAdjustAtStep3(false);
             function.restoreFp.insertPreInstruction(restoreProtectedRegisterV);
-            offset+=8;
+            offset-=8;
         }
         //加上存储进入函数是保护寄存器内容的栈空间
         stackTop +=8*protectedRegisters.size();
@@ -273,7 +273,9 @@ public class Distribute {
 
     //获取未使用的保护寄存器
     public PhysicRegister getFreeSIRegister(){
-        PhysicRegister register= traverseFreeIRegister(Register.a0,Register.a7);
+        PhysicRegister register=traverseFreeIRegister(Register.s1,Register.s1);
+        if(register==null)
+            register=traverseFreeIRegister(Register.s2,Register.s11);
         if(register!=null)
             protectedRegisters.add(register.id);
         return register;
@@ -281,9 +283,7 @@ public class Distribute {
 
     //获取未使用的参数寄存器
     public PhysicRegister getFreeAIRegister(){
-        PhysicRegister register=traverseFreeIRegister(Register.s1,Register.s1);
-        if(register==null)
-            register=traverseFreeIRegister(Register.s2,Register.s11);
+        PhysicRegister register= traverseFreeIRegister(Register.a0,Register.a7);
         return register;
     }
 
