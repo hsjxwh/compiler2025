@@ -34,7 +34,7 @@ public class Compiler {
                     optimize = true;
                     break;
                 default:
-                    if (args[i].endsWith(".sy")) {
+                    if (args[i].endsWith(".sysy")) {
                         inputFile = args[i];
                     }
             }
