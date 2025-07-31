@@ -273,6 +273,8 @@ public class Tool {
 
     //当virtualRegister更新的时候，更新指令的数据，更新虚拟寄存器的使用者链
     public static VirtualRegister checkUpdateVirtualRegister(MachineInstruction instruction,VirtualRegister virtualRegister,int position){
+        if(virtualRegister.value==null)
+            return virtualRegister;
         if(virtualRegister.value.getVirtualRegister()!=virtualRegister){
             instruction.changeData(virtualRegister.value.getVirtualRegister(),Tool.getUse(instruction,position),position);
         }
@@ -317,8 +319,24 @@ public class Tool {
         if(operand instanceof PhysicRegister physicRegister){
             return Register.getName(physicRegister.id);
         }
+        else if(operand instanceof VirtualRegister virtualRegister){
+            if(virtualRegister.physicRegister!=null)
+                return Register.getName(virtualRegister.physicRegister.id);
+            else
+                return Tool.getRegisterName(virtualRegister.getRegister());
+        }
         else{
-            return ((VirtualRegister)operand).getPhysicRegisterName();
+            throw new IllegalArgumentException("当前获取的寄存器名称对象是立即数不是寄存器");
+        }
+    }
+
+    //获取寄存器的编号
+    public static int getRegisterId(Operand operand){
+        if(operand instanceof PhysicRegister physicRegister){
+            return physicRegister.id;
+        }
+        else{
+            return getRegisterId(((VirtualRegister)operand).getRegister());
         }
     }
 

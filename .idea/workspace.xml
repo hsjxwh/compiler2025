@@ -5,116 +5,24 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/asm/Imm.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/asm/ImmPool.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/asm/Label.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/asm/MachineBasicBlock.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/asm/MachineFunction.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/asm/Operand.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/asm/OptimizedRegisterDistribute.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/asm/PhysicRegister.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/asm/PhysicRegisterPool.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/asm/Tool.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/asm/Use.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/asm/VirtualRegister.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/asm/identity/AsmOpcode.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/asm/identity/Register.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/AsmGenerate.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/Distribute$ValueNeedSpace.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/Distribute.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/Imm.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/ImmPool.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/Label.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/MachineBasicBlock.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/MachineFunction.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/MachineInstruction.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/Operand.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/OptimizedRegisterDistribute.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/PhysicRegister.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/PhysicRegisterPool.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/Tool.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/Use.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/VirtualRegister.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/identity/AsmOpcode.class" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/target/classes/asm/identity/Register.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/inspectionProfiles/Project_Default.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/Project_Default.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/Compiler.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/Compiler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/RiscVAssemblyCode.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/RiscVAssemblyCode.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/IRBuilder.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/IRBuilder.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/Module.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/Module.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/identity/Compare.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/identity/Compare.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/type/ArrayType.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/type/ArrayType.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/BasicBlock.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/BasicBlock.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/Value.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/Value.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/constant/ConstArray.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/constant/ConstArray.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/constant/ConstantExpr.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/constant/ConstantExpr.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/constant/ConstantFloat.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/constant/ConstantFloat.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/constant/ConstantInt.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/constant/ConstantInt.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/constant/GlobalVariable.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/constant/GlobalVariable.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/function/Function.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/function/Function.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/BinaryOperator.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/BinaryOperator.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/CallInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/CallInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/Instruction.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/Instruction.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/PHINode.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/PHINode.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/UnaryInstruction.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/UnaryInstruction.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/change/CastInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/change/CastInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/change/FPToSIInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/change/FPToSIInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/change/IToFPInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/change/IToFPInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/change/IntToPtrInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/change/IntToPtrInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/cmp/CmpInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/cmp/CmpInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/cmp/FCmpInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/cmp/FCmpInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/cmp/ICmpInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/cmp/ICmpInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/store/AllocaInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/store/AllocaInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/store/LoadInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/store/LoadInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/store/StoreInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/store/StoreInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/BranchInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/BranchInst.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/Operand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/Operand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/Tool.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/Tool.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/VirtualRegister.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/VirtualRegister.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/ReturnInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/ReturnInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/UnreachableInst.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/use/Use.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/use/Use.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/use/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/use/User.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/test.txt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/test.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/test/aaa.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/test/aaa.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/Compiler.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/Compiler.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/MiddleCodeGenerate.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/MiddleCodeGenerate.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/RiscVAssemblyCode.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/RiscVAssemblyCode.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/IRBuilder.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/IRBuilder.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/Module.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/Module.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/identity/Compare.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/identity/Compare.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/type/ArrayType.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/type/ArrayType.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/BasicBlock.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/BasicBlock.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/Value.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/Value.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/constant/ConstArray.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/constant/ConstArray.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/constant/ConstantFloat.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/constant/ConstantFloat.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/constant/ConstantInt.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/constant/ConstantInt.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/constant/GlobalVariable.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/constant/GlobalVariable.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/function/Function.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/function/Function.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/BinaryOperator.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/BinaryOperator.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/CallInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/CallInst.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/GetElementPtrInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/GetElementPtrInst.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/Instruction.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/Instruction.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/PHINode.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/PHINode.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/UnaryInstruction.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/UnaryInstruction.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/CastInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/CastInst.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/FPToSIInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/FPToSIInst.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/IToFPInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/IToFPInst.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/IntToPtrInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/IntToPtrInst.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/cmp/CmpInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/cmp/CmpInst.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/cmp/FCmpInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/cmp/FCmpInst.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/cmp/ICmpInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/cmp/ICmpInst.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/store/AllocaInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/store/AllocaInst.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/store/LoadInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/store/LoadInst.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/store/StoreInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/store/StoreInst.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/BranchInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/BranchInst.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/ReturnInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/ReturnInst.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/UnreachableInst.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/use/Use.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/use/Use.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/use/User.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/use/User.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/AsmGenerate.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/AsmGenerate.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/Distribute$ValueNeedSpace.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Distribute$ValueNeedSpace.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/Distribute.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Distribute.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/MachineInstruction.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/MachineInstruction.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/Operand.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Operand.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/Tool.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Tool.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/VirtualRegister.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/VirtualRegister.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -260,12 +168,24 @@
       <workItem from="1752893463887" duration="6680000" />
       <workItem from="1752901602091" duration="10977000" />
       <workItem from="1752920978209" duration="55752000" />
-      <workItem from="1753265572534" duration="284466000" />
+      <workItem from="1753265572534" duration="291895000" />
+      <workItem from="1753924333133" duration="3400000" />
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -369,6 +289,16 @@
           <url>file://$PROJECT_DIR$/src/main/java/RiscVAssemblyCode.java</url>
           <line>143</line>
           <option name="timeStamp" value="828" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Tool.java</url>
+          <line>286</line>
+          <option name="timeStamp" value="829" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java</url>
+          <line>176</line>
+          <option name="timeStamp" value="830" />
         </line-breakpoint>
         <breakpoint enabled="true" type="java-exception">
           <properties class="java.lang.NullPointerException" package="java.lang" />

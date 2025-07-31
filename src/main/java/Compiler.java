@@ -100,6 +100,6 @@ public class Compiler {
             throw new RuntimeException(e);
         }
         RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
-//        riscVAssemblyCode.asmGenerate(optimize);
+        riscVAssemblyCode.asmGenerate(optimize);
     }
 }

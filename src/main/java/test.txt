@@ -1,2 +1,46 @@
 .global main
 main:
+.Lentry
+	addi sp,sp,-40
+	sd ra,32(sp)
+	sd fp,24(sp)
+	addi fp,sp,24
+	j .L0
+.L0
+	j .L2
+.L2
+	j .L4
+.L4
+	j .L6
+.L6
+	j .L8
+.L8
+	j .L10
+.L10
+	j .L12
+.L12
+	j .L14
+.L14
+	j .L15
+.L15
+	j .L13
+.L13
+	j .L11
+.L11
+	j .L9
+.L9
+	j .L7
+.L7
+	j .L5
+.L5
+	j .L3
+.L3
+	j .L1
+.L1
+	j .LendBlock
+.LendBlock
+	li a0,23
+	ld fp,24(sp)
+	ld ra,32(sp)
+	addi sp,sp,40
+	ret 

@@ -83,8 +83,9 @@ public class MachineInstruction extends Operand {
 
     //更新操作数的使用者链
     public void updateUserList(Operand operand,Use use){
-        if(operand instanceof VirtualRegister virtualRegister&&use!=null)
-            virtualRegister.addUse(use);
+        if(use==null)
+            return;
+        operand.addUse(use);
     }
 
     public int getOpcode() {
@@ -132,9 +133,9 @@ public class MachineInstruction extends Operand {
 
     public String printToFile() {
         StringBuilder stringBuilder=new StringBuilder();
-        Operand operand1=this.operand1.operand;
-        Operand operand2=this.operand2.operand;
-        Operand res=this.res.operand;
+        Operand operand1=this.operand1==null?null:this.operand1.operand;
+        Operand operand2=this.operand2==null?null:this.operand2.operand;
+        Operand res=this.res==null?null:this.res.operand;
         stringBuilder.append(AsmOpcode.getOperate(opcode)).append(" ");
         switch(opcode){
             //加载/存储运算,寄存器栈空间草子哦

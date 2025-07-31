@@ -7,6 +7,8 @@ import ir.LLVMContext;
 import ir.identity.Opcode;
 import ir.value.BasicBlock;
 import ir.value.Value;
+import ir.value.constant.Constant;
+import ir.value.constant.ConstantInt;
 import ir.value.instruction.Instruction;
 
 //返回值指令
@@ -54,7 +56,25 @@ public class ReturnInst extends Instruction {
     //此时需要把sp，fp还有ra都复原
     @Override
     public MachineInstruction asmGenerate(MachineFunction function, MachineBasicBlock block, MachineInstruction preInstruction) {
-        //返回值存储到a0/fa0指令在分配寄存器的时候处理生成，因为需要根据值在寄存器还是栈空间，还是一个立即数来操作
+        Value value=getOperand(0);
+        if(value instanceof Constant constant){
+            MachineInstruction storeReturnV;
+            VirtualRegister virtualRegister;
+            if(value instanceof ConstantInt){
+                virtualRegister=new VirtualRegister(function.getVirRegister(),0,AsmGenerate.pool.get(Register.a0),value);
+            }
+            else{
+                virtualRegister=new VirtualRegister(function.getVirRegister(),1,AsmGenerate.pool.get(Register.fa0),value);
+            }
+            value.setVirtualRegister(virtualRegister);
+            storeReturnV=Tool.loadImmToRegister(function,block,ImmPool.getImm(constant),virtualRegister,preInstruction,true);
+            if(preInstruction!=null)
+                preInstruction.setNextInstruction(storeReturnV);
+            else if(block.getFirstInstruction()==null)
+                block.setFirstInstruction(storeReturnV);
+            preInstruction=storeReturnV;
+        }
+        //当返回值是一个phiNode节点的时候，返回值存储到a0/fa0指令在分配寄存器的时候处理生成，因为需要根据值在寄存器还是栈空间，还是一个立即数来操作
         PhysicRegister sp=AsmGenerate.pool.get(Register.sp);
         MachineInstruction restoreFp=new MachineInstruction(block,null,AsmOpcode.ld,AsmGenerate.pool.get(Register.fp),new VirtualRegister(function.getVirRegister(),0,sp,-16,null));
         MachineInstruction restoreRa=new MachineInstruction(block,null,AsmOpcode.ld,AsmGenerate.pool.get(Register.ra),new VirtualRegister(function.getVirRegister(),0,sp,-8,null));

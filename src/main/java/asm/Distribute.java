@@ -94,6 +94,9 @@ public class Distribute {
                 instruction.operand1.removeUserFromList();
                 instruction.removeInstructionFromList();
             }
+            else{
+                ((VirtualRegister)instruction.operand1.operand).value=distribute.get(usePhysicRegisterId).value;
+            }
             return;
         }
         //由于立即数只会出现在第二个操作数，因此第一个操作数如果非null，那么一定会是一个虚拟寄存器

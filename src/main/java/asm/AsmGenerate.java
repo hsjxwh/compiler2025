@@ -69,7 +69,7 @@ public class AsmGenerate {
                 func.setUpdateFp(storeFp);
                 block.firstInstruction.setNextInstruction(storeRa);
                 storeRa.setNextInstruction(storeFp);
-                updateFp.setNextInstruction(storeFp);
+                storeFp.setNextInstruction(updateFp);
                 preInstruction=updateFp;
                 VirtualRegister.init();
             }
@@ -98,12 +98,15 @@ public class AsmGenerate {
     }
 
     public void step3(MachineFunction function) {
+        //当是第二条结果是sp的指令的时候，这个时候应该用加法，因为是恢复sp
+        int adjustSp=0;
         MachineBasicBlock block=function.entry;
         //所有标志了需要在第三阶段改变的以fp为基址的偏移都要减去当前保存保护寄存器所使用的栈空间和保存旧栈帧的栈空间，因为帧指针指向的是保存旧栈帧的栈空间的起始地址
         int fpShouldAdd=-8*function.protectedRegisters.size()-8;
         //所有基于sp进行操作的指令偏移都需要加上栈帧大小，因为调用者sp-栈帧大小才是被调用函数也就是当前函数的sp指向的位置，sp指向的是栈帧空间最低地址，因此实际上应当计算正偏移，之前是只记录了栈帧大小应当减去的数字
         int spShouldAdd=function.stackSize;
         Imm minusStackSize=ImmPool.getImm(-spShouldAdd);
+        Imm stackSize=ImmPool.getImm(spShouldAdd);
         PhysicRegister sp=pool.get(Register.sp);
         PhysicRegister fp=pool.get(Register.fp);
         PhysicRegister t6=AsmGenerate.pool.get(Register.t6);
@@ -111,14 +114,34 @@ public class AsmGenerate {
             MachineInstruction instruction=block.firstInstruction;
             while(instruction!=null){
                 if(instruction.getOpcode()==AsmOpcode.addi&&instruction.operand1.operand==sp){
-                    if(Tool.immCanUse(Opcode.Sub,minusStackSize)){
-                        instruction.operand2.operand=minusStackSize;
+                    if(((PhysicRegister)instruction.res.operand).id==sp.id){
+                        if(adjustSp==0&&Tool.immCanUse(Opcode.Sub,minusStackSize)||adjustSp==1&&Tool.immCanUse(Opcode.Add,stackSize)){
+                            if(instruction.operand2!=null){
+                                instruction.operand2.removeUserFromList();
+                            }
+                            instruction.operand2=new Use(instruction,adjustSp==0?minusStackSize:stackSize);
+                        }
+                        else{
+                            MachineInstruction loadImm=new MachineInstruction(block,null,AsmOpcode.li,t6,adjustSp==0?minusStackSize:stackSize);
+                            instruction.setOpcode(AsmOpcode.add);
+                            instruction.insertPreInstruction(loadImm);
+                        }
+                        adjustSp=1;
                     }
                     else{
-                        MachineInstruction loadImm=new MachineInstruction(block,null,AsmOpcode.li,t6,minusStackSize);
-                        instruction.setOpcode(AsmOpcode.add);
-                        instruction.insertPreInstruction(loadImm);
+                        Imm imm=(Imm)instruction.operand2.operand;
+                        Imm immRes=ImmPool.getImm(imm.iValue+spShouldAdd);
+                        if(Tool.immCanUse(Opcode.Add,immRes)){
+                            instruction.operand2=new Use(instruction,immRes);
+                        }
+                        else{
+                            MachineInstruction loadImm=new MachineInstruction(block,null,AsmOpcode.li,t6,immRes);
+                            instruction.setOpcode(AsmOpcode.add);
+                            instruction.insertPreInstruction(loadImm);
+                        }
                     }
+                    instruction=instruction.nextInstruction;
+                    continue;
                 }
                 if(instruction.operand1!=null){
                     if(instruction.operand1.operand instanceof VirtualRegister virtualRegister&&Tool.useSpaceIsStackSpace(virtualRegister)){
@@ -146,6 +169,14 @@ public class AsmGenerate {
         }
     }
 
+    /*需要注意使用的临时寄存器不应该是当前指令使用的虚拟寄存器
+        出现的情况
+        （1）在res的位置出现，但是因为结果在所有指令都，一定是寄存器类型，此时他的下一条指令肯定是将寄存器的值加载到栈空间，而这条将寄存器的值加载到栈空间的指令就是可能会进入当前方法的地方，
+                需要在这条指令后方插入恢复寄存器的值的指令
+        （2）在operand1的位置出现，但是第一个操作数也一定是寄存器类型，此时他的上一条指令一定是将这个栈空间的值加载到寄存器，而这条将这个栈空间的值加载到寄存器就是进入当前指令的方法
+                需要在当前指令之后插入恢复寄存器的值的指令
+        （3）在operand2的位置出现，此时他可能是要用栈空间（比图lw，sw），此时需要在当前指令前方插入加载偏移指令，在当前指令之后插入恢复寄存器的值的指令，也有可能跟情况二一样，
+     */
     public void updateOffsetFp(MachineFunction function,MachineBasicBlock block,MachineInstruction instruction,VirtualRegister virtualRegister,int fpShouldAdd,int position){
         Imm imm=ImmPool.getImm(fpShouldAdd+virtualRegister.stackPosition);
         if(Tool.immCanUse(Opcode.Add,imm)){
@@ -179,15 +210,16 @@ public class AsmGenerate {
                     offset=fpShouldAdd-16;
                     tmpRegisterId=Register.t3;
                     needStoreTmpRegisterV=Distribute.distribute.containsKey(tmpRegisterId);
-                    use=instruction.operand2;
+                    use=instruction.res;
                     break;
                 default :
                     throw new IllegalStateException("Unexpected value: " + position);
             }
             VirtualRegister tmp=new VirtualRegister(function.getVirRegister(),0,pool.get(tmpRegisterId),null);
+            //保存原来的值的栈空间
+            VirtualRegister storeStackSpace=null;
             if(needStoreTmpRegisterV){
-                //保存原来的值的栈空间
-                VirtualRegister storeStackSpace=new VirtualRegister(function.getVirRegister(),0,pool.get(Register.fp),offset,null);
+                storeStackSpace=new VirtualRegister(function.getVirRegister(),0,pool.get(Register.fp),offset,null);
                 //保存原来的值
                 MachineInstruction storeTmpRegisterV=new MachineInstruction(block,null,AsmOpcode.sd,tmp,storeStackSpace);
                 instruction.insertPreInstruction(storeTmpRegisterV);
@@ -197,6 +229,11 @@ public class AsmGenerate {
             getAddress=new MachineInstruction(block,tmp,AsmOpcode.add,tmp,pool.get(Register.fp));
             instruction.insertPreInstruction(getAddress);
             instruction.changeData(tmp,use,position);
+            if(needStoreTmpRegisterV){
+                //恢复临时寄存器原来的值
+                MachineInstruction restoreTmpRegisterV=new MachineInstruction(block,null,AsmOpcode.ld,tmp,storeStackSpace);
+                instruction.insertNextInstruction(restoreTmpRegisterV);
+            }
         }
     }
 

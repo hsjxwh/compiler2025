@@ -27,10 +27,6 @@ public class VirtualRegister extends Operand {
     public boolean isArg =false;
     //需要注意的是寄存器被抢夺的时候并不会修改当前使用者链的关系，而是等遍历到把VirtualRegister当作操作数使用的指令对象的时候才会更新
     //因为过程中可能发生过很多次抢夺或者被抢夺的情况，避免因为实时修改而花费多些时间
-    //当前虚拟寄存器的使用者链头,和ir的User不是一个类
-    Use head=null;
-    //当前虚拟寄存器的使用链尾
-    Use tail=null;
     int stackBase=-1;
     int stackOffset=-1;
     public static StringBuilder stringBuilder;
@@ -124,24 +120,6 @@ public class VirtualRegister extends Operand {
         this.type = type;
     }
 
-    //更新使用者链的关系
-    public void addUse(Use use){
-        if(head==null){
-            head=use;
-            tail=use;
-        }
-        else if(head==tail){
-            tail=use;
-            head.setNextUser(tail);
-            tail.setPreUser(head);
-        }
-        else{
-            tail.setNextUser(use);
-            use.setPreUser(tail);
-            tail=use;
-        }
-    }
-
     public VirtualRegister getRegister() {
         return register;
     }
@@ -185,6 +163,21 @@ public class VirtualRegister extends Operand {
             }
             else{
                 return register.getPhysicRegisterName();
+            }
+        }
+    }
+
+    //获取物理寄存器名称
+    public int getPhysicRegisterId(){
+        if(physicRegister!=null){
+            return physicRegister.id;
+        }
+        else{
+            if(register.stackBase==-1){
+                return register.getPhysicRegisterId();
+            }
+            else{
+                return stackBase;
             }
         }
     }
