@@ -12,6 +12,7 @@ import ir.value.BasicBlock;
 import ir.value.Value;
 import ir.value.constant.ConstantInt;
 import ir.value.constant.GlobalVariable;
+import ir.value.instruction.store.AllocaInst;
 
 //GEP类型指令，计算一个内存地址，此GEP类型指令在函数体内，动态计算地址，索引可以是变量
 public class GetElementPtrInst extends Instruction{
@@ -140,12 +141,30 @@ public class GetElementPtrInst extends Instruction{
             storeAddressRegister=new VirtualRegister(function.getVirRegister(),0,null);
             preInstruction=asm.Tool.loadGlobalAddress(block,getGlobalVariable,storeAddressRegister,preInstruction);
         }
-        //否则可能是alloc分配的地址空间的基址，或者另外一条gep指令的结果
-        else{
-            //获取alloc分配空间的基址，偏移量为0，新建是为了防止修改原来alloc分配的地址的基址，会序会根据
-            storeAddressRegister=new VirtualRegister(function.getVirRegister(),0,address.getVirtualRegister(),0,null);
+        //否则可能是alloc分配的地址空间的基址
+        else if(address instanceof AllocaInst){
+            VirtualRegister allocAddress=address.getVirtualRegister();
+            //获取alloc分配空间的基址，偏移量为0，新建是为了防止修改原来alloc分配的地址的基址，然后再根据索引来更新偏移
+            storeAddressRegister=new VirtualRegister(function.getVirRegister(),0,allocAddress.getPhysicRegister(),0,null);
         }
-        int offset=0;
+        //或者另外一条gep指令的结果
+        else if(address instanceof GetElementPtrInst){
+            //对于全局标签的基址和局部数据的基址需要采用不同的方式
+            VirtualRegister baseAddress=address.getVirtualRegister();
+            //不为空说明是局部数组的基址且其偏移都是常量计算的结果的情况
+            if(baseAddress.getPhysicRegister()!=null){
+                storeAddressRegister=new VirtualRegister(function.getVirRegister(),0,baseAddress.getPhysicRegister(),baseAddress.getStackPosition(),null);
+            }
+            //不为空可能基址是数据基址(可能是局部数组、也可能是全局标签基址)加上偏移再利用add指令加上某条指令计算的结果，也可能只是基于全局标签基址的偏移
+            else{
+                storeAddressRegister=new VirtualRegister(function.getVirRegister(),0,baseAddress,baseAddress.getStackPosition(),null);
+            }
+        }
+        else{
+            throw new IllegalArgumentException("gep指令没有这种基址");
+        }
+        //在第一次遇到索引是某条非局部常量以及非全局数组常量指令的计算结果的时候置为true
+        boolean indexHasInstRes=false;
         //当前索引对应的数组维度的子元素类型
         LLVMType indexType=sourceType instanceof ArrayType arrayType?arrayType.getContainedType():sourceType;
         //索引要么是一个整数立即数，要么是一条指令的计算结果
@@ -156,30 +175,61 @@ public class GetElementPtrInst extends Instruction{
             if(indexV instanceof ConstantInt constantInt){
                 index=constantInt.getValue();
                 if(indexType instanceof ArrayType arrayType){
-                    offset+=arrayType.getSmallestElementSize()*index;
+                    storeAddressRegister.stackPosition+=arrayType.getSmallestElementSize()*index;
                     indexType=arrayType.getContainedType();
                 }
                 else{
-                    offset+=index*4;
+                    storeAddressRegister.stackPosition+=index*4;
                 }
             }
             //否则是ssa值或者一条指令的结果
             else{
-                //获取结果值
-                Operand operand=asm.Tool.getOperand(function,indexV);
-                MachineInstruction updateAddress=new MachineInstruction(block,storeAddressRegister,AsmOpcode.add,storeAddressRegister,operand);
-                if(preInstruction!=null)
-                    preInstruction.setNextInstruction(updateAddress);
-                else
-                    block.setFirstInstruction(updateAddress);
-                preInstruction=updateAddress;
+                VirtualRegister offset=indexV.getVirtualRegister();
+                VirtualRegister baseAddress=address.getVirtualRegister();
+                //当是基于fp进行偏移计算的时候，需要将已经计算好的地址加载到新的空间中，然后和指令结果运算，后续则一直操作这块空间就好
+                if(!indexHasInstRes&&baseAddress.getPhysicRegister()!=null){
+                    //存放地址结果,此时偏移重置，
+                    VirtualRegister res=new VirtualRegister(function.getVirRegister(),null);
+                    //得到fp指向的位置
+                    MachineInstruction step1=new MachineInstruction(block,res,AsmOpcode.add,AsmGenerate.pool.get(Register.zero),baseAddress.getPhysicRegister());
+                    if(preInstruction!=null){
+                        preInstruction.setNextInstruction(step1);
+                    }
+                    else{
+                        block.setFirstInstruction(step1);
+                    }
+                    MachineInstruction step2;
+                    Imm imm=ImmPool.getImm(storeAddressRegister.stackPosition);
+                    //加上已经计算过的偏移,如果偏移不在12位立即数范围中的时候，需要加载到临时寄存器中
+                    if(Tool.immCanUse(Opcode.Add,imm)){
+                        step2=new MachineInstruction(block,res,AsmOpcode.addi,res,imm);
+                        step1.setNextInstruction(step2);
+                    }
+                    else{
+                        PhysicRegister t6=AsmGenerate.pool.get(Register.t6);
+                        MachineInstruction loadImm=new MachineInstruction(block,null,AsmOpcode.li,t6,imm);
+                        step1.setNextInstruction(loadImm);
+                        step2=new MachineInstruction(block,res,AsmOpcode.add,res,t6);
+                    }
+                    //加上新的索引值，也就是某条指令的计算结果
+                    MachineInstruction step3=new MachineInstruction(block,res,AsmOpcode.add,res,offset);
+                    step2.setNextInstruction(step3);
+                    storeAddressRegister=res;
+                    indexHasInstRes=true;
+                }
+                //否则直接在当前指令之前加入计算偏移的指令就好
+                else{
+                    //增加偏移
+                    MachineInstruction addOffset=new MachineInstruction(block,storeAddressRegister,AsmOpcode.add,storeAddressRegister,offset);
+                    if(preInstruction!=null)
+                        preInstruction.insertPreInstruction(addOffset);
+                    else
+                        block.setFirstInstruction(addOffset);
+                }
             }
             if(indexType instanceof ArrayType arrayType){
                 indexType=arrayType.getContainedType();
             }
-        }
-        if(offset!=0){
-            preInstruction= Tool.getI64AddInstruction(function,block,preInstruction,storeAddressRegister,storeAddressRegister,ImmPool.getImm(offset));
         }
         setVirtualRegister(storeAddressRegister);
         return preInstruction;

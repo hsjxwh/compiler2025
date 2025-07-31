@@ -6,15 +6,13 @@
   <component name="ChangeListManager">
     <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/asm/Tool.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/Tool.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/UnaryInstruction.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/UnaryInstruction.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/TestLexer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/TestLexer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/test.txt" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/test.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/Compiler.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/Compiler.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/MiddleCodeGenerate.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/MiddleCodeGenerate.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/VirtualRegister.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/VirtualRegister.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/identity/AsmOpcode.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/identity/AsmOpcode.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/Distribute.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Distribute.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/asm/Tool.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Tool.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/TestLexer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/TestLexer.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -75,7 +73,7 @@
     "settings.editor.selected.configurable": "preferences.pluginManager",
     "vue.rearranger.settings.migration": "true",
     "应用程序.Compiler.executor": "Debug",
-    "应用程序.TestLexer (1).executor": "Debug",
+    "应用程序.TestLexer (1).executor": "Run",
     "应用程序.TestLexer.executor": "Run"
   }
 }]]></component>
@@ -176,7 +174,8 @@
       <workItem from="1753943649507" duration="2918000" />
       <workItem from="1753946791767" duration="7177000" />
       <workItem from="1753954502526" duration="6657000" />
-      <workItem from="1753962193344" duration="1977000" />
+      <workItem from="1753962193344" duration="2776000" />
+      <workItem from="1753965305571" duration="7305000" />
     </task>
     <servers />
   </component>
@@ -254,22 +253,22 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
-          <line>416</line>
+          <line>419</line>
           <option name="timeStamp" value="911" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
-          <line>418</line>
+          <line>421</line>
           <option name="timeStamp" value="912" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
-          <line>421</line>
+          <line>424</line>
           <option name="timeStamp" value="913" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
-          <line>384</line>
+          <line>387</line>
           <option name="timeStamp" value="914" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
@@ -278,64 +277,40 @@
           <option name="timeStamp" value="916" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/store/StoreInst.java</url>
-          <line>36</line>
-          <option name="timeStamp" value="922" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/store/StoreInst.java</url>
-          <line>70</line>
-          <option name="timeStamp" value="923" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/store/StoreInst.java</url>
-          <line>72</line>
-          <option name="timeStamp" value="925" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/store/StoreInst.java</url>
-          <line>75</line>
-          <option name="timeStamp" value="926" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java</url>
-          <line>77</line>
-          <option name="timeStamp" value="927" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java</url>
-          <line>79</line>
-          <option name="timeStamp" value="928" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java</url>
-          <line>78</line>
-          <option name="timeStamp" value="929" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java</url>
-          <line>80</line>
-          <option name="timeStamp" value="930" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java</url>
-          <line>168</line>
-          <option name="timeStamp" value="931" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java</url>
-          <line>180</line>
-          <option name="timeStamp" value="932" />
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>433</line>
+          <option name="timeStamp" value="950" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
-          <line>136</line>
-          <option name="timeStamp" value="933" />
+          <line>184</line>
+          <option name="timeStamp" value="954" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>186</line>
+          <option name="timeStamp" value="955" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>353</line>
+          <option name="timeStamp" value="958" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Tool.java</url>
+          <line>358</line>
+          <option name="timeStamp" value="959" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Tool.java</url>
+          <line>355</line>
+          <option name="timeStamp" value="960" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
     <pin-to-top-manager>
       <pinned-members>
+        <PinnedItemInfo parentTag="asm.VirtualRegister" memberName="physicRegister" />
         <PinnedItemInfo parentTag="asm.MachineInstruction" memberName="preInstruction" />
         <PinnedItemInfo parentTag="ir.value.BasicBlock" memberName="currentBlock" />
         <PinnedItemInfo parentTag="ir.value.constant.GlobalVariable" memberName="virtualRegister" />
@@ -351,17 +326,15 @@
         <PinnedItemInfo parentTag="asm.VirtualRegister" memberName="id" />
         <PinnedItemInfo parentTag="ir.value.function.Argument" memberName="type" />
         <PinnedItemInfo parentTag="ir.value.BasicBlock" memberName="name" />
+        <PinnedItemInfo parentTag="asm.VirtualRegister" memberName="stackPosition" />
         <PinnedItemInfo parentTag="ir.value.instruction.cmp.ICmpInst" memberName="type" />
         <PinnedItemInfo parentTag="asm.MachineFunction" memberName="virRegister" />
       </pinned-members>
     </pin-to-top-manager>
     <watches-manager>
       <configuration name="Application">
-        <watch expression="((Function)this.function).name" custom="MiddleCodeGenerate,ir.value.function.Function" />
-        <watch expression="((IRBuilder)this.irBuilder).block" custom="ir.IRBuilder,MiddleCodeGenerate" />
-        <watch expression="beforeCover" />
-        <watch expression="((IRBuilder)this.irBuilder).block.name" />
-        <watch expression="virtualRegister.stackPosition" />
+        <watch expression="operand1" />
+        <watch expression="instruction.operand1.operand" />
       </configuration>
     </watches-manager>
   </component>

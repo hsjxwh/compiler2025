@@ -13,7 +13,7 @@ public class VirtualRegister extends Operand {
     //fp开始已经使用的空间
     public static int useSpace=0;
     //相对寄存器偏移，此时physicRegister应该为sp或者fp
-    int stackPosition=0;
+    public int stackPosition=0;
     //为0整型寄存器，为1浮点寄存器
     int type;
     //如果是加载立即数或者因为计算而把值加载到寄存器中的话，标志为真,意思是为真的话只是临时使用这个寄存器
@@ -25,10 +25,6 @@ public class VirtualRegister extends Operand {
     //是否是当前函数的实参。如果是那么是需要不同的偏移计算方式的，因为当前局部分配的空间都是fp-偏移得到栈空间基址，
     // 但是如果是当前函数的实参的话，他的参数如果被分配到了栈空间，那么他应该在当前函数的调用者的栈帧当中，也就是说该用加法计算偏移，即fp+offset
     public boolean isArg =false;
-    //需要注意的是寄存器被抢夺的时候并不会修改当前使用者链的关系，而是等遍历到把VirtualRegister当作操作数使用的指令对象的时候才会更新
-    //因为过程中可能发生过很多次抢夺或者被抢夺的情况，避免因为实时修改而花费多些时间
-    int stackBase=-1;
-    int stackOffset=0;
     public static StringBuilder stringBuilder;
     //虚拟寄存器需要增加一个value的成员是因为：
     // （1）在第二此扫描的时候才能确定具体的位置，可能存在寄存器，也可能存在栈空间当中，而在指令执行的过程中，也有可能遇到抢夺成功了别人的寄存器或者说寄存器被抢夺的情况，此时value的应该创建一个新的虚拟寄存器对象给value
@@ -158,12 +154,7 @@ public class VirtualRegister extends Operand {
             return Register.getName(physicRegister.id);
         }
         else{
-            if(register.stackBase==-1){
-                return Register.getName(stackBase);
-            }
-            else{
-                return register.getPhysicRegisterName();
-            }
+            return register.getPhysicRegisterName();
         }
     }
 
@@ -173,12 +164,7 @@ public class VirtualRegister extends Operand {
             return physicRegister.id;
         }
         else{
-            if(register.stackBase==-1){
-                return register.getPhysicRegisterId();
-            }
-            else{
-                return stackBase;
-            }
+            return register.getPhysicRegisterId();
         }
     }
 
@@ -194,18 +180,11 @@ public class VirtualRegister extends Operand {
             stringBuilder.append(stackPosition).append("(").append(Register.getName(physicRegister.id)).append(")");
         }
         else{
-            if(stackBase!=-1){
-                stringBuilder.append(stackOffset).append("(").append(Register.getName(stackBase)).append(")");
+            VirtualRegister virtualRegister=this;
+            while(virtualRegister.physicRegister==null){
+                virtualRegister=virtualRegister.getRegister();
             }
-            else{
-                VirtualRegister virtualRegister=this;
-                while (virtualRegister.getRegister()!=null){
-                    stackOffset+= virtualRegister.getStackPosition();
-                    virtualRegister=virtualRegister.getRegister();
-                }
-                stackBase= virtualRegister.physicRegister.id;
-                stringBuilder.append(stackOffset).append("(").append(Register.getName(stackBase)).append(")");
-            }
+            stringBuilder.append(stackPosition).append("(").append(Register.getName(virtualRegister.physicRegister.id)).append(")");
         }
         return stringBuilder.toString();
     }

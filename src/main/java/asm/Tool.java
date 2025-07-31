@@ -350,6 +350,27 @@ public class Tool {
         farJump.insertPreInstruction(instruction);
     }
 
+    //获取一个元素的大小
+    public static int getDataSize(VirtualRegister virtualRegister){
+        if(virtualRegister.value!=null){
+            return virtualRegister.value.getDataSize();
+        }
+        else{
+            return getDataSize(virtualRegister.getRegister());
+        }
+    }
+
+    //获取优先系数，没有值的为0即可
+    public static int getOptimizationScore(VirtualRegister virtualRegister){
+        if(virtualRegister.value!=null){
+            return virtualRegister.value.getOptimizationScore();
+        }
+        else if(virtualRegister.getRegister()!=null){
+            return getOptimizationScore(virtualRegister.getRegister());
+        }
+        else
+            return 0;
+    }
     //获取寄存器的名字
     public static String getRegisterName(Operand operand){
         if(operand instanceof PhysicRegister physicRegister){
@@ -373,37 +394,6 @@ public class Tool {
         }
         else{
             return getRegisterId(((VirtualRegister)operand).getRegister());
-        }
-    }
-
-    //获取地址立即数加法指令
-    public static MachineInstruction getI64AddInstruction(MachineFunction function,MachineBasicBlock block,MachineInstruction preInstruction,Operand res,Operand operand1,Imm imm){
-        MachineInstruction instruction;
-        if(immCanUse(Opcode.Add,imm)){
-            MachineInstruction inst= new MachineInstruction(block,res,AsmOpcode.addi,operand1,imm);
-            if(preInstruction!=null){
-                preInstruction.setNextInstruction(inst);
-            }
-            else{
-                block.setFirstInstruction(inst);
-            }
-            return inst;
-        }
-        else{
-            //创建存放立即数的虚拟寄存器
-            VirtualRegister storeImm=new VirtualRegister(function.getVirRegister(),0,imm.getConstant());
-            //将立即数存到虚拟寄存器，并更新指令流
-            MachineInstruction loadImm=loadImmToRegister(function,block,imm,storeImm,preInstruction,true);
-            if(preInstruction!=null){
-                preInstruction.setNextInstruction(loadImm);
-            }
-            else{
-                block.setFirstInstruction(loadImm);
-            }
-            //创建指令，什么位置是立即数，那么对应操作数的位置填写存放立即数的虚拟寄存器storeImm
-            instruction=getIBinaryInstructionForAllRegister(block,res,operand1,storeImm,Opcode.Add);
-            loadImm.setNextInstruction(instruction);
-            return instruction;
         }
     }
 

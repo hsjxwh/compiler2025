@@ -123,6 +123,6 @@ public final class AsmOpcode {
 
     //判断指令的第二个操作数是否需要把栈空间的值存到寄存器里面
     public static boolean ifOperand2NeedStoreToRegister(int opcode){
-        return !(opcode==lw||opcode==ld||opcode==flw||opcode==sw||opcode==fsw||opcode==sd);
+        return !(opcode==lw||opcode==ld||opcode==flw||opcode==sw||opcode==fsw||opcode==sd||opcode==fld||opcode==fsd);
     }
 }

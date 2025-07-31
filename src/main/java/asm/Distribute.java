@@ -139,7 +139,8 @@ public class Distribute {
                         adjustOffsetForAlloc(virtualRegister);
                         return;
                     }
-                    useRegisterAtAsm(block,instruction,virtualRegister,ValueNeedSpace.operand1, virtualRegister.type,virtualRegister.value.getDataSize(),false);
+                    if(AsmOpcode.ifNeedStoreToRegister(instruction.opcode)&&virtualRegister.value!=null)
+                        useRegisterAtAsm(block,instruction,virtualRegister,ValueNeedSpace.operand1, virtualRegister.type,Tool.getDataSize(virtualRegister),false);
                 }
             }
         }
@@ -155,7 +156,8 @@ public class Distribute {
                         adjustOffsetForAlloc(virtualRegister);
                         return;
                     }
-                    useRegisterAtAsm(block,instruction,virtualRegister,ValueNeedSpace.operand2, virtualRegister.type,virtualRegister.value.getDataSize(),false);
+                    if(AsmOpcode.ifNeedStoreToRegister(instruction.opcode)&&virtualRegister.value!=null)
+                        useRegisterAtAsm(block,instruction,virtualRegister,ValueNeedSpace.operand2, virtualRegister.type,Tool.getDataSize(virtualRegister),false);
                 }
             }
         }
@@ -199,12 +201,13 @@ public class Distribute {
             else{
                 //当空闲寄存器为0是，需要获取virtualRegister存储的抢夺寄存器优先系数，比较当前有着所有最小抢占寄存器优先系数的值值的系数查看是否可以抢占寄存器
                 //需要注意的是，第一次寄存器满的时候需要遍历一次列表找出拥有最小优先系数的值，此后才每次更新都更新此值
-                if(freeIRegister.isEmpty()){
+                if(registerType==0&&freeIRegister.isEmpty()||registerType==1&&freeFRegister.isEmpty()){
                     //获取当前拥有寄存器的ssa值中抢夺寄存器优先系数最低的一个
                     if(registerType==0&&smallestScoreIValue==null||registerType==1&&smallestScoreFValue==null)
                         getSmallestScoreValue(registerType);
-                    int score=virtualRegister.value.getOptimizationScore();
-                    if(registerType==0&&score>smallestScoreIValue.value.getOptimizationScore()||registerType==1&&score>smallestScoreFValue.value.getOptimizationScore()){
+                    int score=Tool.getOptimizationScore(virtualRegister);
+                    if(registerType==0&&score>Tool.getOptimizationScore(smallestScoreIValue)
+                            ||registerType==1&&score>Tool.getOptimizationScore(smallestScoreFValue)){
                         //将某个即将被抢夺的寄存器中的值存储到栈空间,register被抢夺的寄存器
                         PhysicRegister register=storeTheVBeRobbed(function,block,inst, virtualRegister, registerType);
                         virtualRegister.setPhysicRegister(register);
@@ -428,7 +431,7 @@ public class Distribute {
 
     //遍历列表，type为0时找出使用整数寄存器中value优先系数最低的值，否则找出浮点寄存器中value优先系数最低的值
     public void getSmallestScoreValue(int type){
-        int minScore=0;
+        int minScore=Integer.MAX_VALUE;
         for(Map.Entry<Integer,VirtualRegister> entry:distribute.entrySet()){
             VirtualRegister register=entry.getValue();
             if(register.getType()==type){
