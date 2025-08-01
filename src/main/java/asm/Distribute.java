@@ -135,12 +135,12 @@ public class Distribute {
                 virtualRegister=Tool.checkUpdateVirtualRegister(instruction,virtualRegister, ValueNeedSpace.operand1);
                 //然后检查是否是栈空间，然后在当前指令前插入从栈空间取数据到寄存器的指令
                 if(asm.Tool.useSpaceIsStackSpace(virtualRegister)){
-                    if(virtualRegister.isAllocAddress){
-                        adjustOffsetForAlloc(virtualRegister);
+                    if(virtualRegister.isAllocAddress&&virtualRegister.needAdjustAddress){
+                        stackTop-=virtualRegister.allocSize;
+                        virtualRegister.needAdjustAddress=false;
                         return;
                     }
-                    if(AsmOpcode.ifNeedStoreToRegister(instruction.opcode)&&virtualRegister.value!=null)
-                        useRegisterAtAsm(block,instruction,virtualRegister,ValueNeedSpace.operand1, virtualRegister.type,Tool.getDataSize(virtualRegister),false);
+                    useRegisterAtAsm(block,instruction,virtualRegister,ValueNeedSpace.operand1, virtualRegister.type,Tool.getDataSize(virtualRegister), !AsmOpcode.storeValueBeforeInst(instruction.opcode));
                 }
             }
         }
@@ -152,12 +152,12 @@ public class Distribute {
             else if(instruction.operand2.operand instanceof VirtualRegister virtualRegister){
                 virtualRegister=Tool.checkUpdateVirtualRegister(instruction,virtualRegister, ValueNeedSpace.operand2);
                 if(asm.Tool.useSpaceIsStackSpace(virtualRegister)&&AsmOpcode.ifOperand2NeedStoreToRegister(instruction.opcode)){
-                    if(virtualRegister.isAllocAddress){
-                        adjustOffsetForAlloc(virtualRegister);
-                        return;
-                    }
-                    if(AsmOpcode.ifNeedStoreToRegister(instruction.opcode)&&virtualRegister.value!=null)
-                        useRegisterAtAsm(block,instruction,virtualRegister,ValueNeedSpace.operand2, virtualRegister.type,Tool.getDataSize(virtualRegister),false);
+                    useRegisterAtAsm(block,instruction,virtualRegister,ValueNeedSpace.operand2, virtualRegister.type,Tool.getDataSize(virtualRegister),false);
+                }
+                else if(virtualRegister.isAllocAddress&&virtualRegister.needAdjustAddress){
+                    stackTop-=virtualRegister.allocSize;
+                    virtualRegister.needAdjustAddress=false;
+                    return;
                 }
             }
         }
@@ -166,17 +166,6 @@ public class Distribute {
             if(instruction.res.operand instanceof VirtualRegister register){
                 getStackMemoryOrRegister(block,instruction,register,ValueNeedSpace.res);
             }
-        }
-    }
-
-    //更改实参栈空间或者局部数组的栈空间的偏移
-    public void adjustOffsetForAlloc(VirtualRegister virtualRegister){
-        if(virtualRegister.needAdjustAddress){
-            int size=virtualRegister.getStackPosition();
-            //这段栈空间的起始地址
-            int start=makeSureAlign(size);;
-            virtualRegister.setStackPosition(start);
-            virtualRegister.needAdjustAddress=false;
         }
     }
 

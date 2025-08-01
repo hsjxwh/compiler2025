@@ -155,7 +155,7 @@ public class MachineInstruction extends Operand {
                 break;
             //有结果的寄存器寄存器操作
                 //整数运算操作
-            case AsmOpcode.add,AsmOpcode.addw,AsmOpcode.subw,AsmOpcode.mulw,AsmOpcode.divw,AsmOpcode.remw,AsmOpcode.andw,AsmOpcode.orw,AsmOpcode.xorw,AsmOpcode.sraw,AsmOpcode.srlw,AsmOpcode.sllw,
+            case AsmOpcode.add,AsmOpcode.addw,AsmOpcode.sub,AsmOpcode.subw,AsmOpcode.mulw,AsmOpcode.divw,AsmOpcode.remw,AsmOpcode.andw,AsmOpcode.orw,AsmOpcode.xorw,AsmOpcode.sraw,AsmOpcode.srlw,AsmOpcode.sllw,
                  //浮点数运算操作
                  AsmOpcode.fadd_s,AsmOpcode.fsub_s,AsmOpcode.fmul_s,AsmOpcode.fdiv_s,AsmOpcode.fsgnjn_s,
                  //类型转换指令

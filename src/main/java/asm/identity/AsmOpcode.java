@@ -51,7 +51,8 @@ public final class AsmOpcode {
         fld=48,//加载栈空间的指到浮点寄存器当中
         fsd=49,//将浮点寄存器的内容加载到栈空间当中
         slt=50,//整数小于
-        sle=51//整数小于等于
+        sle=51,//整数小于等于
+        sub=52//64位减法
     ;
 
     public static String getOperate(int opcode){
@@ -107,6 +108,7 @@ public final class AsmOpcode {
             case sle -> "sle";
             case sgt-> "sgt";
             case sge-> "sge";
+            case sub->"sub";
             default -> throw new RuntimeException("Unknown opcode " + opcode);
         };
     }
@@ -116,8 +118,8 @@ public final class AsmOpcode {
         return opcode==j||opcode==beqz||opcode==bnez;
     }
 
-    //当某条指令的某个操作数被分配了寄存器的时候，判断需不需要将操作数存储到寄存器，比如说加载立即数的伪指令li不需要插入将值放到寄存器的指令，整数和浮点之间的转换比叫特殊，他的结果寄存器不用将操作数存储到寄存器
-    public static boolean ifNeedStoreToRegister(int opcode){
+    //但指令是以下指令的时候需要将指令的结果存到栈空间，在后方插入指令，否则需要将栈空间的值存到寄存器
+    public static boolean storeValueBeforeInst(int opcode){
         return !(opcode==la||opcode==li||opcode==lw||opcode==flw||opcode==ld);
     }
 

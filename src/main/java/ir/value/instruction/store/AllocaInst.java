@@ -67,9 +67,10 @@ public class AllocaInst extends UnaryInstruction {
         //获取需要分配内存空间的数组类型
         ArrayType arrayType=(ArrayType) allocatedType;
         //获取数组所需要的空间大小，单位是字节
-        int size=arrayType.getElementNums()*arrayType.getElementType().getAlignment();
-        //分配栈空间，address应当指向分配给数组的栈空间的首地址
-        VirtualRegister address=new VirtualRegister(function.getVirRegister(),0,AsmGenerate.pool.get(Register.fp),size,this);
+        int size=arrayType.getSmallestElementSize()*arrayType.getSmallestElementType().getAlignment();
+        //分配栈空间，address应当指向分配给数组的栈空间的首地址,因为元素类型都是4字节的，因此一定会对齐
+        //因为都是在函数的入口快分配局部数组，因此可以叠加计算偏移
+        VirtualRegister address=new VirtualRegister(function.getVirRegister(),0,AsmGenerate.pool.get(Register.fp),-size-function.allocSize,this);
         address.isAllocAddress=true;
         address.needAdjustAddress=true;
         //将虚拟寄存器当作当前value的虚拟寄存器

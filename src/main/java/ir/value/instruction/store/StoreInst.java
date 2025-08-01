@@ -62,14 +62,13 @@ public class StoreInst extends Instruction {
             //地址一定是整数，要存放全局标识符地址的寄存器
             VirtualRegister storeAddress=new VirtualRegister(function.getVirRegister(),0,addr);
             //获取标签地址，存再寄存器storeAddress
-            MachineInstruction getLabelAddress=new MachineInstruction(block,null, AsmOpcode.la,storeAddress,null);
+            MachineInstruction getLabelAddress=new MachineInstruction(block,null, AsmOpcode.la,storeAddress,label);
             //将数据存储到寄存器storeAddress的存储的地址的偏移量为0的位置
             load=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,operand,new VirtualRegister(function.getVirRegister(),0,storeAddress,0,addr));
             Tool.updateInstructionRel(block,preInstruction,getLabelAddress,load);
         }
         else{
-            VirtualRegister virtualRegister=value.getVirtualRegister();
-            load=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,operand,new VirtualRegister(function.getVirRegister(),0,virtualRegister,0,addr));
+            load=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,operand,addr.getVirtualRegister());
             if(preInstruction!=null){
                 preInstruction.setNextInstruction(load);
             }

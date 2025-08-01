@@ -20,8 +20,10 @@ public class VirtualRegister extends Operand {
     boolean useTmpRegister=false;
     //如果代表数组基址，则标志isAllocAddress为true，
     public boolean isAllocAddress=false;
-    //如果是第一阶段生成的栈基址，大部分需要在第二阶段考虑对齐
+    //对于常规指令，如果是第一阶段生成的栈基址，大部分需要在第二阶段考虑对齐，对于使用alloc分配空间的第一块指令，需要调整偏移，栈空间大小
     public boolean needAdjustAddress=false;
+    //存放needAdjustAddress和isAllocAddress为真的时候，需要给当前栈空间加的的偏移
+    public int allocSize=0;
     //是否是当前函数的实参。如果是那么是需要不同的偏移计算方式的，因为当前局部分配的空间都是fp-偏移得到栈空间基址，
     // 但是如果是当前函数的实参的话，他的参数如果被分配到了栈空间，那么他应该在当前函数的调用者的栈帧当中，也就是说该用加法计算偏移，即fp+offset
     public boolean isArg =false;

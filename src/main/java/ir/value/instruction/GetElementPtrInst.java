@@ -145,7 +145,14 @@ public class GetElementPtrInst extends Instruction{
         else if(address instanceof AllocaInst){
             VirtualRegister allocAddress=address.getVirtualRegister();
             //获取alloc分配空间的基址，偏移量为0，新建是为了防止修改原来alloc分配的地址的基址，然后再根据索引来更新偏移
-            storeAddressRegister=new VirtualRegister(function.getVirRegister(),0,allocAddress.getPhysicRegister(),0,null);
+            storeAddressRegister=new VirtualRegister(function.getVirRegister(),0,allocAddress.getPhysicRegister(),allocAddress.getStackPosition(),null);
+            //由于局部数组分配不会在代码中显示分配数组的大小，所以应该在第一条使用他的偏移的位置来调整偏移
+            if(allocAddress.needAdjustAddress){
+                storeAddressRegister.needAdjustAddress=true;
+                storeAddressRegister.isAllocAddress=true;
+                storeAddressRegister.allocSize=allocAddress.stackPosition;
+                allocAddress.needAdjustAddress=false;
+            }
         }
         //或者另外一条gep指令的结果
         else if(address instanceof GetElementPtrInst){
@@ -164,9 +171,10 @@ public class GetElementPtrInst extends Instruction{
             throw new IllegalArgumentException("gep指令没有这种基址");
         }
         //在第一次遇到索引是某条非局部常量以及非全局数组常量指令的计算结果的时候置为true
+        //获取的地址都是某块数据空间或者某块数据空间的指定基址，也就是当前要访问的空间的基址，即最低地址，因此计算偏移需要每次用加法
         boolean indexHasInstRes=false;
         //当前索引对应的数组维度的子元素类型
-        LLVMType indexType=sourceType instanceof ArrayType arrayType?arrayType.getContainedType():sourceType;
+        LLVMType indexType=sourceType;
         //索引要么是一个整数立即数，要么是一条指令的计算结果
         for(int i=1;i<numberUseOperate;i++){
             Value indexV=getOperand(i);
@@ -175,8 +183,7 @@ public class GetElementPtrInst extends Instruction{
             if(indexV instanceof ConstantInt constantInt){
                 index=constantInt.getValue();
                 if(indexType instanceof ArrayType arrayType){
-                    storeAddressRegister.stackPosition+=arrayType.getSmallestElementSize()*index;
-                    indexType=arrayType.getContainedType();
+                    storeAddressRegister.stackPosition+=arrayType.getSmallestElementSize()*4*index;
                 }
                 else{
                     storeAddressRegister.stackPosition+=index*4;
