@@ -117,6 +117,8 @@ public class RiscVAssemblyCode {
     public void funcAsmGenerate(PrintWriter printWriter,boolean optimize){
         ArrayList<Function> functions=module.getFunctionsOrder();
         for(Function irFunction:functions){
+            if(irFunction.isLibFunction())
+                continue;
             String name=irFunction.getName();
             printWriter.println(".global "+name);
             printWriter.println(name+":");

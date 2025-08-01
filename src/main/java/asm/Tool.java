@@ -147,6 +147,7 @@ public class Tool {
                 int registerId=argument.getRegisterId();
                 operand=new VirtualRegister(function.getVirRegister(),Register.isAIRegister(registerId)?0:1,AsmGenerate.pool.get(registerId),argument);
                 Distribute.distribute.put(registerId,(VirtualRegister) operand);
+                value.setVirtualRegister((VirtualRegister) operand);
             }
             if(operand==null){
                 throw new IllegalArgumentException("当前编译器中操作数只能是立即数或者某条指令的结果的结果，如果为null说明有指令的asmGenerate方法没写好");
@@ -194,18 +195,21 @@ public class Tool {
     }
 
     //获取参数存储的寄存器位置,插入保存寄存器原来的值的指令,后续需要判断sw指令的第一个操作数的寄存器是否有使用者，没有的话需要是你出保存参数寄存器原来的值的指令
-    public static MachineInstruction getArgRegister(MachineFunction function, MachineBasicBlock block,VirtualRegister sourceV, Value value, MachineInstruction preInstruction){
+    public static MachineInstruction getArgRegister(MachineFunction function, MachineBasicBlock block, Value value, MachineInstruction preInstruction){
         //存储地址的指令
         MachineInstruction storeArg;
         //存储结果的地方
-        VirtualRegister register=new VirtualRegister(function.getVirRegister(),value.getVirtualRegister().type,null,null);
+        VirtualRegister register;
         //是全局标识符的时候一定是单值全局标识符,如果参数使用的是栈空间，需要再第一条指令调整偏移量
         if(value instanceof GlobalVariable globalVariable){
             int type=globalVariable.getValueType() instanceof IntegerType?0:1;
-            if(type==0)
+            register=new VirtualRegister(function.getVirRegister(),type,null,null);
+            if(type==0){
                 getArgIVirtualRegister(register);
-            else
+            }
+            else{
                 getArgFVirtualRegister(register);
+            }
             if(!Tool.useSpaceIsStackSpace(register)){
                 VirtualRegister storeRegisterV=new VirtualRegister(function.getVirRegister(),type,null);
                 MachineInstruction storeRegisterVToStack=new MachineInstruction(block,null,type==0?AsmOpcode.ld:AsmOpcode.flw,register,storeRegisterV);
@@ -222,6 +226,7 @@ public class Tool {
         }
         //gep指令的时候代表索取的是一个数组的地址,gep指令一定先于使用的使用的时候解析，因此直接获取虚拟寄存器即可,如果是数组的具体值会是一个load指令获取gep指令指向的值
         else if(value instanceof GetElementPtrInst){
+            register=new VirtualRegister(function.getVirRegister(),0,null,null);
             getArgIVirtualRegister(register);
             //获取地址
             //地址可能存在一块栈空间，也右可能存在寄存器里面，默认存在寄存器里面，第二阶段分配了寄存器的时候，会自动根据是否是栈空间来插入读取指令并将操作数替换成寄存器
@@ -239,13 +244,15 @@ public class Tool {
             int registerType;
             //参数是整型值
             if(getRegisterType(value.getType())==0) {
-                getArgIVirtualRegister(register);
                 registerType=0;
+                register=new VirtualRegister(function.getVirRegister(),registerType,null,null);
+                getArgIVirtualRegister(register);
             }
             //参数是浮点值
             else {
-                getArgFVirtualRegister(register);
                 registerType=1;
+                register=new VirtualRegister(function.getVirRegister(),registerType,null,null);
+                getArgFVirtualRegister(register);
             }
             //参数可能是一个立即数实参，也可能是一条指令的结果,默认它放在寄存器中，第二阶段会检查并根据需要插入指令
             Operand operand=getOperand(function,value);

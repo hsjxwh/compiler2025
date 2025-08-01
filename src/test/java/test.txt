@@ -5,14 +5,18 @@
 .global ifElseIf
 ifElseIf:
 .Lentry_ifElseIf:
-	addi sp,sp,-80
-	sd ra,72(sp)
-	sd fp,64(sp)
+	addi sp,sp,-112
+	sd ra,104(sp)
+	sd fp,96(sp)
 	sd s1,32(sp)
-	sd s4,40(sp)
-	sd s3,48(sp)
-	sd s2,56(sp)
-	addi fp,sp,64
+	sd s8,40(sp)
+	sd s7,48(sp)
+	sd s6,56(sp)
+	sd s5,64(sp)
+	sd s4,72(sp)
+	sd s3,80(sp)
+	sd s2,88(sp)
+	addi fp,sp,96
 	li t6,5
 	li t0,6
 	xor t1,t6,t0
@@ -49,22 +53,28 @@ ifElseIf:
 .L6_ifElseIf:
 	j .L8_ifElseIf
 .L7_ifElseIf:
-	li t6,10
-	xor a5,a2,t6
-	beqz a5,.L13_ifElseIf
+	li a5,10
+	xor a6,a2,a5
+	mv a1,a7
+	mv a2,s1
+	beqz a6,.L13_ifElseIf
 	j .L11_ifElseIf
 .L13_ifElseIf:
-	li t6,-5
-	xor a6,a1,t6
-	beqz a6,.L10_ifElseIf
+	li s2,-5
+	xor s3,a1,s2
+	mv a1,a7
+	mv a2,s1
+	beqz s3,.L10_ifElseIf
 	j .L11_ifElseIf
 .L10_ifElseIf:
-	addiw a7,a1,15
-	sw a7,0(s1)
+	addiw s4,a1,15
+	mv s4,s5
+	mv a2,s6
 	j .L12_ifElseIf
 .L11_ifElseIf:
-	subw s3,zero,s2
-	sw s3,0(s1)
+	subw s7,zero,a7
+	mv s7,s5
+	mv s1,s6
 	j .L12_ifElseIf
 .L12_ifElseIf:
 	j .L8_ifElseIf
@@ -75,14 +85,18 @@ ifElseIf:
 .L0_ifElseIf:
 	j .LendBlock_ifElseIf
 .LendBlock_ifElseIf:
-	mv a0,s4
-	ld s2,56(sp)
-	ld s3,48(sp)
-	ld s4,40(sp)
+	mv a0,s8
+	ld s2,88(sp)
+	ld s3,80(sp)
+	ld s4,72(sp)
+	ld s5,64(sp)
+	ld s6,56(sp)
+	ld s7,48(sp)
+	ld s8,40(sp)
 	ld s1,32(sp)
-	ld fp,64(sp)
-	ld ra,72(sp)
-	addi sp,sp,80
+	ld fp,96(sp)
+	ld ra,104(sp)
+	addi sp,sp,112
 	ret 
 .global main
 main:
@@ -93,7 +107,6 @@ main:
 	addi fp,sp,32
 	call ifElseIf
 	mv t0,a0
-	mv a0,t0
 	call putint
 	j .LendBlock_main
 .LendBlock_main:
@@ -102,5 +115,3 @@ main:
 	ld ra,40(sp)
 	addi sp,sp,48
 	ret 
-.global putint
-putint:

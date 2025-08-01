@@ -51,16 +51,15 @@ public class PHINode extends Instruction{
         for(int i=0,len=numberUseOperate/2;i<len;i++){
             MachineBasicBlock machineBasicBlock=((BasicBlock)getOperand(i*2)).getMachineBasicBlock();
             Value sourceV=getOperand(i*2+1);
-            if(sourceV instanceof PHINode)
-                continue;
             MachineInstruction inst=machineBasicBlock.getEndInstruction();
             MachineInstruction instruction;
             //注意这里直接默认了存到了寄存器,第二阶段会自己分配空间类型来插入将栈空间的数据加载到寄存器的指令
             if(sourceV instanceof Constant constant){
                 instruction=Tool.loadImmToRegisterForPhi(function,block,ImmPool.getImm(constant),virtualRegister,inst,false);
             }
+            //默认使用寄存器，因为即使在第二阶段分配的不是寄存器，它也会根据需要在前方或者后方插入对栈空间的处理
             else {
-                instruction = new MachineInstruction(block, null, registerType == 0 ? AsmOpcode.sw : AsmOpcode.fsw, sourceV.getVirtualRegister(), virtualRegister);
+                instruction = new MachineInstruction(block, null, registerType == 0 ? AsmOpcode.mv : AsmOpcode.fmv_s, sourceV.getVirtualRegister(), virtualRegister);
             }
             Tool.insertBeforeJump(inst,instruction);
         }

@@ -90,22 +90,17 @@ public class CmpInst extends Instruction {
         //经存放结果的寄存器作为当前指令的虚拟寄存器
         setVirtualRegister(res);
         AsmGenerate.ssaMap.put(this,res);
-        boolean operand1UseTempRegister=false;
         //如果操作数是立即数，需要将立即数加载到寄存器当中
         if(operand1 instanceof Imm imm){
             storeOperand1=new VirtualRegister(function.getVirRegister(),registerType,value1);
             //整数寄存器只设置了一个专用用来栈空间，因此整数只有一个操作数能用专门的临时寄存器t6
             loadOperand1=Tool.loadImmToRegister(function,block,imm,storeOperand1,preInstruction,true);
-            operand1UseTempRegister=true;
             preInstruction=loadOperand1;
             operand1=storeOperand1;
         }
         if(operand2 instanceof Imm imm){
             storeOperand2=new VirtualRegister(function.getVirRegister(),registerType,value2);
-            if(!operand1UseTempRegister)
-                loadOperand2=Tool.loadImmToRegister(function,block,imm,storeOperand2,preInstruction,true);
-            else
-                loadOperand2=Tool.loadImmToRegister(function,block,imm,storeOperand2,preInstruction,false);
+            loadOperand2=Tool.loadImmToRegister(function,block,imm,storeOperand2,preInstruction,false);
             preInstruction=loadOperand2;
             operand2=storeOperand2;
         }
