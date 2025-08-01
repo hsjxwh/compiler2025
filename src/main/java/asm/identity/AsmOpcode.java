@@ -23,9 +23,9 @@ public final class AsmOpcode {
         ret=21,//返回指令
         flw=22,//单精度浮点从栈中加载数据
         fsw=23,//单精度浮点从寄存器存到栈中,
-        andw =24,//整数寄存器与
-        orw =25,//整数寄存器或
-        xorw =26,//整数寄存器异或
+        and =24,//整数寄存器与
+        or =25,//整数寄存器或
+        xor =26,//整数寄存器异或
         mulw=27,//整数寄存器乘法
         divw=28,//整数寄存器除法
         remw=29,//整数寄存器取余
@@ -75,9 +75,9 @@ public final class AsmOpcode {
             case ret -> "ret";
             case flw -> "flw";
             case fsw -> "fsw";
-            case andw -> "andw";
-            case orw -> "orw";
-            case xorw -> "xorw";
+            case and -> "and";
+            case or -> "or";
+            case xor -> "xor";
             case mulw -> "mulw";
             case divw -> "divw";
             case remw -> "remw";

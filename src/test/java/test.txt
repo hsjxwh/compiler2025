@@ -15,7 +15,7 @@ ifElseIf:
 	addi fp,sp,64
 	li t6,5
 	li t0,6
-	xorw t1,t6,t0
+	xor t1,t6,t0
 	li t2,5
 	li t3,10
 	beqz t1,.L1_ifElseIf
@@ -23,7 +23,7 @@ ifElseIf:
 .L4_ifElseIf:
 	li t6,10
 	li t4,11
-	xorw t5,t6,t4
+	xor t5,t6,t4
 	li t2,5
 	li t3,10
 	beqz t5,.L1_ifElseIf
@@ -33,7 +33,7 @@ ifElseIf:
 .L2_ifElseIf:
 	li t6,10
 	li t6,10
-	xorw a0,t6,t6
+	xor a0,t6,t6
 	li a1,5
 	li a2,10
 	beqz a0,.L9_ifElseIf
@@ -41,7 +41,7 @@ ifElseIf:
 .L9_ifElseIf:
 	li t6,5
 	li a3,1
-	xorw a4,t6,a3
+	xor a4,t6,a3
 	li a1,5
 	li a2,10
 	beqz a4,.L6_ifElseIf
@@ -50,12 +50,12 @@ ifElseIf:
 	j .L8_ifElseIf
 .L7_ifElseIf:
 	li t6,10
-	xorw a5,a2,t6
+	xor a5,a2,t6
 	beqz a5,.L13_ifElseIf
 	j .L11_ifElseIf
 .L13_ifElseIf:
 	li t6,-5
-	xorw a6,a1,t6
+	xor a6,a1,t6
 	beqz a6,.L10_ifElseIf
 	j .L11_ifElseIf
 .L10_ifElseIf:

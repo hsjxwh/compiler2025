@@ -497,9 +497,9 @@ public class Tool {
             case Opcode.Mul -> new MachineInstruction(block,res,AsmOpcode.mulw, operand1, operand2);
             case Opcode.Div -> new MachineInstruction(block,res,AsmOpcode.divw, operand1, operand2);
             case Opcode.Rem -> new MachineInstruction(block,res,AsmOpcode.remw, operand1, operand2);
-            case Opcode.And -> new MachineInstruction(block,res,AsmOpcode.andw, operand1, operand2);
-            case Opcode.Or -> new MachineInstruction(block,res,AsmOpcode.orw, operand1, operand2);
-            case Opcode.Xor -> new MachineInstruction(block,res,AsmOpcode.xorw, operand1, operand2);
+            case Opcode.And -> new MachineInstruction(block,res,AsmOpcode.and, operand1, operand2);
+            case Opcode.Or -> new MachineInstruction(block,res,AsmOpcode.or, operand1, operand2);
+            case Opcode.Xor -> new MachineInstruction(block,res,AsmOpcode.xor, operand1, operand2);
             case Opcode.Shl -> new MachineInstruction(block,res,AsmOpcode.sllw, operand1, operand2);
             case Opcode.LShr -> new MachineInstruction(block,res,AsmOpcode.srlw, operand1, operand2);
             case Opcode.AShr -> new MachineInstruction(block,res,AsmOpcode.sraw, operand1, operand2);
@@ -597,7 +597,7 @@ public class Tool {
     //获取整数比较指令
     public static MachineInstruction getICmpInstruction(MachineBasicBlock block,Operand res,Operand register1,Operand register2,int subClassData){
         return switch (subClassData){
-            case Compare.EQ,Compare.NEQ  ->new MachineInstruction(block,res, AsmOpcode.xorw,register1,register2);
+            case Compare.EQ,Compare.NEQ  ->new MachineInstruction(block,res, AsmOpcode.xor,register1,register2);
             case Compare.SLT -> new MachineInstruction(block,res,AsmOpcode.slt,register1,register2);
             case Compare.SLE -> new MachineInstruction(block,res,AsmOpcode.sle,register1,register2);
             case Compare.SGT -> new MachineInstruction(block,res,AsmOpcode.sgt,register1,register2);

@@ -157,15 +157,15 @@ public class MachineInstruction extends Operand {
                 break;
             //有结果的寄存器寄存器操作
                 //整数运算操作
-            case AsmOpcode.add,AsmOpcode.addw,AsmOpcode.sub,AsmOpcode.subw,AsmOpcode.mulw,AsmOpcode.divw,AsmOpcode.remw,AsmOpcode.andw,AsmOpcode.orw,AsmOpcode.xorw,AsmOpcode.sraw,AsmOpcode.srlw,AsmOpcode.sllw,
+            case AsmOpcode.add, AsmOpcode.addw, AsmOpcode.sub, AsmOpcode.subw, AsmOpcode.mulw, AsmOpcode.divw, AsmOpcode.remw, AsmOpcode.and, AsmOpcode.or, AsmOpcode.xor, AsmOpcode.sraw, AsmOpcode.srlw, AsmOpcode.sllw,
                  //浮点数运算操作
-                 AsmOpcode.fadd_s,AsmOpcode.fsub_s,AsmOpcode.fmul_s,AsmOpcode.fdiv_s,AsmOpcode.fsgnjn_s,
+                 AsmOpcode.fadd_s, AsmOpcode.fsub_s, AsmOpcode.fmul_s, AsmOpcode.fdiv_s, AsmOpcode.fsgnjn_s,
                  //类型转换指令
-                 AsmOpcode.fcvt_s_w,AsmOpcode.fcvt_w_s,
+                 AsmOpcode.fcvt_s_w, AsmOpcode.fcvt_w_s,
                  //整数比较
-                 AsmOpcode.sle,AsmOpcode.slt,AsmOpcode.sge,AsmOpcode.sgt,
+                 AsmOpcode.sle, AsmOpcode.slt, AsmOpcode.sge, AsmOpcode.sgt,
                  //浮点比较
-                 AsmOpcode.flt_s,AsmOpcode.fle_s,AsmOpcode.feq_s
+                 AsmOpcode.flt_s, AsmOpcode.fle_s, AsmOpcode.feq_s
                  :
                 stringBuilder.append(Tool.getRegisterName(res)).append(",");
                 stringBuilder.append(Tool.getRegisterName(operand1)).append(",");
