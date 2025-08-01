@@ -1,17 +1,89 @@
-.section .data
-.global a
-.align 2
-a:
-  .word 3
-.global b
-.align 2
-b:
-  .word 5
-
 .section .text
 .attribute arch, "rv64i2p0_m2p0_a2p0_f2p0_d2p0_c2p0"
 .attribute unaligned_access, 0
 .attribute stack_align, 16
+.global ifElseIf
+ifElseIf:
+.Lentry_ifElseIf:
+	addi sp,sp,-80
+	sd ra,72(sp)
+	sd fp,64(sp)
+	sd s1,32(sp)
+	sd s4,40(sp)
+	sd s3,48(sp)
+	sd s2,56(sp)
+	addi fp,sp,64
+	li t6,5
+	li t0,6
+	seq t1,t6,t0
+	li t2,5
+	li t3,10
+	bnez t1,.L1_ifElseIf
+	j .L4_ifElseIf
+.L4_ifElseIf:
+	li t6,10
+	li t4,11
+	seq t5,t6,t4
+	li t2,5
+	li t3,10
+	bnez t5,.L1_ifElseIf
+	j .L2_ifElseIf
+.L1_ifElseIf:
+	j .LendBlock_ifElseIf
+.L2_ifElseIf:
+	li t6,10
+	li t6,10
+	seq a0,t6,t6
+	li a1,5
+	li a2,10
+	bnez a0,.L9_ifElseIf
+	j .L7_ifElseIf
+.L9_ifElseIf:
+	li t6,5
+	li a3,1
+	seq a4,t6,a3
+	li a1,5
+	li a2,10
+	bnez a4,.L6_ifElseIf
+	j .L7_ifElseIf
+.L6_ifElseIf:
+	j .L8_ifElseIf
+.L7_ifElseIf:
+	li t6,10
+	seq a5,a2,t6
+	bnez a5,.L13_ifElseIf
+	j .L11_ifElseIf
+.L13_ifElseIf:
+	li t6,-5
+	seq a6,a1,t6
+	bnez a6,.L10_ifElseIf
+	j .L11_ifElseIf
+.L10_ifElseIf:
+	addiw a7,a1,15
+	sw a7,0(s1)
+	j .L12_ifElseIf
+.L11_ifElseIf:
+	subw s3,zero,s2
+	sw s3,0(s1)
+	j .L12_ifElseIf
+.L12_ifElseIf:
+	j .L8_ifElseIf
+.L8_ifElseIf:
+	j .L3_ifElseIf
+.L3_ifElseIf:
+	j .L0_ifElseIf
+.L0_ifElseIf:
+	j .LendBlock_ifElseIf
+.LendBlock_ifElseIf:
+	mv a0,s4
+	ld s2,56(sp)
+	ld s3,48(sp)
+	ld s4,40(sp)
+	ld s1,32(sp)
+	ld fp,64(sp)
+	ld ra,72(sp)
+	addi sp,sp,80
+	ret 
 .global main
 main:
 .Lentry_main:
@@ -19,13 +91,16 @@ main:
 	sd ra,40(sp)
 	sd fp,32(sp)
 	addi fp,sp,32
-	la t0,b
-	lw t1,0(t0)
-	addiw t2,t1,5
+	call ifElseIf
+	mv t0,a0
+	mv a0,t0
+	call putint
 	j .LendBlock_main
 .LendBlock_main:
-	mv a0,t2
+	li a0,0
 	ld fp,32(sp)
 	ld ra,40(sp)
 	addi sp,sp,48
 	ret 
+.global putint
+putint:

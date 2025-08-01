@@ -112,10 +112,10 @@ public class CallInst extends Instruction{
         //调用函数的时候需要把每个参数放在寄存器中或者栈空间中
         for(int i=0;i<argsNum;i++){
             Value v=getOperand(i+1);
-            VirtualRegister virtualRegister=new VirtualRegister(function.getVirRegister(),v);
-            //第二次扫描分配的时候，可能是物理寄存器也可能是栈空间
+            //数据来源
+            VirtualRegister virtualRegister=v.getVirtualRegister();
+            //将数据放到指定参数位置当中
             preInstruction = asm.Tool.getArgRegister(function,block,virtualRegister,v,preInstruction);
-            v.setVirtualRegister(virtualRegister);
         }
         MachineInstruction storeReturnVToRegister=null;
         VirtualRegister storeResultRegister=null;

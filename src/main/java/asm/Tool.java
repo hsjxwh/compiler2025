@@ -62,15 +62,39 @@ public class Tool {
     }
 
     //从全局单值标识符加载值，opcode不是flw就是lw
-    public static MachineInstruction loadGlobalV(MachineFunction function,MachineBasicBlock block,GlobalVariable globalVariable,VirtualRegister register,MachineInstruction preInstruction,int opcode){
+    public static MachineInstruction loadGlobalV(MachineFunction function,MachineBasicBlock block,GlobalVariable globalVariable,VirtualRegister register,MachineInstruction preInstruction,int type){
         //获取全局标识符的标签
         Label label=Tool.getGlobalVLabel(globalVariable);
-        //存放标签地址的寄存器
-        VirtualRegister storeLabelAddress=new VirtualRegister(function.getVirRegister(),0,null);
         //获取标签地址，存放在storeLabelAddress
-        MachineInstruction storeLabelAddressToRegister=new MachineInstruction(block,null,AsmOpcode.la,storeLabelAddress,label);
-        //将storeLabelAddress对应地址+0偏移的值加载到register
-        MachineInstruction storeArg=new MachineInstruction(block,null,opcode,register,new VirtualRegister(function.getVirRegister(),0,storeLabelAddress,0,globalVariable));
+        MachineInstruction storeLabelAddressToRegister;
+        //将storeLabelAddress对应地址+0偏移的值加载到register的指令
+        MachineInstruction storeArg;
+        //如果目的地是参数寄存器的话，可以直接将值加载到其中，否则需要先加载到一个寄存器中，再加载到目的栈空间
+        if(register.physicRegister.id!=Register.fp){
+            //存放标签地址的寄存器
+            VirtualRegister storeLabelAddress=new VirtualRegister(function.getVirRegister(),0,null);
+            storeLabelAddressToRegister=new MachineInstruction(block,null,AsmOpcode.la,storeLabelAddress,label);
+            storeArg=new MachineInstruction(block,null,type==0?AsmOpcode.lw:AsmOpcode.flw,register,new VirtualRegister(function.getVirRegister(),0,storeLabelAddress,0,globalVariable));
+        }
+        else{
+            PhysicRegister t6=AsmGenerate.pool.get(Register.t6);
+            //获取地址
+            storeLabelAddressToRegister=new MachineInstruction(block,null,AsmOpcode.la,t6,label);
+            if(preInstruction!=null){
+                preInstruction.setNextInstruction(storeLabelAddressToRegister);
+            }
+            else{
+                block.setFirstInstruction(storeLabelAddressToRegister);
+            }
+            //将地址偏移为0的位置的值放到临时寄存器
+            MachineInstruction getV=new MachineInstruction(block,null,type==0?AsmOpcode.lw:AsmOpcode.flw,t6,new VirtualRegister(function.getVirRegister(),0,t6,0,globalVariable));
+            storeLabelAddressToRegister.setNextInstruction(getV);
+            //将临时寄存器的值放到栈空间
+            storeArg=new MachineInstruction(block,null,type==0?AsmOpcode.sw:AsmOpcode.fsw,t6,register);
+            storeArg.argUsingStack=true;
+            getV.setNextInstruction(storeArg);
+            preInstruction=getV;
+        }
         if(preInstruction!=null){
             preInstruction.setNextInstruction(storeLabelAddressToRegister);
         }
@@ -170,10 +194,12 @@ public class Tool {
     }
 
     //获取参数存储的寄存器位置,插入保存寄存器原来的值的指令,后续需要判断sw指令的第一个操作数的寄存器是否有使用者，没有的话需要是你出保存参数寄存器原来的值的指令
-    public static MachineInstruction getArgRegister(MachineFunction function, MachineBasicBlock block, VirtualRegister register, Value value, MachineInstruction preInstruction){
+    public static MachineInstruction getArgRegister(MachineFunction function, MachineBasicBlock block,VirtualRegister sourceV, Value value, MachineInstruction preInstruction){
         //存储地址的指令
         MachineInstruction storeArg;
-        //是全局标识符的时候一定是单值全局标识符
+        //存储结果的地方
+        VirtualRegister register=new VirtualRegister(function.getVirRegister(),value.getVirtualRegister().type,null,null);
+        //是全局标识符的时候一定是单值全局标识符,如果参数使用的是栈空间，需要再第一条指令调整偏移量
         if(value instanceof GlobalVariable globalVariable){
             int type=globalVariable.getValueType() instanceof IntegerType?0:1;
             if(type==0)
@@ -181,9 +207,9 @@ public class Tool {
             else
                 getArgFVirtualRegister(register);
             if(!Tool.useSpaceIsStackSpace(register)){
-                //默认使用寄存器直接的移动，因为就算不是寄存器，第二阶段也会将栈空间的值加载到一个临时寄存器当中
-                VirtualRegister storeRegisterV=new VirtualRegister(function.getVirRegister(),type,AsmGenerate.pool.get(Register.fp),0,null);
+                VirtualRegister storeRegisterV=new VirtualRegister(function.getVirRegister(),type,null);
                 MachineInstruction storeRegisterVToStack=new MachineInstruction(block,null,type==0?AsmOpcode.ld:AsmOpcode.flw,register,storeRegisterV);
+                storeRegisterVToStack.isSavingARegister=true;
                 if(preInstruction!=null){
                     preInstruction.setNextInstruction(storeRegisterVToStack);
                 }
@@ -192,14 +218,21 @@ public class Tool {
                 }
                 preInstruction=storeRegisterVToStack;
             }
-            return loadGlobalV(function,block,globalVariable,register,preInstruction,type==0?AsmOpcode.lw:AsmOpcode.flw);
+            return loadGlobalV(function,block,globalVariable,register,preInstruction,type);
         }
         //gep指令的时候代表索取的是一个数组的地址,gep指令一定先于使用的使用的时候解析，因此直接获取虚拟寄存器即可,如果是数组的具体值会是一个load指令获取gep指令指向的值
         else if(value instanceof GetElementPtrInst){
             getArgIVirtualRegister(register);
             //获取地址
-            //地址可能存在一块栈空间，也右可能存在寄存器里面，默认存在寄存器里面，第二阶段分配了寄存器的时候，需要检查是否是栈空间，是的话需要改变指令
-            storeArg=new MachineInstruction(block,null,AsmOpcode.mv,register,value.getVirtualRegister());
+            //地址可能存在一块栈空间，也右可能存在寄存器里面，默认存在寄存器里面，第二阶段分配了寄存器的时候，会自动根据是否是栈空间来插入读取指令并将操作数替换成寄存器
+            //如果参数用栈空间那么用sd指令，否则用mv指令
+            if(useSpaceIsStackSpace(register)){
+                storeArg=new MachineInstruction(block,null,AsmOpcode.sd,value.getVirtualRegister(),register);
+                storeArg.argUsingStack=true;
+            }
+            else{
+                storeArg=new MachineInstruction(block,null,AsmOpcode.mv,register,value.getVirtualRegister());
+            }
         }
         //获取值
         else{
@@ -214,14 +247,28 @@ public class Tool {
                 getArgFVirtualRegister(register);
                 registerType=1;
             }
+            //参数可能是一个立即数实参，也可能是一条指令的结果,默认它放在寄存器中，第二阶段会检查并根据需要插入指令
             Operand operand=getOperand(function,value);
-            //参数可能是一个立即数实参，也可能是一条指令的结果
-            if(value instanceof Constant){
-                return loadImmToRegister(function,block,(Imm)operand,register,preInstruction,false );
+            PhysicRegister t6=AsmGenerate.pool.get(Register.t6);
+            if(operand instanceof Imm imm) {
+                //如果是栈空间，那么需要需要先将值存到寄存器再存到栈空间
+                if (useSpaceIsStackSpace(register)) {
+                    preInstruction = loadImmToRegister(function, block, imm, new VirtualRegister(function.getVirRegister(), registerType, t6, 0, null), preInstruction, false);
+                    storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,t6,register);
+                    storeArg.argUsingStack=true;
+                }
+                else {
+                    return loadImmToRegister(function, block, imm, register, preInstruction, false);
+                }
             }
             else{
-                //数据可能存在一块栈空间，也右可能存在寄存器里面，默认存在寄存器里面，第二阶段分配了寄存器的时候，需要检查是否是栈空间，是的话需要改变指令
-                 storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s,register,value.getVirtualRegister());
+                if(useSpaceIsStackSpace(register)){
+                   storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,operand,register);
+                   storeArg.argUsingStack=true;
+                }
+                else{
+                    storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s,register,value.getVirtualRegister());
+                }
             }
         }
         if(preInstruction!=null)
@@ -550,8 +597,7 @@ public class Tool {
     //获取整数比较指令
     public static MachineInstruction getICmpInstruction(MachineBasicBlock block,Operand res,Operand register1,Operand register2,int subClassData){
         return switch (subClassData){
-            case Compare.EQ ->new MachineInstruction(block,res, AsmOpcode.seq,register1,register2);
-            case Compare.NEQ -> new MachineInstruction(block,res,AsmOpcode.sne,register1,register2);
+            case Compare.EQ,Compare.NEQ  ->new MachineInstruction(block,res, AsmOpcode.seq,register1,register2);
             case Compare.SLT -> new MachineInstruction(block,res,AsmOpcode.slt,register1,register2);
             case Compare.SLE -> new MachineInstruction(block,res,AsmOpcode.sle,register1,register2);
             case Compare.SGT -> new MachineInstruction(block,res,AsmOpcode.sgt,register1,register2);

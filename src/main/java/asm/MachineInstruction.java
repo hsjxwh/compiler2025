@@ -24,6 +24,8 @@ public class MachineInstruction extends Operand {
     int numOperands;
     //如果是传递函数实参的时候将原来存储在参数寄存器的值保存到栈空间中的指令，则此标志为真
     public boolean isSavingARegister=false;
+    //如果调用函数时某个实参存再栈空间中，那么第一条使用它的指令需要调整偏移，argUsingStack为真的时候是第一条使用它的指令
+    public boolean argUsingStack=false;
     public MachineInstruction(MachineBasicBlock parent,Operand res,int opcode,Operand operand1,Operand operand2) {
         this.parent = parent;
         this.opcode = opcode;
@@ -161,7 +163,7 @@ public class MachineInstruction extends Operand {
                  //类型转换指令
                  AsmOpcode.fcvt_s_w,AsmOpcode.fcvt_w_s,
                  //整数比较
-                 AsmOpcode.sle,AsmOpcode.slt,AsmOpcode.sge,AsmOpcode.sgt,AsmOpcode.seq,AsmOpcode.sne,
+                 AsmOpcode.sle,AsmOpcode.slt,AsmOpcode.sge,AsmOpcode.sgt,AsmOpcode.seq,
                  //浮点比较
                  AsmOpcode.flt_s,AsmOpcode.fle_s,AsmOpcode.feq_s
                  :
