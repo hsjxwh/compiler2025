@@ -1,6 +1,7 @@
 package ir.value.function;
 
 import asm.Label;
+import asm.identity.Register;
 import ir.Module;
 import ir.identity.ValueType;
 import ir.type.*;
@@ -48,6 +49,8 @@ public class Function extends GlobalValue {
     //函数是否有使用全局变量
     boolean useGlobalVar=false;
     Label label;
+    private int iRegisterNum=0;
+    private int fRegisterNum=0;
 
     public Function(FunctionType functionType, Module parent, int linkage, String name, boolean isLibFunction,boolean useGlobalIdent,boolean isLeaf) {
         super(functionType, ValueType.FunctionVal,0, Linkage.ExternalLinkage,name);
@@ -73,8 +76,6 @@ public class Function extends GlobalValue {
             arguments=new ArrayList<>();
             Function function=this;
             ArrayDeque<Argument> argUseStack=new ArrayDeque<>();
-            int iRegisterNum=0;
-            int fRegisterNum=0;
             if(!isLibFunction){
                 FunctionTb funcTb = symbolTable.getFunction(function.getName());
                 ArrayList<Ident> parameters=funcTb.getParams();
@@ -109,18 +110,22 @@ public class Function extends GlobalValue {
             int useStackSpaceIndex=0;
             for(Argument arg:args){
                 if(arg.type instanceof PointerType||arg.type instanceof ArrayType||arg.type instanceof IntegerType){
-                    if(iRegisterNum>8){
+                    if(iRegisterNum>=8){
                         argUseStack.push(arg);
                     }
-                    else
+                    else {
+                        arg.setRegisterId(Register.a0+iRegisterNum);
                         iRegisterNum++;
+                    }
                 }
                 else{
-                    if(fRegisterNum>8){
+                    if(fRegisterNum>=8){
                         argUseStack.push(arg);
                     }
-                    else
+                    else{
+                        arg.setRegisterId(Register.fa0+fRegisterNum);
                         fRegisterNum++;
+                    }
                 }
             }
             while(!argUseStack.isEmpty()){
@@ -130,7 +135,13 @@ public class Function extends GlobalValue {
         }
     }
 
+    public int getIRegisterNum() {
+        return iRegisterNum;
+    }
 
+    public int getFRegisterNum() {
+        return fRegisterNum;
+    }
 
     public boolean isEntry(BasicBlock block){
         return block==entry;

@@ -23,12 +23,14 @@ public class MachineFunction {
     public int returnType=-1;
     String name;
     //某个调用的函数的浮点参数的个数和整型参数的个数
-    public static int fRegisterNum=0;
-    public static int iRegisterNum=0;
+    public final int fRegisterNum;
+    public final int iRegisterNum;
     //当前函数中分配的局部数组的所用栈空间的大小
     public int allocSize=0;
-    MachineFunction(String name) {
+    MachineFunction(String name,int iRegisterNum,int fRegisterNum) {
         this.name=name;
+        this.iRegisterNum=iRegisterNum;
+        this.fRegisterNum=fRegisterNum;
     }
 
     //获取虚拟寄存器编号并更新
@@ -74,29 +76,6 @@ public class MachineFunction {
 
     public void setRestoreFp(MachineInstruction restoreFp) {
         this.restoreFp = restoreFp;
-    }
-
-    //初始化当前函数使用
-    public void initUseARegisterSize(Function function){
-        FunctionType functionType=((FunctionType)((PointerType)function.getType()).getPointType());
-        LLVMType[] type=functionType.getAllType();
-        for(int i=1;i<type.length;i++){
-            LLVMType argType=type[i];
-            if(argType instanceof FloatType){
-                fRegisterNum=Math.min(7,fRegisterNum+1);
-            }
-            else{
-                iRegisterNum=Math.min(7,iRegisterNum+1);
-            }
-        }
-        if(type[0] instanceof IntegerType){
-            hasReturn=true;
-            returnType=0;
-        }
-        else if(type[0] instanceof FloatType){
-            hasReturn=true;
-            returnType=1;
-        }
     }
 
     public int getFRegisterNum() {

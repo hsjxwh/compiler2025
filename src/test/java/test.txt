@@ -1,21 +1,17 @@
+.section .data
+.global a
+.align 2
+a:
+  .word 3
+.global b
+.align 2
+b:
+  .word 5
+
 .section .text
 .attribute arch, "rv64i2p0_m2p0_a2p0_f2p0_d2p0_c2p0"
 .attribute unaligned_access, 0
 .attribute stack_align, 16
-.global defn
-defn:
-.Lentry_defn:
-	addi sp,sp,-48
-	sd ra,40(sp)
-	sd fp,32(sp)
-	addi fp,sp,32
-	j .LendBlock_defn
-.LendBlock_defn:
-	li a0,4
-	ld fp,32(sp)
-	ld ra,40(sp)
-	addi sp,sp,48
-	ret 
 .global main
 main:
 .Lentry_main:
@@ -23,11 +19,12 @@ main:
 	sd ra,40(sp)
 	sd fp,32(sp)
 	addi fp,sp,32
-	call defn
-	mv a0,t0
+	la t0,b
+	lw t1,0(t0)
+	addiw t2,t1,5
 	j .LendBlock_main
 .LendBlock_main:
-	mv a0,t0
+	mv a0,t2
 	ld fp,32(sp)
 	ld ra,40(sp)
 	addi sp,sp,48

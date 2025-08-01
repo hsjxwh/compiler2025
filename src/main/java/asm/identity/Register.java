@@ -168,27 +168,25 @@ public final class Register {
         };
     }
 
+    //是否是整数参数寄存器
+    public static boolean isAIRegister(int id){
+        return id>=a0&&id<=a7;
+    }
+
+    public static boolean isAFPRegister(int id){
+        return id>=fa0&&id<=fa7;
+    }
+
     //不是有特定作用的寄存器才能拿来存普通数据，特定作用如ra存返回地址
     public static boolean canUse(int id, MachineFunction function){
         boolean res=!(id==ra||id==sp||id==fp||id==gp||id==tp||id==zero);
         if(!res)
             return false;
-        if(function.hasReturn){
-            if(function.returnType==0)
-                res=!(id==Register.a0);
-            else
-                res=!(id==Register.fa0);
-        }
-        if(!res)
+        if(isAIRegister(id)&&id<a0+function.getIRegisterNum()){
             return false;
-        for(int i=function.returnType==0?1:0,len=function.getIRegisterNum();i<len;i++){
-            if(Register.a0+i==id)
-                return false;
         }
-        for(int i=function.returnType==1?1:0,len=function.getFRegisterNum();i<len;i++){
-            if(Register.fa0+i==id)
-                return false;
-        }
+        if(isAFPRegister(id)&&id<fa0+function.getFRegisterNum())
+            return false;
         return true;
     }
 }

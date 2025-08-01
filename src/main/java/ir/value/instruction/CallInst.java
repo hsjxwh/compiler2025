@@ -143,9 +143,9 @@ public class CallInst extends Instruction{
         //默认放在寄存器，后续需要调整
         if(storeResultRegister!=null){
             if(returnType==0)
-                storeReturnVToRegister=new MachineInstruction(block,null,AsmOpcode.mv,AsmGenerate.pool.get(Register.a0),storeResultRegister);
+                storeReturnVToRegister=new MachineInstruction(block,null,AsmOpcode.mv,storeResultRegister,AsmGenerate.pool.get(Register.a0));
             else
-                storeReturnVToRegister=new MachineInstruction(block,null,AsmOpcode.fmv_s, AsmGenerate.pool.get(Register.fa0),storeResultRegister);
+                storeReturnVToRegister=new MachineInstruction(block,null,AsmOpcode.fmv_s,storeResultRegister,AsmGenerate.pool.get(Register.fa0));
             call.setNextInstruction(storeReturnVToRegister);
         }
         return storeReturnVToRegister==null?call:storeReturnVToRegister;

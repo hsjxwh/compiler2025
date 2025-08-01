@@ -41,8 +41,8 @@ public class AsmGenerate {
         protectedRegisters.clear();
     }
 
-    public MachineFunction step1(BasicBlock irBlock,String funcName) {
-        MachineFunction func=new MachineFunction(funcName);
+    public MachineFunction step1(BasicBlock irBlock,String funcName,int iRegisterNum,int fRegisterNum) {
+        MachineFunction func=new MachineFunction(funcName,iRegisterNum,fRegisterNum);
         MachineBasicBlock preBlock=null;
         MachineInstruction preInstruction=null;
         while (irBlock != null) {
@@ -251,8 +251,9 @@ public class AsmGenerate {
 
     public MachineFunction generateFuncAsm(Function irFunc) {
         init();
+        Distribute.hasInitDistribute=false;
         //首先扫描生成基本函数
-        MachineFunction function=step1(irFunc.getHead(),irFunc.getName());
+        MachineFunction function=step1(irFunc.getHead(),irFunc.getName(),irFunc.getIRegisterNum(),irFunc.getFRegisterNum());
         //分配寄存器并设置栈帧大小
         step2(function,optimize);
         //调整偏移量，因为此时确定了栈帧，而且有可能使用了保护寄存器

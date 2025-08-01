@@ -102,17 +102,28 @@ public class Tool {
         if(value instanceof Constant constant){
             operand=ImmPool.getImm(constant);
         }
+        //参数在栈帧空间中
         else if(value instanceof Argument argument&&argument.getIndex()!=-1){
             VirtualRegister virtualRegister=value.getVirtualRegister();
             if(virtualRegister==null){
                 virtualRegister=new VirtualRegister(function.getVirRegister(),getRegisterType(value.getType()),AsmGenerate.pool.get(Register.fp),argument.getIndex()*8,argument);
                 value.setVirtualRegister(virtualRegister);
+                //由于在获取偏移的时候是这个栈空间是存在调用者的栈帧空间中的，因此在第三步并不需要调整偏移
+                virtualRegister.isArg=true;
             }
             return virtualRegister;
         }
         else{
             //后续分配寄存器的时候需要根据是寄存器还是分配到栈空间选择插入将栈空间中的数据加载到实际寄存器的指令，因为计算要么用的是立即数，要么用的是寄存器，栈空间只起到存储的作用
             operand= value.getVirtualRegister();
+            //加入有多个参数没使用的话会一直占者寄存器，后续需要优化
+            if(value instanceof Argument argument){
+                if(!Distribute.hasInitDistribute)
+                    Distribute.distribute.clear();
+                int registerId=argument.getRegisterId();
+                operand=new VirtualRegister(function.getVirRegister(),Register.isAIRegister(registerId)?0:1,AsmGenerate.pool.get(registerId),argument);
+                Distribute.distribute.put(registerId,(VirtualRegister) operand);
+            }
             if(operand==null){
                 throw new IllegalArgumentException("当前编译器中操作数只能是立即数或者某条指令的结果的结果，如果为null说明有指令的asmGenerate方法没写好");
             }
@@ -204,7 +215,7 @@ public class Tool {
                 registerType=1;
             }
             Operand operand=getOperand(function,value);
-            //参数可能是一个立即数实参，也可能是一个ssa值，也可能是一条指令的结果
+            //参数可能是一个立即数实参，也可能是一条指令的结果
             if(value instanceof Constant){
                 return loadImmToRegister(function,block,(Imm)operand,register,preInstruction,false );
             }
