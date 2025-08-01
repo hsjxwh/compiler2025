@@ -19,9 +19,9 @@ main:
 	sw t6,-52(fp)
 	li t6,0
 	sw t6,-48(fp)
-	li t6,7
-	sw t6,-44(fp)
 	li t6,0
+	sw t6,-44(fp)
+	li t6,7
 	sw t6,-40(fp)
 	li t6,0
 	sw t6,-36(fp)

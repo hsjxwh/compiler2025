@@ -17,7 +17,7 @@ public class ArrayType extends LLVMType{
         containedTypes=type;
         //复合类型子元素个数
         numberContainedTypes=1;
-        setAlignment(type.getAlignment());
+         setAlignment(4);
         if(!(type instanceof ArrayType))
             setBitNum(elementNum*type.getBitNum());
     }

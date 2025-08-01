@@ -545,8 +545,8 @@ public class SemanticAnalysis extends CompilerBaseVisitor<Ident> {
         //当当前{}内内容为空时，系统会自动将其对应范围的所有值填充为0
         if(ctx.constExp()==null&&(contexts==null||contexts.isEmpty())){
             //当仅有一个{}时
-            //int为真的时候，一次指初始化一个最内层数组
-            if(init){
+            //int为真或者处于最后一维的时候，一次指初始化一个最内层数组
+            if(init||level==ident.getDimensionList().size()-1){
                 Tool.initialArray(ident,ident.getDimensionList().size()-2);
             }
             else

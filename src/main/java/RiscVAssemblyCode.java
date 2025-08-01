@@ -40,7 +40,7 @@ public class RiscVAssemblyCode {
             }
         }
         else{
-            stringBuilder.append(type instanceof IntegerType?".word":".float");
+            stringBuilder.append(type instanceof IntegerType?".word ":".float ");
             for(int i=0,len=array.numberUseOperate;i<len;i++){
                 globalOrFinalArrayElementAsm((Constant) array.getOperand(i),stringBuilder);
                 if(i!=len-1)
@@ -97,12 +97,13 @@ public class RiscVAssemblyCode {
             stringBuilder=data;
         }
         stringBuilder.append(".global ").append(name).append("\n");
-        stringBuilder.append(".align ").append(globalVariable.getType().getAsmAlignment()).append("\n");
+        stringBuilder.append(".align 4\n");
         stringBuilder.append(name).append(":\n");
         switch (contain) {
             case ConstArray array -> {
                 globalOrFinalArrayAsm(array, stringBuilder);
-                stringBuilder.append("  .size ").append(name).append(",").append(globalVariable.getAlignment() * globalVariable.elementCount).append("\n");
+                int size=globalVariable.getOperand(0).getDataSize();
+                stringBuilder.append("  .size ").append(name).append(",").append(size).append("\n");
             }
             case ConstantInt constantInt ->
                     stringBuilder.append("  .word ").append(constantInt.getValue()).append("\n");
