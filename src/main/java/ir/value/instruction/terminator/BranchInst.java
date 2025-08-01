@@ -119,7 +119,7 @@ public class BranchInst extends Instruction {
             Label trueLabel=Tool.getBlockVLabel((BasicBlock) getOperand(1));
             Label falseLabel=Tool.getBlockVLabel((BasicBlock) getOperand(2));
             MachineInstruction jump1;
-            if(cond.getSubClassData()== Compare.FNEQ||cond.getSubClassData()==Compare.NEQ){
+            if(cond.getSubClassData()== Compare.FNEQ||cond.getSubClassData()==Compare.EQ){
                 jump1=new MachineInstruction(block,null,AsmOpcode.beqz,operand,trueLabel);
             }
             else{

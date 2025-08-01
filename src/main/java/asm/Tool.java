@@ -597,7 +597,7 @@ public class Tool {
     //获取整数比较指令
     public static MachineInstruction getICmpInstruction(MachineBasicBlock block,Operand res,Operand register1,Operand register2,int subClassData){
         return switch (subClassData){
-            case Compare.EQ,Compare.NEQ  ->new MachineInstruction(block,res, AsmOpcode.seq,register1,register2);
+            case Compare.EQ,Compare.NEQ  ->new MachineInstruction(block,res, AsmOpcode.xorw,register1,register2);
             case Compare.SLT -> new MachineInstruction(block,res,AsmOpcode.slt,register1,register2);
             case Compare.SLE -> new MachineInstruction(block,res,AsmOpcode.sle,register1,register2);
             case Compare.SGT -> new MachineInstruction(block,res,AsmOpcode.sgt,register1,register2);

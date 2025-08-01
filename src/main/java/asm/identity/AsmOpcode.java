@@ -11,7 +11,6 @@ public final class AsmOpcode {
         fcvt_s_w=7,//有符号整数转float
         fcvt_w_s=8,//浮点数转有符号整数
         fmv_s_x=9,//在不改变位模式的情况下将整数寄存器的值直接赋值到浮点寄存器
-        seq =10,//整数等于
         sge=11,//整数大于等于
         sgt=13,//整数大于
         feq_s=14,//单精度比较相等
@@ -66,7 +65,6 @@ public final class AsmOpcode {
             case fcvt_s_w -> "fcvt.s.w";
             case fcvt_w_s -> "fcvt.w.s";
             case fmv_s_x -> "fmv.s.x";
-            case seq -> "seq";
             case feq_s-> "feq.s";
             case flt_s-> "flt.s";
             case fle_s-> "fle.s";

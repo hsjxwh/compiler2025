@@ -15,48 +15,48 @@ ifElseIf:
 	addi fp,sp,64
 	li t6,5
 	li t0,6
-	seq t1,t6,t0
+	xorw t1,t6,t0
 	li t2,5
 	li t3,10
-	bnez t1,.L1_ifElseIf
+	beqz t1,.L1_ifElseIf
 	j .L4_ifElseIf
 .L4_ifElseIf:
 	li t6,10
 	li t4,11
-	seq t5,t6,t4
+	xorw t5,t6,t4
 	li t2,5
 	li t3,10
-	bnez t5,.L1_ifElseIf
+	beqz t5,.L1_ifElseIf
 	j .L2_ifElseIf
 .L1_ifElseIf:
 	j .LendBlock_ifElseIf
 .L2_ifElseIf:
 	li t6,10
 	li t6,10
-	seq a0,t6,t6
+	xorw a0,t6,t6
 	li a1,5
 	li a2,10
-	bnez a0,.L9_ifElseIf
+	beqz a0,.L9_ifElseIf
 	j .L7_ifElseIf
 .L9_ifElseIf:
 	li t6,5
 	li a3,1
-	seq a4,t6,a3
+	xorw a4,t6,a3
 	li a1,5
 	li a2,10
-	bnez a4,.L6_ifElseIf
+	beqz a4,.L6_ifElseIf
 	j .L7_ifElseIf
 .L6_ifElseIf:
 	j .L8_ifElseIf
 .L7_ifElseIf:
 	li t6,10
-	seq a5,a2,t6
-	bnez a5,.L13_ifElseIf
+	xorw a5,a2,t6
+	beqz a5,.L13_ifElseIf
 	j .L11_ifElseIf
 .L13_ifElseIf:
 	li t6,-5
-	seq a6,a1,t6
-	bnez a6,.L10_ifElseIf
+	xorw a6,a1,t6
+	beqz a6,.L10_ifElseIf
 	j .L11_ifElseIf
 .L10_ifElseIf:
 	addiw a7,a1,15
