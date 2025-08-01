@@ -7,11 +7,17 @@
     <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/RiscVAssemblyCode.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/RiscVAssemblyCode.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/SemanticAnalysis.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/SemanticAnalysis.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/type/ArrayType.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/type/ArrayType.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/aaa.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/aaa.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/CallInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/CallInst.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/store/AllocaInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/store/AllocaInst.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/ReturnInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/ReturnInst.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/TestLexer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/TestLexer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/test.txt" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/test.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/RiscVAssemblyCode.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/RiscVAssemblyCode.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/type/ArrayType.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/type/ArrayType.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/GetElementPtrInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/GetElementPtrInst.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/store/AllocaInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/store/AllocaInst.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/ReturnInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/ReturnInst.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/test-classes/TestLexer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/TestLexer.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -177,7 +183,8 @@
       <workItem from="1753965305571" duration="11432000" />
       <workItem from="1754007032836" duration="6317000" />
       <workItem from="1754013494711" duration="2308000" />
-      <workItem from="1754016827842" duration="2817000" />
+      <workItem from="1754016827842" duration="4517000" />
+      <workItem from="1754025359200" duration="716000" />
     </task>
     <servers />
   </component>
@@ -314,89 +321,107 @@
           <option name="timeStamp" value="986" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/SemanticAnalysis.java</url>
-          <line>493</line>
-          <option name="timeStamp" value="997" />
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>138</line>
+          <option name="timeStamp" value="1021" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/SemanticAnalysis.java</url>
-          <line>447</line>
-          <option name="timeStamp" value="998" />
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>157</line>
+          <option name="timeStamp" value="1022" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/SemanticAnalysis.java</url>
-          <line>555</line>
-          <option name="timeStamp" value="999" />
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>210</line>
+          <option name="timeStamp" value="1024" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>228</line>
+          <option name="timeStamp" value="1025" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>402</line>
+          <option name="timeStamp" value="1026" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/SemanticAnalysis.java</url>
           <line>545</line>
-          <option name="timeStamp" value="1000" />
+          <option name="timeStamp" value="1027" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/SemanticAnalysis.java</url>
-          <line>235</line>
-          <option name="timeStamp" value="1001" />
+          <line>555</line>
+          <option name="timeStamp" value="1028" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/SemanticAnalysis.java</url>
-          <line>236</line>
-          <option name="timeStamp" value="1002" />
+          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/store/AllocaInst.java</url>
+          <line>79</line>
+          <option name="timeStamp" value="1032" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/SemanticAnalysis.java</url>
-          <line>237</line>
-          <option name="timeStamp" value="1004" />
+          <url>file://$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java</url>
+          <line>112</line>
+          <option name="timeStamp" value="1038" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/SemanticAnalysis.java</url>
-          <line>245</line>
-          <option name="timeStamp" value="1005" />
+          <url>file://$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java</url>
+          <line>113</line>
+          <option name="timeStamp" value="1039" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/SemanticAnalysis.java</url>
-          <line>247</line>
-          <option name="timeStamp" value="1007" />
+          <url>file://$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java</url>
+          <line>114</line>
+          <option name="timeStamp" value="1040" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/SemanticAnalysis.java</url>
-          <line>258</line>
-          <option name="timeStamp" value="1008" />
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>81</line>
+          <option name="timeStamp" value="1041" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/SemanticAnalysis.java</url>
-          <line>261</line>
-          <option name="timeStamp" value="1009" />
+          <url>file://$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java</url>
+          <line>180</line>
+          <option name="timeStamp" value="1042" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/SemanticAnalysis.java</url>
-          <line>265</line>
-          <option name="timeStamp" value="1010" />
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>121</line>
+          <option name="timeStamp" value="1045" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/SemanticAnalysis.java</url>
-          <line>266</line>
-          <option name="timeStamp" value="1011" />
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>132</line>
+          <option name="timeStamp" value="1046" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/SemanticAnalysis.java</url>
-          <line>275</line>
-          <option name="timeStamp" value="1012" />
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>136</line>
+          <option name="timeStamp" value="1047" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/SemanticAnalysis.java</url>
-          <line>277</line>
-          <option name="timeStamp" value="1013" />
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>142</line>
+          <option name="timeStamp" value="1048" />
         </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/SemanticAnalysis.java</url>
-          <line>280</line>
-          <option name="timeStamp" value="1015" />
+        <line-breakpoint enabled="true" type="java-method">
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>225</line>
+          <properties class="asm.Distribute" method="makeSureAlign">
+            <option name="EMULATED" value="true" />
+            <option name="WATCH_EXIT" value="false" />
+          </properties>
+          <option name="timeStamp" value="1043" />
         </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/SemanticAnalysis.java</url>
-          <line>283</line>
-          <option name="timeStamp" value="1016" />
+        <line-breakpoint enabled="true" type="java-method">
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>91</line>
+          <properties class="asm.Distribute" method="distribute">
+            <option name="EMULATED" value="true" />
+            <option name="WATCH_EXIT" value="false" />
+          </properties>
+          <option name="timeStamp" value="1044" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

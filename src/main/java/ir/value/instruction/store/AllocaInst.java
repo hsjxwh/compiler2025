@@ -73,6 +73,7 @@ public class AllocaInst extends UnaryInstruction {
         VirtualRegister address=new VirtualRegister(function.getVirRegister(),0,AsmGenerate.pool.get(Register.fp),-size-function.allocSize,this);
         address.isAllocAddress=true;
         address.needAdjustAddress=true;
+        address.allocSize=-size;
         //将虚拟寄存器当作当前value的虚拟寄存器
         setVirtualRegister(address);
         AsmGenerate.ssaMap.put(this,address);

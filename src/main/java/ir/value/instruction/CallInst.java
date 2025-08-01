@@ -124,11 +124,11 @@ public class CallInst extends Instruction{
         if(getUsedHead()!=null){
             PhysicRegister fp=AsmGenerate.pool.get(Register.fp);
             if(getReturnType() instanceof IntegerType){
-                storeResultRegister=new VirtualRegister(function.getVirRegister(),0,fp,4,this);
+                storeResultRegister=new VirtualRegister(function.getVirRegister(),0,this);
                 returnType=0;
             }
             else if(getReturnType() instanceof FloatType){
-                storeResultRegister=new VirtualRegister(function.getVirRegister(),1,fp,4,this);
+                storeResultRegister=new VirtualRegister(function.getVirRegister(),1,this);
                 returnType=1;
             }
             setVirtualRegister(storeResultRegister);
@@ -140,12 +140,12 @@ public class CallInst extends Instruction{
         }
         else
             block.setFirstInstruction(call);
-        //后续考虑优化，因为此处默认了数值将要存放在栈空间中
+        //默认放在寄存器，后续需要调整
         if(storeResultRegister!=null){
             if(returnType==0)
-                storeReturnVToRegister=new MachineInstruction(block,null,AsmOpcode.sw,AsmGenerate.pool.get(Register.a0),storeResultRegister);
+                storeReturnVToRegister=new MachineInstruction(block,null,AsmOpcode.mv,AsmGenerate.pool.get(Register.a0),storeResultRegister);
             else
-                storeReturnVToRegister=new MachineInstruction(block,null,AsmOpcode.fsw, AsmGenerate.pool.get(Register.fa0),storeResultRegister);
+                storeReturnVToRegister=new MachineInstruction(block,null,AsmOpcode.fmv_s, AsmGenerate.pool.get(Register.fa0),storeResultRegister);
             call.setNextInstruction(storeReturnVToRegister);
         }
         return storeReturnVToRegister==null?call:storeReturnVToRegister;

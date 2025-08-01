@@ -150,7 +150,7 @@ public class GetElementPtrInst extends Instruction{
             if(allocAddress.needAdjustAddress){
                 storeAddressRegister.needAdjustAddress=true;
                 storeAddressRegister.isAllocAddress=true;
-                storeAddressRegister.allocSize=allocAddress.stackPosition;
+                storeAddressRegister.allocSize=allocAddress.allocSize;
                 allocAddress.needAdjustAddress=false;
             }
         }

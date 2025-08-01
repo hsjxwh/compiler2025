@@ -73,7 +73,7 @@ public class ReturnInst extends Instruction {
         else if(value instanceof Instruction){
             virtualRegister=value.getVirtualRegister();
             int registerType=virtualRegister.getType();
-            //现在展示不知道结果存在栈空间中还是寄存器中，如果是栈空间中的话，需要换指令的操作数
+            //默认放在了寄存器，后续需要优化
             if(registerType==0)
                 storeReturnV=new MachineInstruction(block,null,AsmOpcode.mv,AsmGenerate.pool.get(Register.a0),virtualRegister);
             else

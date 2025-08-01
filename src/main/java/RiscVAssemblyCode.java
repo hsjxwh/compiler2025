@@ -97,7 +97,7 @@ public class RiscVAssemblyCode {
             stringBuilder=data;
         }
         stringBuilder.append(".global ").append(name).append("\n");
-        stringBuilder.append(".align 4\n");
+        stringBuilder.append(".align 2\n");
         stringBuilder.append(name).append(":\n");
         switch (contain) {
             case ConstArray array -> {
