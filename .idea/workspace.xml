@@ -6,29 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/asm/Tool.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/Tool.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/Value.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/Value.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/function/Argument.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/function/Argument.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/function/Function.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/function/Function.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/PHINode.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/PHINode.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/BranchInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/BranchInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/ReturnInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/ReturnInst.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/RiscVAssemblyCode.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/RiscVAssemblyCode.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/test/java/TestLexer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/TestLexer.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/test/java/test.txt" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/test.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/asm/AsmGenerate.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/AsmGenerate.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/asm/Distribute$ValueNeedSpace.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Distribute$ValueNeedSpace.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/asm/Distribute.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Distribute.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/asm/MachineInstruction.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/MachineInstruction.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/asm/Tool.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Tool.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/Value.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/Value.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/function/Argument.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/function/Argument.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/function/Function.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/function/Function.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/PHINode.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/PHINode.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/BranchInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/BranchInst.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/ReturnInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/ReturnInst.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/test-classes/TestLexer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/TestLexer.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -211,7 +191,7 @@
       <workItem from="1754122348447" duration="4059000" />
       <workItem from="1754126516516" duration="4820000" />
       <workItem from="1754131734047" duration="5697000" />
-      <workItem from="1754138114189" duration="1767000" />
+      <workItem from="1754138114189" duration="2581000" />
     </task>
     <servers />
   </component>
