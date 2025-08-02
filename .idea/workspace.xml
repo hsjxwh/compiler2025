@@ -7,9 +7,12 @@
     <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/CallInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/CallInst.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/PHINode.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/PHINode.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/TestLexer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/TestLexer.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/test/java/test.txt" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/test.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/AsmGenerate.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/AsmGenerate.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/PHINode.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/PHINode.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -70,7 +73,7 @@
     "settings.editor.selected.configurable": "preferences.pluginManager",
     "vue.rearranger.settings.migration": "true",
     "应用程序.Compiler.executor": "Debug",
-    "应用程序.TestLexer (1).executor": "Debug",
+    "应用程序.TestLexer (1).executor": "Run",
     "应用程序.TestLexer.executor": "Run"
   }
 }]]></component>
@@ -185,6 +188,7 @@
       <workItem from="1754052101873" duration="5671000" />
       <workItem from="1754062348090" duration="7671000" />
       <workItem from="1754095906877" duration="3392000" />
+      <workItem from="1754099457266" duration="1118000" />
     </task>
     <servers />
   </component>
@@ -317,7 +321,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java</url>
-          <line>182</line>
+          <line>185</line>
           <option name="timeStamp" value="1042" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
@@ -347,7 +351,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/CallInst.java</url>
-          <line>117</line>
+          <line>115</line>
           <option name="timeStamp" value="1089" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
@@ -357,18 +361,8 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java</url>
-          <line>180</line>
+          <line>183</line>
           <option name="timeStamp" value="1126" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
-          <line>109</line>
-          <option name="timeStamp" value="1133" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
-          <line>110</line>
-          <option name="timeStamp" value="1134" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
@@ -391,9 +385,29 @@
           <option name="timeStamp" value="1140" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
-          <line>111</line>
-          <option name="timeStamp" value="1141" />
+          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/PHINode.java</url>
+          <line>77</line>
+          <option name="timeStamp" value="1142" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/PHINode.java</url>
+          <line>73</line>
+          <option name="timeStamp" value="1143" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Tool.java</url>
+          <line>172</line>
+          <option name="timeStamp" value="1145" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Tool.java</url>
+          <line>174</line>
+          <option name="timeStamp" value="1146" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/CallInst.java</url>
+          <line>107</line>
+          <option name="timeStamp" value="1147" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-method">
           <url>file://$PROJECT_DIR$/src/main/java/ir/value/function/Argument.java</url>

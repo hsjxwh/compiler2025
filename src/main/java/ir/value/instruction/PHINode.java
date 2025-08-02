@@ -70,7 +70,11 @@ public class PHINode extends Instruction{
             virtualRegister.isPhi=true;
         }
         for(int i=0,len=numberUseOperate/2;i<len;i++){
-            MachineBasicBlock machineBasicBlock=((BasicBlock)getOperand(i*2)).getMachineBasicBlock();
+            BasicBlock basicBlock=(BasicBlock)getOperand(i*2);
+            MachineBasicBlock machineBasicBlock=basicBlock.getMachineBasicBlock();
+            if(machineBasicBlock==null){
+                machineBasicBlock=new MachineBasicBlock(function,".L"+basicBlock.getName()+"_"+function.getName());
+            }
             Value sourceV=getOperand(i*2+1);
             MachineInstruction inst=machineBasicBlock.getEndInstruction();
             MachineInstruction instruction;

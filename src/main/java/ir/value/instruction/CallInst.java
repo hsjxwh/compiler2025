@@ -110,10 +110,8 @@ public class CallInst extends Instruction{
         Tool.iRegisterNum=0;
         Tool.fRegisterNum=0;
         //调用函数的时候需要把每个参数放在寄存器中或者栈空间中
-        for(int i=1;i<argsNum;i++){
+        for(int i=1;i<=argsNum;i++){
             Value v=getOperand(i);
-            //数据来源
-            VirtualRegister virtualRegister=v.getVirtualRegister();
             //将数据放到指定参数位置当中
             preInstruction = asm.Tool.getArgRegister(function,block,v,preInstruction);
         }
