@@ -22,7 +22,7 @@ public class MachineInstruction extends Operand {
     Use operand1;
     Use operand2;
     int numOperands;
-    //如果是传递函数实参的时候将原来存储在参数寄存器的值保存到栈空间中的指令，则此标志为真
+    //如果是传递函数实参的时候将原来存储在参数寄存器的值保存到栈空间中的指令，因此标记存志的指令，检测寄存器是否在使用，子啊使用则插入保存值的指令
     public boolean isSavingARegister=false;
     //如果调用函数时某个实参存再栈空间中，那么第一条使用它的指令需要调整偏移，argUsingStack为真的时候是第一条使用它的指令
     public boolean argUsingStack=false;

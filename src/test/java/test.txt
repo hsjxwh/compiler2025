@@ -141,7 +141,7 @@ main:
 	addi fp,sp,32
 	call ifElseIf
 	mv t0,a0
-	mv a0,t0
+	mv t0,t0
 	call putint
 	j .LendBlock_main
 .LendBlock_main:

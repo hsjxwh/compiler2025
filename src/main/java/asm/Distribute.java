@@ -95,20 +95,32 @@ public class Distribute {
 
     //根据操作数的类型来决定是否分配空间
     public void distribute(MachineBasicBlock block,MachineInstruction instruction){
-        //如果是调用函数的保存参数寄存器的值的指令，需要查看保护的寄存器在当时是否被使用，否则将指令移除，删除他的操作数的user
+        //如果是调用函数的保存参数寄存器的值的指令，需要查看保护的寄存器在当时是否被使用，是的话需要保存值，相当于保护寄存器
         if(instruction.isSavingARegister){
             VirtualRegister virtualRegister=(VirtualRegister)instruction.operand1.operand;
             int usePhysicRegisterId=virtualRegister.getPhysicRegister().id;
-            if(freeFRegister.contains(usePhysicRegisterId)||freeIRegister.contains(usePhysicRegisterId)){
-                instruction.operand1.removeUserFromList();
-                instruction.removeInstructionFromList();
+            if(!freeFRegister.contains(usePhysicRegisterId)&&!freeIRegister.contains(usePhysicRegisterId)) {
+                VirtualRegister physicRegisterUser=distribute.get(usePhysicRegisterId);
+                Value value=physicRegisterUser.value;
+                int size=value.getDataSize();
+                if(stackTop%size!=0){
+                    stackTop+=size-stackTop%size;
+                }
+                VirtualRegister storeValueBeRobbed=new VirtualRegister(function.getVirRegister(),virtualRegister.type,AsmGenerate.pool.get(Register.fp),stackTop,value);
+                stackTop+=size;
+                MachineInstruction storeV;
+                if(virtualRegister.type==0){
+                    if(size==4)
+                        storeV=new MachineInstruction(block,null,AsmOpcode.lw,physicRegisterUser,storeValueBeRobbed);
+                    else
+                        storeV=new MachineInstruction(block,null,AsmOpcode.ld,physicRegisterUser,storeValueBeRobbed);
+                }
+                else{
+                    storeV=new MachineInstruction(block,null,AsmOpcode.fld,physicRegisterUser,storeValueBeRobbed);
+                }
+                instruction.insertPreInstruction(storeV);
+                distribute.put(usePhysicRegisterId,(VirtualRegister) instruction.operand2.operand);
             }
-            else{
-                virtualRegister.value= distribute.get(usePhysicRegisterId).value;
-                virtualRegister.stackPosition=stackTop;
-                stackTop+=virtualRegister.value.getDataSize();
-            }
-            return;
         }
         if(instruction.isPhiFirst()){
             VirtualRegister virtualRegister=(VirtualRegister) instruction.operand2.operand;
@@ -252,7 +264,7 @@ public class Distribute {
         int start;
         //确保分配的空间地址是对齐的
         if(stackTop %size!=0){
-            start= -(stackTop + stackTop %size);
+            start= -(stackTop +size- stackTop %size);
             stackTop =((stackTop +size)/size+1)*size;
         }
         else{

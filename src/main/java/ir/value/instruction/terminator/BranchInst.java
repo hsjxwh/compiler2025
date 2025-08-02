@@ -111,8 +111,9 @@ public class BranchInst extends Instruction {
             }
             else if(block.getFirstInstruction()==null)
                 block.setFirstInstruction(lastInstruction);
-            if(block.getEndInstruction()!=null)
+            if(block.getEndInstruction()!=null){
                 Tool.insertPhiBeforeJump(block,lastInstruction);
+            }
         }
         //条件分支
         else {
@@ -127,14 +128,14 @@ public class BranchInst extends Instruction {
             else{
                 jump1=new MachineInstruction(block,null,AsmOpcode.bnez,operand,trueLabel);
             }
-            if(block.getEndInstruction()!=null)
-                Tool.insertPhiBeforeJump(block,jump1);
-            lastInstruction=new MachineInstruction(block,null,AsmOpcode.j,falseLabel);
             if(preInstruction!=null){
                 preInstruction.setNextInstruction(jump1);
             }
             else if(block.getFirstInstruction()==null)
                 block.setFirstInstruction(jump1);
+            if(block.getEndInstruction()!=null)
+                Tool.insertPhiBeforeJump(block,jump1);
+            lastInstruction=new MachineInstruction(block,null,AsmOpcode.j,falseLabel);
             jump1.setNextInstruction(lastInstruction);
         }
         return lastInstruction;

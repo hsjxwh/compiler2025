@@ -74,7 +74,8 @@ public class Tool {
             //存放标签地址的寄存器
             VirtualRegister storeLabelAddress=new VirtualRegister(function.getVirRegister(),0,null);
             storeLabelAddressToRegister=new MachineInstruction(block,null,AsmOpcode.la,storeLabelAddress,label);
-            storeArg=new MachineInstruction(block,null,type==0?AsmOpcode.lw:AsmOpcode.flw,register,new VirtualRegister(function.getVirRegister(),0,storeLabelAddress,0,globalVariable));
+            storeArg=new MachineInstruction(block,null,type==0?AsmOpcode.mv:AsmOpcode.fmv_s,register,new VirtualRegister(function.getVirRegister(),0,storeLabelAddress,0,null));
+            storeArg.isSavingARegister=true;
         }
         else{
             PhysicRegister t6=AsmGenerate.pool.get(Register.t6);
@@ -169,8 +170,9 @@ public class Tool {
     }
 
     //获取一块栈空间或者一个整数参数寄存器
-    public static void getArgIVirtualRegister(VirtualRegister register){
+    public static void getArgIVirtualRegister(VirtualRegister register,Value value){
         register.setType(0);
+        register.value=value;
         if(iRegisterNum<8){
             register.setPhysicRegister(AsmGenerate.pool.get(Register.a0+iRegisterNum++));
         }
@@ -182,8 +184,9 @@ public class Tool {
     }
 
     //获取一块栈空间或者一个浮点参数寄存器,只存单精度浮点数字，因此用4字空间
-    public static void getArgFVirtualRegister(VirtualRegister register){
+    public static void getArgFVirtualRegister(VirtualRegister register,Value value){
         register.setType(1);
+        register.value=value;
         if(fRegisterNum<8){
             register.setPhysicRegister(AsmGenerate.pool.get(Register.fa0+fRegisterNum++));
         }
@@ -205,31 +208,17 @@ public class Tool {
             int type=globalVariable.getValueType() instanceof IntegerType?0:1;
             register=new VirtualRegister(function.getVirRegister(),type,null,null);
             if(type==0){
-                getArgIVirtualRegister(register);
+                getArgIVirtualRegister(register,value);
             }
             else{
-                getArgFVirtualRegister(register);
-            }
-            //当传参数用的是寄存器的时候进入此条件
-            if(!Tool.useSpaceIsStackSpace(register)){
-                VirtualRegister storeRegisterV=new VirtualRegister(function.getVirRegister(),type,AsmGenerate.pool.get(Register.fp),null);
-                //将旧的值存入栈空间中,没值会删除指令，有值的话会存值，还会更新栈偏移
-                MachineInstruction storeRegisterVToStack=new MachineInstruction(block,null,type==0?AsmOpcode.ld:AsmOpcode.flw,register,storeRegisterV);
-                storeRegisterVToStack.isSavingARegister=true;
-                if(preInstruction!=null){
-                    preInstruction.setNextInstruction(storeRegisterVToStack);
-                }
-                else{
-                    block.setFirstInstruction(storeRegisterVToStack);
-                }
-                preInstruction=storeRegisterVToStack;
+                getArgFVirtualRegister(register,value);
             }
             return loadGlobalV(function,block,globalVariable,register,preInstruction,type);
         }
         //gep指令的时候代表索取的是一个数组的地址,gep指令一定先于使用的使用的时候解析，因此直接获取虚拟寄存器即可,如果是数组的具体值会是一个load指令获取gep指令指向的值
         else if(value instanceof GetElementPtrInst){
             register=new VirtualRegister(function.getVirRegister(),0,null,null);
-            getArgIVirtualRegister(register);
+            getArgIVirtualRegister(register,value);
             //获取地址
             //地址可能存在一块栈空间，也右可能存在寄存器里面，默认存在寄存器里面，第二阶段分配了寄存器的时候，会自动根据是否是栈空间来插入读取指令并将操作数替换成寄存器
             //如果参数用栈空间那么用sd指令，否则用mv指令
@@ -239,6 +228,7 @@ public class Tool {
             }
             else{
                 storeArg=new MachineInstruction(block,null,AsmOpcode.mv,register,value.getVirtualRegister());
+                storeArg.isSavingARegister=true;
             }
         }
         //获取值
@@ -248,13 +238,13 @@ public class Tool {
             if(getRegisterType(value.getType())==0) {
                 registerType=0;
                 register=new VirtualRegister(function.getVirRegister(),registerType,null,null);
-                getArgIVirtualRegister(register);
+                getArgIVirtualRegister(register,value);
             }
             //参数是浮点值
             else {
                 registerType=1;
                 register=new VirtualRegister(function.getVirRegister(),registerType,null,null);
-                getArgFVirtualRegister(register);
+                getArgFVirtualRegister(register,value);
             }
             //参数可能是一个立即数实参，也可能是一条指令的结果,默认它放在寄存器中，第二阶段会检查并根据需要插入指令
             Operand operand=getOperand(function,value);
@@ -267,7 +257,9 @@ public class Tool {
                     storeArg.argUsingStack=true;
                 }
                 else {
-                    return loadImmToRegister(function, block, imm, register, preInstruction, false);
+                    MachineInstruction instruction= loadImmToRegister(function, block, imm, register, preInstruction, false);
+                    instruction.isSavingARegister=true;
+                    return instruction;
                 }
             }
             else{
@@ -277,6 +269,7 @@ public class Tool {
                 }
                 else{
                     storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s,register,value.getVirtualRegister());
+                    storeArg.isSavingARegister=true;
                 }
             }
         }
@@ -411,7 +404,6 @@ public class Tool {
         while(phiFirst.preInstruction!=null){
             phiFirst=phiFirst.preInstruction;
         }
-        instruction.insertPreInstruction(instruction);
         if(instruction.preInstruction!=null){
             instruction.preInstruction.nextInstruction=phiFirst;
             phiFirst.preInstruction=instruction.preInstruction;
@@ -419,14 +411,16 @@ public class Tool {
         else{
             block.setFirstInstruction(phiFirst);
         }
-        phiFirst.nextInstruction=instruction;
         //只有一条指令
         if(phiFirst==block.getEndInstruction()){
+            phiFirst.nextInstruction=instruction;
             instruction.preInstruction=phiFirst;
         }
         //有一群指令
         else{
-            instruction.preInstruction=block.getEndInstruction();
+            MachineInstruction end=block.getEndInstruction();
+            instruction.preInstruction=end;
+            end.nextInstruction=instruction;
         }
         block.setEndInstruction(null);
     }

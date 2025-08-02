@@ -188,11 +188,7 @@ public class VirtualRegister extends Operand {
             stringBuilder.append(stackPosition).append("(").append(Register.getName(physicRegister.id)).append(")");
         }
         else{
-            VirtualRegister virtualRegister=this;
-            while(virtualRegister.physicRegister==null){
-                virtualRegister=virtualRegister.getRegister();
-            }
-            stringBuilder.append(stackPosition).append("(").append(Register.getName(virtualRegister.physicRegister.id)).append(")");
+            throw new IllegalArgumentException("错误");
         }
         return stringBuilder.toString();
     }

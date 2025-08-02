@@ -80,7 +80,7 @@ public class AsmGenerate {
                     preInstruction=instruction;
                 irInstruction=irInstruction.getNextInstruction();
                 if(irInstruction==null){
-                    if(block.getEndInstruction()!=null&&(preInstruction!=null||instruction!=null))
+                    if(block.getEndInstruction()!=null)
                         block.getEndInstruction().insertNextInstruction(instruction==null?preInstruction:instruction);
                     block.setEndInstruction(instruction==null?preInstruction:instruction);
                 }
@@ -117,8 +117,9 @@ public class AsmGenerate {
             MachineInstruction instruction=block.firstInstruction;
             while(instruction!=null){
                 if(instruction.getOpcode()==AsmOpcode.addi&&instruction.operand1.operand==sp){
+                    //调整sp的指令
                     if(((PhysicRegister)instruction.res.operand).id==sp.id){
-                        if(adjustSp==0&&Tool.immCanUse(Opcode.Sub,minusStackSize)||adjustSp==1&&Tool.immCanUse(Opcode.Add,stackSize)){
+                        if(adjustSp==0&&Tool.immCanUse(Opcode.Sub,stackSize)||adjustSp==1&&Tool.immCanUse(Opcode.Add,stackSize)){
                             if(instruction.operand2!=null){
                                 instruction.operand2.removeUserFromList();
                             }
@@ -127,10 +128,15 @@ public class AsmGenerate {
                         else{
                             MachineInstruction loadImm=new MachineInstruction(block,null,AsmOpcode.li,t6,adjustSp==0?minusStackSize:stackSize);
                             instruction.setOpcode(AsmOpcode.add);
+                            if(instruction.operand2!=null){
+                                instruction.operand2.removeUserFromList();
+                            }
+                            instruction.operand2=new Use(instruction,t6);
                             instruction.insertPreInstruction(loadImm);
                         }
                         adjustSp=1;
                     }
+                    //调整fp的的值
                     else{
                         Imm imm=(Imm)instruction.operand2.operand;
                         Imm immRes=ImmPool.getImm(imm.iValue+spShouldAdd);
@@ -140,6 +146,10 @@ public class AsmGenerate {
                         else{
                             MachineInstruction loadImm=new MachineInstruction(block,null,AsmOpcode.li,t6,immRes);
                             instruction.setOpcode(AsmOpcode.add);
+                            if(instruction.operand2!=null){
+                                instruction.operand2.removeUserFromList();
+                            }
+                            instruction.operand2=new Use(instruction,t6);
                             instruction.insertPreInstruction(loadImm);
                         }
                     }
