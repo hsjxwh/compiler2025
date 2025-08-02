@@ -13,7 +13,7 @@ public class Distribute {
     //实际寄存器编号及使用它的虚拟寄存器
     public static HashMap<Integer,VirtualRegister> distribute=new HashMap<>();
     //使用过的保护寄存器
-    HashSet<Integer> protectedRegisters=null;
+    HashSet<Integer> protectedRegisters=new HashSet<>();
     //目前使用了整数寄存器的所有值中，抢占寄存器优先系数最低的一个值
     VirtualRegister smallestScoreIValue=null;
     //目前使用了浮点寄存器的所有值中，抢占寄存器优先系数最低的一个值
@@ -49,12 +49,12 @@ public class Distribute {
     }
 
     //分配寄存器
-    public void distribute(MachineFunction function,HashSet<Integer> protectedRegisters) {
+    public void distribute(MachineFunction function) {
         init(function);
         //固定留出24字节，0-7，8-15，16-23的栈空间来处理因为栈空间基址偏移过大而需要临时寄存器来存基址，但是临时寄存器已经被使用的情况(注意这个位置是基于保存号对应的保护寄存器之后的能使用的空间)
         stackTop =24;
-        this.protectedRegisters=protectedRegisters;
         this.function=function;
+        protectedRegisters.clear();
         MachineBasicBlock block=function.getEntry();
         //遍历块的所有指令，给所有未分配虚拟寄存器分配栈空间、寄存器空间
         while(block!=null){
@@ -90,6 +90,7 @@ public class Distribute {
             stackTop=(stackTop/16+1)*16;
         }
         function.stackSize=stackTop;
+        function.protectedRegisters=new HashSet<>(protectedRegisters);
     }
 
     //根据操作数的类型来决定是否分配空间

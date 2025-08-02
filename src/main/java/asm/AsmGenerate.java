@@ -25,8 +25,6 @@ public class AsmGenerate {
     public static PhysicRegisterPool pool;
     //一个函数当中的ssa值的存储位置
     public static Map<Value,VirtualRegister> ssaMap=new HashMap<>();
-    //一个函数中使用过的保护寄存器
-    public static HashSet<Integer> protectedRegisters=new HashSet<>();
     MachineFunction head=null;
     boolean optimize=false;
     public AsmGenerate(boolean optimize) {
@@ -38,7 +36,6 @@ public class AsmGenerate {
     //进入新函数的时候把函数信息重置
     public void init(){
         ssaMap.clear();
-        protectedRegisters.clear();
     }
 
     public MachineFunction step1(BasicBlock irBlock,String funcName,int iRegisterNum,int fRegisterNum) {
@@ -97,7 +94,7 @@ public class AsmGenerate {
 
     //分配寄存器并设置栈帧大小
     public void step2(MachineFunction function,boolean optimize) {
-        distribute.distribute(function,protectedRegisters);
+        distribute.distribute(function);
     }
 
     public void step3(MachineFunction function) {

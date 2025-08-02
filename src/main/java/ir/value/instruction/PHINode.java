@@ -74,16 +74,6 @@ public class PHINode extends Instruction{
             Value sourceV=getOperand(i*2+1);
             MachineInstruction inst=machineBasicBlock.getEndInstruction();
             MachineInstruction instruction;
-            if(sourceV instanceof PHINode){
-                if(isReturn){
-                    MachineInstruction getPhiValue=new MachineInstruction(machineBasicBlock,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s,sourceV.getVirtualRegister(),virtualRegister);
-                    Tool.insertBeforeJump(machineBasicBlock,inst,getPhiValue);
-                    continue;
-                }
-                else{
-                    continue;
-                }
-            }
             //注意这里直接默认了存到了寄存器,第二阶段会自己分配空间类型来插入将栈空间的数据加载到寄存器的指令
             if(sourceV instanceof Constant constant){
                 VirtualRegister storeImm=new VirtualRegister(function.getVirRegister(),registerType,null,null);
@@ -103,7 +93,7 @@ public class PHINode extends Instruction{
                     instruction = new MachineInstruction(machineBasicBlock, null, registerType == 0 ? AsmOpcode.sw : AsmOpcode.fsw, sourceV.getVirtualRegister(), virtualRegister);
                 Tool.insertBeforeJump(machineBasicBlock,inst,instruction);
             }
-            if(shouldSetIsPhiFirst){
+            if(shouldSetIsPhiFirst&&!isReturn){
                 instruction.setPhiFirst(true);
             }
         }
