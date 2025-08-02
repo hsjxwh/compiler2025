@@ -4,12 +4,10 @@
 .attribute stack_align, 16
 .global defn
 defn:
-addi sp,sp,-16
-sd fp,8(sp)
-addi fp,sp,16
-li a0,4
-ld fp,8(sp)
-ret
+	addi sp,sp,-16
+	li a0,4
+	addi sp,sp,16
+	ret
 .global main
 main:
 .Lentry_main:
