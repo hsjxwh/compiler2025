@@ -97,13 +97,16 @@ public class Distribute {
     public void distribute(MachineBasicBlock block,MachineInstruction instruction){
         //如果是调用函数的保存参数寄存器的值的指令，需要查看保护的寄存器在当时是否被使用，否则将指令移除，删除他的操作数的user
         if(instruction.isSavingARegister){
-            int usePhysicRegisterId=((VirtualRegister)instruction.operand1.operand).getPhysicRegister().id;
+            VirtualRegister virtualRegister=(VirtualRegister)instruction.operand1.operand;
+            int usePhysicRegisterId=virtualRegister.getPhysicRegister().id;
             if(freeFRegister.contains(usePhysicRegisterId)||freeIRegister.contains(usePhysicRegisterId)){
                 instruction.operand1.removeUserFromList();
                 instruction.removeInstructionFromList();
             }
             else{
-                ((VirtualRegister)instruction.operand1.operand).value=distribute.get(usePhysicRegisterId).value;
+                virtualRegister.value= distribute.get(usePhysicRegisterId).value;
+                virtualRegister.stackPosition=stackTop;
+                stackTop+=virtualRegister.value.getDataSize();
             }
             return;
         }

@@ -72,9 +72,9 @@ public class PHINode extends Instruction{
         for(int i=0,len=numberUseOperate/2;i<len;i++){
             BasicBlock basicBlock=(BasicBlock)getOperand(i*2);
             MachineBasicBlock machineBasicBlock=basicBlock.getMachineBasicBlock();
-            if(machineBasicBlock==null){
-                machineBasicBlock=new MachineBasicBlock(function,".L"+basicBlock.getName()+"_"+function.getName());
-            }
+//            if(machineBasicBlock==null){
+//                machineBasicBlock=new MachineBasicBlock(function,".L"+basicBlock.getName()+"_"+function.getName());
+//            }
             Value sourceV=getOperand(i*2+1);
             MachineInstruction inst=machineBasicBlock.getEndInstruction();
             MachineInstruction instruction;

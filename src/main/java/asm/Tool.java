@@ -210,8 +210,10 @@ public class Tool {
             else{
                 getArgFVirtualRegister(register);
             }
+            //当传参数用的是寄存器的时候进入此条件
             if(!Tool.useSpaceIsStackSpace(register)){
-                VirtualRegister storeRegisterV=new VirtualRegister(function.getVirRegister(),type,null);
+                VirtualRegister storeRegisterV=new VirtualRegister(function.getVirRegister(),type,AsmGenerate.pool.get(Register.fp),null);
+                //将旧的值存入栈空间中,没值会删除指令，有值的话会存值，还会更新栈偏移
                 MachineInstruction storeRegisterVToStack=new MachineInstruction(block,null,type==0?AsmOpcode.ld:AsmOpcode.flw,register,storeRegisterV);
                 storeRegisterVToStack.isSavingARegister=true;
                 if(preInstruction!=null){
