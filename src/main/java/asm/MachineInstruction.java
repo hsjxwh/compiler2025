@@ -28,6 +28,8 @@ public class MachineInstruction extends Operand {
     public boolean argUsingStack=false;
     //当前为防止phinode节点所用的寄存器的值在过程中被覆盖，因此统一采用栈空间（除了返回值）,然后遇到的第一条移动值到目标栈空间的指令需要调节偏移，其他不用，只要做到在遍历的时候做到第一次遇到的时候改数值就好了
     public boolean isPhiFirst =false;
+    //如果当前指令是保存函数调用的返回结果的指令的话标志为真
+    public boolean isSaveCall =false;
     public MachineInstruction(MachineBasicBlock parent,Operand res,int opcode,Operand operand1,Operand operand2) {
         this.parent = parent;
         this.opcode = opcode;

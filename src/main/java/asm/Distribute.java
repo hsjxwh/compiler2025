@@ -89,7 +89,6 @@ public class Distribute {
 
     //根据操作数的类型来决定是否分配空间
     public void distribute(MachineBasicBlock block,MachineInstruction instruction){
-        //如果是调用函数的保存参数寄存器的值的指令，需要查看保护的寄存器在当时是否被使用，是的话需要保存值，相当于保护寄存器
         if(instruction.isSavingARegister){
             VirtualRegister virtualRegister=(VirtualRegister)instruction.operand1.operand;
             int usePhysicRegisterId=virtualRegister.getPhysicRegister().id;
@@ -138,7 +137,7 @@ public class Distribute {
 //
 //        }
         //由于立即数只会出现在第二个操作数，因此第一个操作数如果非null，那么一定会是一个虚拟寄存器
-        if(instruction.operand1!=null){
+        if(instruction.operand1!=null&&!instruction.isSavingARegister){
             //对于操作数
             //当不需要分配内存空间的时候，操作数大多是立即数，或者已经分配了物理寄存器，或是根据其他虚拟寄存器的的值来确定当前虚拟寄存器，此时其他虚拟寄存器一定过在当前虚拟寄存器使用前分配
             //能符合ifNeedRegisterOrStackSpace条件的操作数其实只有最基础的指令，比如说li，la的目标寄存器,操作数是其他指令的结果的时候，结果已经分配好空间了
@@ -175,7 +174,7 @@ public class Distribute {
                 }
             }
         }
-        if(instruction.operand2!=null){
+        if(instruction.operand2!=null&&!instruction.isSaveCall){
             if(asm.Tool.ifNeedRegisterOrStackSpace(instruction.operand2.operand)){
                 VirtualRegister register=(VirtualRegister) instruction.operand2.operand;
                 getStackMemoryOrRegister(block,instruction,register,ValueNeedSpace.operand2);

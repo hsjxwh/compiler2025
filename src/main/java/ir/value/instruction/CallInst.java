@@ -129,7 +129,6 @@ public class CallInst extends Instruction{
                 storeResultRegister=new VirtualRegister(function.getVirRegister(),1,this);
                 returnType=1;
             }
-            setVirtualRegister(storeResultRegister);
         }
         Function callFunc=(Function)getOperand(0);
         MachineInstruction call=new MachineInstruction(block,null, AsmOpcode.call,Tool.getFuncLabel(callFunc));
@@ -140,10 +139,21 @@ public class CallInst extends Instruction{
             block.setFirstInstruction(call);
         //默认放在寄存器，后续需要调整
         if(storeResultRegister!=null){
-            if(returnType==0)
-                storeReturnVToRegister=new MachineInstruction(block,null,AsmOpcode.mv,storeResultRegister,AsmGenerate.pool.get(Register.a0));
-            else
-                storeReturnVToRegister=new MachineInstruction(block,null,AsmOpcode.fmv_s,storeResultRegister,AsmGenerate.pool.get(Register.fa0));
+            VirtualRegister virtualRegister;
+            PhysicRegister physicRegister;
+            if(returnType==0) {
+                physicRegister=AsmGenerate.pool.get(Register.a0);
+                virtualRegister=new VirtualRegister(function.getVirRegister(),0,physicRegister,this);
+                storeReturnVToRegister = new MachineInstruction(block, null, AsmOpcode.mv, storeResultRegister, virtualRegister);
+
+            }
+            else {
+                physicRegister=AsmGenerate.pool.get(Register.fa0);
+                virtualRegister=new VirtualRegister(function.getVirRegister(),0,physicRegister,this);
+                storeReturnVToRegister = new MachineInstruction(block, null, AsmOpcode.fmv_s, storeResultRegister, virtualRegister);
+            }
+            storeReturnVToRegister.isSaveCall =true;
+            setVirtualRegister(storeResultRegister);
             call.setNextInstruction(storeReturnVToRegister);
         }
         return storeReturnVToRegister==null?call:storeReturnVToRegister;

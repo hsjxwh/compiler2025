@@ -147,12 +147,10 @@ public class RiscVAssemblyCode {
         Value returnV=end.getOperand(0);
         //当main函数没有调用其他函数、没有使用全局变量、函数无参且返回值是一个常量的时候，可以直接返回结果（全局常量数组暂时还没做到，后续等待优化）,isUseGlobalVar代表使用过全局变量
         if(function.isLeaf()&&!function.isUseGlobalVar()&&function.getNumArgs()==0&&(returnV instanceof ConstantInt||returnV instanceof ConstantFloat)){
-            printWriter.println("\taddi sp,sp,-16");
             if(returnV instanceof ConstantInt constantInt)
                 printWriter.println("\tli a0,"+constantInt.getValue());
             else
                 printWriter.println("\tli fa0"+((ConstantFloat)returnV).getValue());
-            printWriter.println("\taddi sp,sp,16");
             printWriter.println("\tret");
             return true;
         }

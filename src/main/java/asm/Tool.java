@@ -14,6 +14,7 @@ import ir.value.constant.Constant;
 import ir.value.constant.GlobalVariable;
 import ir.value.function.Argument;
 import ir.value.function.Function;
+import ir.value.instruction.CallInst;
 import ir.value.instruction.GetElementPtrInst;
 
 //汇编工具类
