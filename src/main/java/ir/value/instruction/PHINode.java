@@ -67,6 +67,7 @@ public class PHINode extends Instruction{
             PhysicRegister fp=AsmGenerate.pool.get(Register.fp);
             virtualRegister=new VirtualRegister(function.getVirRegister(),registerType,fp,4,this);
             shouldSetIsPhiFirst=true;
+            virtualRegister.isPhi=true;
         }
         for(int i=0,len=numberUseOperate/2;i<len;i++){
             MachineBasicBlock machineBasicBlock=((BasicBlock)getOperand(i*2)).getMachineBasicBlock();

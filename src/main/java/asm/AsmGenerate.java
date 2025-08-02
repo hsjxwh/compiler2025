@@ -104,8 +104,8 @@ public class AsmGenerate {
         //当是第二条结果是sp的指令的时候，这个时候应该用加法，因为是恢复sp
         int adjustSp=0;
         MachineBasicBlock block=function.entry;
-        //所有标志了需要在第三阶段改变的以fp为基址的偏移都要减去当前保存保护寄存器所使用的栈空间和保存旧栈帧的栈空间,还有当偏移值多大的时候需要寄存器，栈空间留了24字节来保存寄存器原来的值，因为帧指针指向的是保存旧栈帧的栈空间的起始地址
-        int fpShouldAdd=-8*function.protectedRegisters.size()-8-24;
+        //所有标志了需要在第三阶段改变的以fp为基址的偏移都要减去当前保存保护寄存器所使用的栈空间和保存旧栈帧的栈空间,还有当偏移值多大的时候需要寄存器
+        int fpShouldAdd=-8*function.protectedRegisters.size()-8;
         //所有基于sp进行操作的指令偏移都需要加上栈帧大小，因为调用者sp-栈帧大小才是被调用函数也就是当前函数的sp指向的位置，sp指向的是栈帧空间最低地址，因此实际上应当计算正偏移，之前是只记录了栈帧大小应当减去的数字
         int spShouldAdd=function.stackSize;
         Imm minusStackSize=ImmPool.getImm(-spShouldAdd);
@@ -181,6 +181,8 @@ public class AsmGenerate {
         （3）在operand2的位置出现，此时他可能是要用栈空间（比图lw，sw），此时需要在当前指令前方插入加载偏移指令，在当前指令之后插入恢复寄存器的值的指令，也有可能跟情况二一样，
      */
     public void updateOffsetFp(MachineFunction function,MachineBasicBlock block,MachineInstruction instruction,VirtualRegister virtualRegister,int fpShouldAdd,int position){
+        if(virtualRegister.isPhi&&virtualRegister.step3PhiHasJudge)
+            return;
         Imm imm=ImmPool.getImm(fpShouldAdd+virtualRegister.stackPosition);
         if(Tool.immCanUse(Opcode.Add,imm)){
             virtualRegister.stackPosition+=fpShouldAdd;
@@ -238,6 +240,8 @@ public class AsmGenerate {
                 instruction.insertNextInstruction(restoreTmpRegisterV);
             }
         }
+        if(virtualRegister.isPhi)
+            virtualRegister.step3PhiHasJudge=true;
     }
 
     //更新fp指向的空间

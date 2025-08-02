@@ -106,16 +106,22 @@ public class Distribute {
             }
             return;
         }
-        if(instruction.argUsingStack){
-            VirtualRegister virtualRegister=(VirtualRegister) instruction.operand2.operand;
-            virtualRegister.stackPosition=stackTop;
-            stackTop+=8;
-        }
         if(instruction.isPhiFirst()){
             VirtualRegister virtualRegister=(VirtualRegister) instruction.operand2.operand;
-            virtualRegister.stackPosition=stackTop;
-            stackTop+=4;
-            instruction.setPhiFirst(false);
+            if(!virtualRegister.phiHasJudge){
+                virtualRegister.stackPosition=-stackTop;
+                stackTop+=4;
+                instruction.setPhiFirst(false);
+                virtualRegister.phiHasJudge=true;
+            }
+        }
+        else if(instruction.argUsingStack){
+            VirtualRegister virtualRegister=(VirtualRegister) instruction.operand2.operand;
+            if(stackTop%8!=0){
+                stackTop=(stackTop/8+1)*8;
+            }
+            virtualRegister.stackPosition=-stackTop;
+            stackTop+=8;
         }
 //        //如果是将函数的结果存入目标寄存器的指令，我们需要判断数据来源是栈空间还是
 //        if(instruction.isReturnNoPhi){

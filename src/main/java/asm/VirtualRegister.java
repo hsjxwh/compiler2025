@@ -27,6 +27,12 @@ public class VirtualRegister extends Operand {
     //是否是当前函数的实参。如果是那么是需要不同的偏移计算方式的，因为当前局部分配的空间都是fp-偏移得到栈空间基址，
     // 但是如果是当前函数的实参的话，他的参数如果被分配到了栈空间，那么他应该在当前函数的调用者的栈帧当中，也就是说该用加法计算偏移，即fp+offset
     public boolean isArg =false;
+    //如果当前寄存器存到事phinode的结果，而且存放的事栈空间，需要在第一条指令调整
+    public boolean phiHasJudge=false;
+    //当当前phinode结果存在栈空间的时候，我们需要标志表示此栈空间的虚拟寄存器的isPhi为true
+    public boolean isPhi=false;
+    //当当前phinode结果存在栈空间的时候，我们只需要在第一次遇到的时候调整它的偏移
+    public boolean step3PhiHasJudge=false;
     public static StringBuilder stringBuilder;
     //虚拟寄存器需要增加一个value的成员是因为：
     // （1）在第二此扫描的时候才能确定具体的位置，可能存在寄存器，也可能存在栈空间当中，而在指令执行的过程中，也有可能遇到抢夺成功了别人的寄存器或者说寄存器被抢夺的情况，此时value的应该创建一个新的虚拟寄存器对象给value
