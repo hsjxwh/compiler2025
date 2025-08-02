@@ -6,19 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/asm/Tool.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/Tool.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/asm/VirtualRegister.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/VirtualRegister.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/BranchInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/BranchInst.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/TestLexer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/TestLexer.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/test/java/test.txt" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/test.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/asm/AsmGenerate.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/AsmGenerate.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/asm/Distribute$ValueNeedSpace.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Distribute$ValueNeedSpace.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/asm/Distribute.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Distribute.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/asm/Tool.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Tool.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/asm/VirtualRegister.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/VirtualRegister.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/PHINode.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/PHINode.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/Compiler2025-gogogo-1.0-SNAPSHOT.jar" beforeDir="false" afterPath="$PROJECT_DIR$/target/Compiler2025-gogogo-1.0-SNAPSHOT.jar" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -196,7 +186,7 @@
       <workItem from="1754095906877" duration="3392000" />
       <workItem from="1754099457266" duration="1118000" />
       <workItem from="1754100616100" duration="10900000" />
-      <workItem from="1754116248941" duration="1295000" />
+      <workItem from="1754116248941" duration="5414000" />
     </task>
     <servers />
   </component>
