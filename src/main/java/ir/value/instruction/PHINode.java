@@ -2,6 +2,7 @@ package ir.value.instruction;
 
 import asm.*;
 import asm.identity.AsmOpcode;
+import asm.identity.Register;
 import ir.identity.Opcode;
 import ir.type.LLVMType;
 import ir.value.BasicBlock;
@@ -10,6 +11,8 @@ import ir.value.constant.Constant;
 import ir.value.instruction.store.LoadInst;
 
 public class PHINode extends Instruction{
+    //当当前phinode事返回结果的时候，此标志为真，后续直接将值传送到a0或者fa0
+    private boolean isReturn=false;
     /*
         第二个参数num是预期输入值的数量
         调用父类的构造函数的时候，操作数数量参数的位置传0的原因是phi节点不在构造函数增加来源，而是调用方法添加
@@ -46,25 +49,73 @@ public class PHINode extends Instruction{
     @Override
     public MachineInstruction asmGenerate(MachineFunction function, MachineBasicBlock block, MachineInstruction preInstruction) {
         int registerType=asm.Tool.getRegisterType(type);
+        boolean shouldSetIsPhiFirst=false;
         //存储当前phiNode结果的空间
-        VirtualRegister virtualRegister=new VirtualRegister(function.getVirRegister(),registerType,this);
+        VirtualRegister virtualRegister;
+        if(isReturn){
+            int registerId=registerType==0? Register.a0:Register.fa0;
+            PhysicRegister physicRegister=AsmGenerate.pool.get(registerId);
+            virtualRegister=new VirtualRegister(function.getVirRegister(),registerType,physicRegister,0,this);
+            if(!Distribute.hasInitDistribute){
+                Distribute.hasInitDistribute=true;
+                Distribute.distribute.clear();
+                Distribute.distribute.put(registerId,virtualRegister);
+            }
+        }
+        //不是返回值的话存在栈空间，否则过程中可能因为其他值抢夺寄存器而导致数据丢失
+        else{
+            PhysicRegister fp=AsmGenerate.pool.get(Register.fp);
+            virtualRegister=new VirtualRegister(function.getVirRegister(),registerType,fp,4,this);
+            shouldSetIsPhiFirst=true;
+        }
         for(int i=0,len=numberUseOperate/2;i<len;i++){
             MachineBasicBlock machineBasicBlock=((BasicBlock)getOperand(i*2)).getMachineBasicBlock();
             Value sourceV=getOperand(i*2+1);
             MachineInstruction inst=machineBasicBlock.getEndInstruction();
             MachineInstruction instruction;
+            if(sourceV instanceof PHINode){
+                if(isReturn){
+                    MachineInstruction getPhiValue=new MachineInstruction(machineBasicBlock,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s,sourceV.getVirtualRegister(),virtualRegister);
+                    Tool.insertBeforeJump(machineBasicBlock,inst,getPhiValue);
+                    continue;
+                }
+                else{
+                    continue;
+                }
+            }
             //注意这里直接默认了存到了寄存器,第二阶段会自己分配空间类型来插入将栈空间的数据加载到寄存器的指令
             if(sourceV instanceof Constant constant){
-                instruction=Tool.loadImmToRegisterForPhi(function,block,ImmPool.getImm(constant),virtualRegister,inst,false);
+                VirtualRegister storeImm=new VirtualRegister(function.getVirRegister(),registerType,null,null);
+                MachineInstruction preInst=Tool.loadImmToRegisterForPhi(machineBasicBlock,function,ImmPool.getImm(constant),storeImm,inst);
+                Tool.insertBeforeJump(machineBasicBlock,inst,preInst);
+                if(isReturn)
+                    instruction=new MachineInstruction(machineBasicBlock,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s,storeImm,storeImm);
+                else
+                    instruction = new MachineInstruction(machineBasicBlock, null, registerType == 0 ? AsmOpcode.sw : AsmOpcode.fsw, storeImm, virtualRegister);
+                preInst.insertNextInstruction(instruction);
             }
             //默认使用寄存器，因为即使在第二阶段分配的不是寄存器，它也会根据需要在前方或者后方插入对栈空间的处理
             else {
-                instruction = new MachineInstruction(block, null, registerType == 0 ? AsmOpcode.mv : AsmOpcode.fmv_s, sourceV.getVirtualRegister(), virtualRegister);
+                if(isReturn)
+                    instruction=new MachineInstruction(machineBasicBlock,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s,sourceV.getVirtualRegister(),virtualRegister);
+                else
+                    instruction = new MachineInstruction(machineBasicBlock, null, registerType == 0 ? AsmOpcode.sw : AsmOpcode.fsw, sourceV.getVirtualRegister(), virtualRegister);
+                Tool.insertBeforeJump(machineBasicBlock,inst,instruction);
             }
-            Tool.insertBeforeJump(inst,instruction);
+            if(shouldSetIsPhiFirst){
+                instruction.setPhiFirst(true);
+            }
         }
         setVirtualRegister(virtualRegister);
         return null;
+    }
+
+    public boolean isReturn() {
+        return isReturn;
+    }
+
+    public void setReturn(boolean aReturn) {
+        isReturn = aReturn;
     }
 
     @Override
@@ -90,4 +141,6 @@ public class PHINode extends Instruction{
         }
         return stringBuilder.toString();
     }
+
+
 }

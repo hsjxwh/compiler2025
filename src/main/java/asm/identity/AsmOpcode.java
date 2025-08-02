@@ -115,8 +115,8 @@ public final class AsmOpcode {
     }
 
     //但指令是以下指令的时候需要将指令的结果存到栈空间，在后方插入指令，否则需要将栈空间的值存到寄存器
-    public static boolean storeValueBeforeInst(int opcode){
-        return !(opcode==la||opcode==li||opcode==lw||opcode==flw||opcode==ld);
+    public static boolean storeValueAfterInst(int opcode){
+        return opcode==la||opcode==li||opcode==lw||opcode==flw||opcode==ld;
     }
 
     //判断指令的第二个操作数是否需要把栈空间的值存到寄存器里面

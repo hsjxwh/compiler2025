@@ -26,6 +26,8 @@ public class MachineInstruction extends Operand {
     public boolean isSavingARegister=false;
     //如果调用函数时某个实参存再栈空间中，那么第一条使用它的指令需要调整偏移，argUsingStack为真的时候是第一条使用它的指令
     public boolean argUsingStack=false;
+    //当前为防止phinode节点所用的寄存器的值在过程中被覆盖，因此统一采用栈空间（除了返回值）,然后遇到的第一条移动值到目标栈空间的指令需要调节偏移，其他不用，只要做到在遍历的时候做到第一次遇到的时候改数值就好了
+    public boolean isPhiFirst =false;
     public MachineInstruction(MachineBasicBlock parent,Operand res,int opcode,Operand operand1,Operand operand2) {
         this.parent = parent;
         this.opcode = opcode;
@@ -70,17 +72,25 @@ public class MachineInstruction extends Operand {
     public void insertPreInstruction(MachineInstruction instruction) {
         instruction.nextInstruction=this;
         instruction.preInstruction=preInstruction;
-        if(preInstruction!=null)
+        if(preInstruction!=null){
             preInstruction.setNextInstruction(instruction);
+        }
+        else{
+            parent.setFirstInstruction(instruction);
+        }
         this.preInstruction=instruction;
     }
 
     //往后插入指令
     public void insertNextInstruction(MachineInstruction instruction) {
-        instruction.nextInstruction=preInstruction;
+        instruction.nextInstruction=nextInstruction;
         instruction.preInstruction=this;
-        if(nextInstruction!=null)
-            nextInstruction.insertPreInstruction(instruction);
+        if(nextInstruction!=null){
+            nextInstruction.setPreInstruction(instruction);
+        }
+        else{
+            parent.setEndInstruction(instruction);
+        }
         this.nextInstruction=instruction;
     }
 
@@ -89,6 +99,10 @@ public class MachineInstruction extends Operand {
         if(use==null)
             return;
         operand.addUse(use);
+    }
+
+    public void setPreInstruction(MachineInstruction preInstruction) {
+        this.preInstruction = preInstruction;
     }
 
     public int getOpcode() {
@@ -141,6 +155,14 @@ public class MachineInstruction extends Operand {
 
     public void setReturnNoPhi(boolean returnNoPhi) {
         isReturnNoPhi = returnNoPhi;
+    }
+
+    public boolean isPhiFirst() {
+        return isPhiFirst;
+    }
+
+    public void setPhiFirst(boolean phiFirst) {
+        isPhiFirst = phiFirst;
     }
 
     public String printToFile() {

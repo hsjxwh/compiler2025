@@ -79,8 +79,11 @@ public class AsmGenerate {
                 if(instruction!=null)
                     preInstruction=instruction;
                 irInstruction=irInstruction.getNextInstruction();
-                if(irInstruction==null)
+                if(irInstruction==null){
+                    if(block.getEndInstruction()!=null&&(preInstruction!=null||instruction!=null))
+                        block.getEndInstruction().insertNextInstruction(instruction==null?preInstruction:instruction);
                     block.setEndInstruction(instruction==null?preInstruction:instruction);
+                }
             }
             preBlock=block;
             irBlock=irBlock.nextBlock;

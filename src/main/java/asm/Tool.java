@@ -383,36 +383,73 @@ public class Tool {
     }
 
     //将立即数加载到寄存器,并将指令插入到instruction前方,在phinode节点使用
-    public static MachineInstruction loadImmToRegisterForPhi(MachineFunction function,MachineBasicBlock block,Imm imm,VirtualRegister register,MachineInstruction nextInstruction,boolean useTmpRegister){
+    public static MachineInstruction loadImmToRegisterForPhi(MachineBasicBlock sourceBlock,MachineFunction function,Imm imm,VirtualRegister register,MachineInstruction nextInstruction){
         MachineInstruction loadImm;
-        register.useTmpRegister=useTmpRegister;
         //如果是浮点寄存器，那吗立即数需要先加载到整数寄存器当中，再加入到浮点寄存器当中
         if(register.getType()==1){
             //存放浮点立即数的整数寄存器
             VirtualRegister storeFImmIRegister=new VirtualRegister(function.getVirRegister(),0,imm.getConstant());
-            storeFImmIRegister.useTmpRegister=true;
             //将浮点数存放到整数寄存器当中
-            MachineInstruction loadFImmToIRegister=new MachineInstruction(block,null,AsmOpcode.li,storeFImmIRegister,imm);
-            insertBeforeJump(nextInstruction,loadFImmToIRegister);
+            MachineInstruction loadFImmToIRegister=new MachineInstruction(sourceBlock,null,AsmOpcode.li,storeFImmIRegister,imm);
+            insertBeforeJump(sourceBlock,nextInstruction,loadFImmToIRegister);
             //将整数寄存器当中的值存入到目标浮点寄存器当中的类型当中
-            loadImm=new MachineInstruction(block,null,AsmOpcode.fmv_s_x,register,storeFImmIRegister);
+            loadImm=new MachineInstruction(sourceBlock,null,AsmOpcode.fmv_s_x,register,storeFImmIRegister);
             loadFImmToIRegister.setNextInstruction(loadImm);
         }
         else{
-            loadImm=new MachineInstruction(block,null,AsmOpcode.li,register,imm);
+            loadImm=new MachineInstruction(sourceBlock,null,AsmOpcode.li,register,imm);
         }
         return loadImm;
     }
 
+    //当运行到跳转指令或者返回指令的时候，可能遇到结束指令不为空的情况，此时事因为有phi节点插入了，此时只需要将它们插入到当前指令前面就像
+    public static void insertPhiBeforeJump(MachineBasicBlock block,MachineInstruction instruction){
+        MachineInstruction phiFirst=block.getEndInstruction();
+        //得到第一条phi节点
+        while(phiFirst.preInstruction!=null){
+            phiFirst=phiFirst.preInstruction;
+        }
+        instruction.insertPreInstruction(instruction);
+        if(instruction.preInstruction!=null){
+            instruction.preInstruction.nextInstruction=phiFirst;
+            phiFirst.preInstruction=instruction.preInstruction;
+        }
+        else{
+            block.setFirstInstruction(phiFirst);
+        }
+        phiFirst.nextInstruction=instruction;
+        //只有一条指令
+        if(phiFirst==block.getEndInstruction()){
+            instruction.preInstruction=phiFirst;
+        }
+        //有一群指令
+        else{
+            instruction.preInstruction=block.getEndInstruction();
+        }
+        block.setEndInstruction(null);
+    }
+
     //在跳转指令前插入指令
-    public static void insertBeforeJump(MachineInstruction des,MachineInstruction instruction){
+    public static void insertBeforeJump(MachineBasicBlock block,MachineInstruction des,MachineInstruction instruction){
         //最远的
-        MachineInstruction farJump=des;
+        MachineInstruction farJump=null;
         while(des!=null&&AsmOpcode.isJump(des.opcode)){
             farJump=des;
             des=des.preInstruction;
         }
-        farJump.insertPreInstruction(instruction);
+        if(farJump==null){
+            if(des!=null){
+                des.insertNextInstruction(instruction);
+                block.setEndInstruction(instruction);
+            }
+            else
+                block.setEndInstruction(instruction);
+        }
+        else{
+            if(farJump.preInstruction==null)
+                block.setFirstInstruction(instruction);
+            farJump.insertPreInstruction(instruction);
+        }
     }
 
     //获取一个元素的大小

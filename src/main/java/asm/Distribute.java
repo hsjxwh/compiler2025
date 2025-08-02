@@ -38,7 +38,7 @@ public class Distribute {
        }
         freeIRegister=new HashSet<>();
         freeFRegister=new HashSet<>();
-        for(int i=0;i<=Register.t6;i++){
+        for(int i=0;i<Register.t6;i++){
             if(Register.canUse(i,function))
                 freeIRegister.add(i);
         }
@@ -111,6 +111,12 @@ public class Distribute {
             virtualRegister.stackPosition=stackTop;
             stackTop+=8;
         }
+        if(instruction.isPhiFirst()){
+            VirtualRegister virtualRegister=(VirtualRegister) instruction.operand2.operand;
+            virtualRegister.stackPosition=stackTop;
+            stackTop+=4;
+            instruction.setPhiFirst(false);
+        }
 //        //如果是将函数的结果存入目标寄存器的指令，我们需要判断数据来源是栈空间还是
 //        if(instruction.isReturnNoPhi){
 //
@@ -149,7 +155,7 @@ public class Distribute {
                         virtualRegister.needAdjustAddress=false;
                         return;
                     }
-                    useRegisterAtAsm(block,instruction,virtualRegister,ValueNeedSpace.operand1, virtualRegister.type,Tool.getDataSize(virtualRegister), !AsmOpcode.storeValueBeforeInst(instruction.opcode));
+                    useRegisterAtAsm(block,instruction,virtualRegister,ValueNeedSpace.operand1, virtualRegister.type,Tool.getDataSize(virtualRegister), AsmOpcode.storeValueAfterInst(instruction.opcode));
                 }
             }
         }
