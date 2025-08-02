@@ -40,6 +40,7 @@ public class Value {
     boolean isArg=false;
     //当当前值是参数且被数据存放在栈空间的时候，index不为-1.且index表示当前参数是相对于当前函数fp上上正偏移后的第i个八字节空间
     int index=-1;
+    int dataSize;
 
     protected Value(LLVMType type, int subClassId) {
         this.type = type;
@@ -258,7 +259,7 @@ public class Value {
     }
 
     public int getDataSize(){
-        return 0;
+        return dataSize;
     }
 
     public boolean isArg() {

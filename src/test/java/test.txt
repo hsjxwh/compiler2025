@@ -2,6 +2,150 @@
 .attribute arch, "rv64i2p0_m2p0_a2p0_f2p0_d2p0_c2p0"
 .attribute unaligned_access, 0
 .attribute stack_align, 16
+.global get_one
+get_one:
+.Lentry_get_one:
+	addi sp,sp,-48
+	sd ra,40(sp)
+	sd fp,32(sp)
+	addi fp,sp,32
+	j .LendBlock_get_one
+.LendBlock_get_one:
+	li a0,1
+	ld fp,32(sp)
+	ld ra,40(sp)
+	addi sp,sp,48
+	ret 
+.global deepWhileBr
+deepWhileBr:
+.Lentry_deepWhileBr:
+	addi sp,sp,-176
+	sd ra,168(sp)
+	sd fp,160(sp)
+	sd s9,88(sp)
+	sd s1,96(sp)
+	sd s8,104(sp)
+	sd s7,112(sp)
+	sd s6,120(sp)
+	sd s5,128(sp)
+	sd s4,136(sp)
+	sd s3,144(sp)
+	sd s2,152(sp)
+	addi fp,sp,160
+	addw t0,a1,a0
+	sw a1,-104(fp)
+	sw a0,-108(fp)
+	sw t0,-112(fp)
+	j .L1_deepWhileBr
+.L1_deepWhileBr:
+	li t1,75
+	lw t6,-112(fp)
+	slt t2,t6,t1
+	bnez t2,.L2_deepWhileBr
+	j .L3_deepWhileBr
+.L2_deepWhileBr:
+	li t3,100
+	lw t6,-112(fp)
+	slt t4,t6,t3
+	lw t6,-104(fp)
+	sw t6,-116(fp)
+	lw t6,-108(fp)
+	sw t6,-120(fp)
+	lw t6,-112(fp)
+	sw t6,-124(fp)
+	li t5,42
+	sw t5,-128(fp)
+	bnez t4,.L5_deepWhileBr
+	j .L6_deepWhileBr
+.L5_deepWhileBr:
+	lw t6,-112(fp)
+	addiw a2,t6,42
+	li a3,99
+	sgt a4,a2,a3
+	lw t6,-104(fp)
+	sw t6,-132(fp)
+	lw t6,-108(fp)
+	sw t6,-136(fp)
+	sw a2,-140(fp)
+	li a5,42
+	sw a5,-144(fp)
+	bnez a4,.L8_deepWhileBr
+	j .L9_deepWhileBr
+.L8_deepWhileBr:
+	li t6,0
+	mv a0,t6
+	call get_one
+	mv a6,a0
+	li a7,1
+	xor s1,a6,a0
+	lw t6,-104(fp)
+	sw t6,-148(fp)
+	lw t6,-108(fp)
+	sw t6,-152(fp)
+	sw a2,-156(fp)
+	li s2,42
+	sw s2,-160(fp)
+	li s3,84
+	sw s3,-164(fp)
+	beqz s1,.L11_deepWhileBr
+	j .L12_deepWhileBr
+.L11_deepWhileBr:
+	lw t6,-104(fp)
+	sw t6,-148(fp)
+	lw t6,-108(fp)
+	sw t6,-152(fp)
+	li s4,168
+	sw s4,-156(fp)
+	li s5,42
+	sw s5,-160(fp)
+	li s6,84
+	sw s6,-164(fp)
+	j .L12_deepWhileBr
+.L12_deepWhileBr:
+	lw t6,-148(fp)
+	sw t6,-132(fp)
+	lw t6,-152(fp)
+	sw t6,-136(fp)
+	lw t6,-156(fp)
+	sw t6,-140(fp)
+	lw t6,-160(fp)
+	sw t6,-144(fp)
+	j .L9_deepWhileBr
+.L9_deepWhileBr:
+	lw t6,-132(fp)
+	sw t6,-116(fp)
+	lw t6,-136(fp)
+	sw t6,-120(fp)
+	lw t6,-140(fp)
+	sw t6,-124(fp)
+	lw t6,-144(fp)
+	sw t6,-128(fp)
+	j .L6_deepWhileBr
+.L6_deepWhileBr:
+	sw s7,-104(fp)
+	sw s8,-108(fp)
+	sw s9,-112(fp)
+	j .L1_deepWhileBr
+.L3_deepWhileBr:
+	j .L0_deepWhileBr
+.L0_deepWhileBr:
+	j .LendBlock_deepWhileBr
+.LendBlock_deepWhileBr:
+	lw t6,-112(fp)
+	mv a0,t6
+	ld s2,152(sp)
+	ld s3,144(sp)
+	ld s4,136(sp)
+	ld s5,128(sp)
+	ld s6,120(sp)
+	ld s7,112(sp)
+	ld s8,104(sp)
+	ld s1,96(sp)
+	ld s9,88(sp)
+	ld fp,160(sp)
+	ld ra,168(sp)
+	addi sp,sp,176
+	ret 
 .global main
 main:
 .Lentry_main:
@@ -9,13 +153,13 @@ main:
 	sd ra,40(sp)
 	sd fp,32(sp)
 	addi fp,sp,32
-	j .L2_main
-.L2_main:
-	j .L3_main
-.L3_main:
-	j .L0_main
-.L0_main:
-	li a0,4
+	li t6,2
+	mv a0,t6
+	li t6,2
+	mv a1,t6
+	call deepWhileBr
+	mv t0,a0
+	mv t0,t0
 	call putint
 	j .LendBlock_main
 .LendBlock_main:

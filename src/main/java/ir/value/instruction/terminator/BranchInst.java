@@ -2,14 +2,11 @@ package ir.value.instruction.terminator;
 
 import asm.*;
 import asm.identity.AsmOpcode;
-import asm.identity.Register;
 import ir.identity.Compare;
 import ir.identity.Opcode;
 import ir.value.BasicBlock;
 import ir.value.Value;
 import ir.value.instruction.Instruction;
-import ir.value.instruction.PHINode;
-import ir.value.instruction.store.LoadInst;
 
 //条件分支指令，
 /*
@@ -112,7 +109,7 @@ public class BranchInst extends Instruction {
             else if(block.getFirstInstruction()==null)
                 block.setFirstInstruction(lastInstruction);
             if(block.getEndInstruction()!=null){
-                Tool.insertPhiBeforeJump(block,lastInstruction);
+                Tool.makePhiBeforeJump(block,lastInstruction);
             }
         }
         //条件分支
@@ -134,7 +131,7 @@ public class BranchInst extends Instruction {
             else if(block.getFirstInstruction()==null)
                 block.setFirstInstruction(jump1);
             if(block.getEndInstruction()!=null)
-                Tool.insertPhiBeforeJump(block,jump1);
+                Tool.makePhiBeforeJump(block,jump1);
             lastInstruction=new MachineInstruction(block,null,AsmOpcode.j,falseLabel);
             jump1.setNextInstruction(lastInstruction);
         }

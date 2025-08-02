@@ -5,9 +5,11 @@ import asm.identity.Register;
 import ir.identity.Opcode;
 import ir.value.BasicBlock;
 import ir.value.Value;
+import ir.value.function.Argument;
 import ir.value.function.Function;
 import ir.value.instruction.Instruction;
 
+import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -38,8 +40,35 @@ public class AsmGenerate {
         ssaMap.clear();
     }
 
-    public MachineFunction step1(BasicBlock irBlock,String funcName,int iRegisterNum,int fRegisterNum) {
-        MachineFunction func=new MachineFunction(funcName,iRegisterNum,fRegisterNum);
+    //初始化参数
+    public void initFuncArg(Function function,MachineFunction func){
+        Distribute.distribute.clear();
+        ArrayDeque<Argument> iArgs=function.getiArgRegister();
+        ArrayDeque<Argument> fArgs=function.getfArgRegister();
+        if(iArgs!=null){
+            int id=Register.a0;
+            while (!iArgs.isEmpty()){
+                Argument argument=iArgs.removeFirst();
+                VirtualRegister register=new VirtualRegister(func.getVirRegister(),0,AsmGenerate.pool.get(id++),argument);
+                argument.setVirtualRegister(register);
+                Distribute.distribute.put(id-1,register);
+            }
+        }
+        if(fArgs!=null){
+            int id=Register.fa0;
+            while (!fArgs.isEmpty()){
+                Argument argument=fArgs.removeFirst();
+                VirtualRegister register=new VirtualRegister(func.getVirRegister(),1,AsmGenerate.pool.get(id++),argument);
+                argument.setVirtualRegister(register);
+                Distribute.distribute.put(id-1,register);
+            }
+        }
+    }
+
+    public MachineFunction step1(Function irFunc,BasicBlock irBlock) {
+        String funcName=irFunc.getName();
+        MachineFunction func=new MachineFunction(funcName,irFunc.getIRegisterNum(),irFunc.getFRegisterNum());
+        initFuncArg(irFunc,func);
         MachineBasicBlock preBlock=null;
         MachineInstruction preInstruction=null;
         while (irBlock != null) {
@@ -73,6 +102,14 @@ public class AsmGenerate {
                 preInstruction=updateFp;
                 VirtualRegister.init();
             }
+            else if(irBlock.getMachineBasicBlock()!=null){
+                MachineInstruction instruction=irBlock.getMachineBasicBlock().getFirstInstruction();
+                if(instruction!=null){
+                    while(instruction.nextInstruction!=null)
+                        instruction=instruction.nextInstruction;
+                    preInstruction=instruction;
+                }
+            }
             Instruction irInstruction=irBlock.getHead();
             while (irInstruction != null) {
                 MachineInstruction instruction=irInstruction.asmGenerate(func,block,preInstruction);
@@ -80,8 +117,9 @@ public class AsmGenerate {
                     preInstruction=instruction;
                 irInstruction=irInstruction.getNextInstruction();
                 if(irInstruction==null){
-                    if(block.getEndInstruction()!=null)
-                        block.getEndInstruction().insertNextInstruction(instruction==null?preInstruction:instruction);
+                    MachineInstruction end=block.getEndInstruction();
+                    if(end!=null&&end!=instruction&&end!=preInstruction)
+                        block.setEndInstruction(instruction==null?preInstruction:instruction);
                     block.setEndInstruction(instruction==null?preInstruction:instruction);
                 }
             }
@@ -248,6 +286,8 @@ public class AsmGenerate {
                 //恢复临时寄存器原来的值
                 MachineInstruction restoreTmpRegisterV=new MachineInstruction(block,null,AsmOpcode.ld,tmp,storeStackSpace);
                 instruction.insertNextInstruction(restoreTmpRegisterV);
+                if(instruction.nextInstruction==null)
+                    block.setEndInstruction(instruction);
             }
         }
         if(virtualRegister.isPhi)
@@ -268,9 +308,8 @@ public class AsmGenerate {
 
     public MachineFunction generateFuncAsm(Function irFunc) {
         init();
-        Distribute.hasInitDistribute=false;
         //首先扫描生成基本函数
-        MachineFunction function=step1(irFunc.getHead(),irFunc.getName(),irFunc.getIRegisterNum(),irFunc.getFRegisterNum());
+        MachineFunction function=step1(irFunc,irFunc.getHead());
         //分配寄存器并设置栈帧大小
         step2(function,optimize);
         //调整偏移量，因为此时确定了栈帧，而且有可能使用了保护寄存器

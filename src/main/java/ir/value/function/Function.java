@@ -51,6 +51,10 @@ public class Function extends GlobalValue {
     Label label;
     private int iRegisterNum=0;
     private int fRegisterNum=0;
+    //整型参数
+    ArrayDeque<Argument> iArgRegister;
+    //浮点参数
+    ArrayDeque<Argument> fArgRegister;
 
     public Function(FunctionType functionType, Module parent, int linkage, String name, boolean isLibFunction,boolean useGlobalIdent,boolean isLeaf) {
         super(functionType, ValueType.FunctionVal,0, Linkage.ExternalLinkage,name);
@@ -115,6 +119,10 @@ public class Function extends GlobalValue {
                     }
                     else {
                         arg.setRegisterId(Register.a0+iRegisterNum);
+                        if(iArgRegister==null){
+                            iArgRegister=new ArrayDeque<>();
+                        }
+                        iArgRegister.push(arg);
                         iRegisterNum++;
                     }
                 }
@@ -124,6 +132,10 @@ public class Function extends GlobalValue {
                     }
                     else{
                         arg.setRegisterId(Register.fa0+fRegisterNum);
+                        if(fArgRegister==null){
+                            fArgRegister=new ArrayDeque<>();
+                        }
+                        fArgRegister.push(arg);
                         fRegisterNum++;
                     }
                 }
@@ -133,6 +145,14 @@ public class Function extends GlobalValue {
                 arg.setIndex(useStackSpaceIndex++);
             }
         }
+    }
+
+    public ArrayDeque<Argument> getfArgRegister() {
+        return fArgRegister;
+    }
+
+    public ArrayDeque<Argument> getiArgRegister() {
+        return iArgRegister;
     }
 
     public int getIRegisterNum() {

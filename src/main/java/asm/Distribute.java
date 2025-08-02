@@ -29,13 +29,7 @@ public class Distribute {
     boolean useTmp =false;
     //遍历到当前位置的时候的栈顶位置的偏移的绝对值，也就是当前使用的所有栈空间的最低地址的基于fp的偏移的绝对值
     private int stackTop =0;
-    //第一阶段是否已经清除过旧数据，因为第一阶段可能会加入参数和它使用的寄存器到distribute
-    public static boolean hasInitDistribute=false;
     public void init(MachineFunction function){
-       if(!hasInitDistribute){
-           distribute.clear();
-           hasInitDistribute=true;
-       }
         freeIRegister=new HashSet<>();
         freeFRegister=new HashSet<>();
         for(int i=0;i<Register.t6;i++){

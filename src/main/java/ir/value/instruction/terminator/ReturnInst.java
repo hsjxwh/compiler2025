@@ -10,7 +10,6 @@ import ir.value.Value;
 import ir.value.constant.Constant;
 import ir.value.constant.ConstantInt;
 import ir.value.instruction.Instruction;
-import ir.value.instruction.PHINode;
 
 //返回值指令
 //指令本神不产生值，是一条终止指令
@@ -87,7 +86,7 @@ public class ReturnInst extends Instruction {
         else if(block.getFirstInstruction()==null)
             block.setFirstInstruction(storeReturnV);
         if(block.getEndInstruction()!=null)
-            Tool.insertPhiBeforeJump(block,storeReturnV);
+            Tool.makePhiBeforeJump(block,storeReturnV);
         preInstruction=storeReturnV;
         //当返回值是一个phiNode节点的时候，返回值存储到a0/fa0指令在分配寄存器的时候处理生成，因为需要根据值在寄存器还是栈空间，还是一个立即数来操作
         PhysicRegister sp=AsmGenerate.pool.get(Register.sp);

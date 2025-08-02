@@ -141,15 +141,6 @@ public class Tool {
         else{
             //后续分配寄存器的时候需要根据是寄存器还是分配到栈空间选择插入将栈空间中的数据加载到实际寄存器的指令，因为计算要么用的是立即数，要么用的是寄存器，栈空间只起到存储的作用
             operand= value.getVirtualRegister();
-            //加入有多个参数没使用的话会一直占者寄存器，后续需要优化
-            if(value instanceof Argument argument){
-                if(!Distribute.hasInitDistribute)
-                    Distribute.distribute.clear();
-                int registerId=argument.getRegisterId();
-                operand=new VirtualRegister(function.getVirRegister(),Register.isAIRegister(registerId)?0:1,AsmGenerate.pool.get(registerId),argument);
-                Distribute.distribute.put(registerId,(VirtualRegister) operand);
-                value.setVirtualRegister((VirtualRegister) operand);
-            }
             if(operand==null){
                 throw new IllegalArgumentException("当前编译器中操作数只能是立即数或者某条指令的结果的结果，如果为null说明有指令的asmGenerate方法没写好");
             }
@@ -250,17 +241,20 @@ public class Tool {
             Operand operand=getOperand(function,value);
             PhysicRegister t6=AsmGenerate.pool.get(Register.t6);
             if(operand instanceof Imm imm) {
-                //如果是栈空间，那么需要需要先将值存到寄存器再存到栈空间
+                MachineInstruction loadImm=new MachineInstruction(block,null,AsmOpcode.li,AsmGenerate.pool.get(Register.t6),imm);
                 if (useSpaceIsStackSpace(register)) {
-                    preInstruction = loadImmToRegister(function, block, imm, new VirtualRegister(function.getVirRegister(), registerType, t6, 0, null), preInstruction, false);
-                    storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,t6,register);
-                    storeArg.argUsingStack=true;
+                    storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,register,t6);
                 }
                 else {
-                    MachineInstruction instruction= loadImmToRegister(function, block, imm, register, preInstruction, false);
-                    instruction.isSavingARegister=true;
-                    return instruction;
+                    storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s_x,register,t6);
                 }
+                if(preInstruction!=null){
+                    preInstruction.setNextInstruction(loadImm);
+                }
+                else
+                    block.setFirstInstruction(loadImm);
+                loadImm.setNextInstruction(storeArg);
+                preInstruction=loadImm;
             }
             else{
                 if(useSpaceIsStackSpace(register)){
@@ -398,7 +392,7 @@ public class Tool {
     }
 
     //当运行到跳转指令或者返回指令的时候，可能遇到结束指令不为空的情况，此时事因为有phi节点插入了，此时只需要将它们插入到当前指令前面就像
-    public static void insertPhiBeforeJump(MachineBasicBlock block,MachineInstruction instruction){
+    public static void makePhiBeforeJump(MachineBasicBlock block, MachineInstruction instruction){
         MachineInstruction phiFirst=block.getEndInstruction();
         //得到第一条phi节点
         while(phiFirst.preInstruction!=null){
@@ -438,12 +432,11 @@ public class Tool {
                 des.insertNextInstruction(instruction);
                 block.setEndInstruction(instruction);
             }
-            else
+            else{
                 block.setEndInstruction(instruction);
+            }
         }
         else{
-            if(farJump.preInstruction==null)
-                block.setFirstInstruction(instruction);
             farJump.insertPreInstruction(instruction);
         }
     }

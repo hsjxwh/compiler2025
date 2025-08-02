@@ -88,9 +88,6 @@ public class MachineInstruction extends Operand {
         if(nextInstruction!=null){
             nextInstruction.setPreInstruction(instruction);
         }
-        else{
-            parent.setEndInstruction(instruction);
-        }
         this.nextInstruction=instruction;
     }
 
@@ -172,7 +169,7 @@ public class MachineInstruction extends Operand {
         Operand res=this.res==null?null:this.res.operand;
         stringBuilder.append(AsmOpcode.getOperate(opcode)).append(" ");
         switch(opcode){
-            //加载/存储运算,寄存器栈空间草子哦
+            //加载/存储运算,寄存器栈空间操作
             case AsmOpcode.sw,AsmOpcode.lw,AsmOpcode.sd,AsmOpcode.ld,AsmOpcode.fsw,AsmOpcode.flw,AsmOpcode.fld,AsmOpcode.fsd:
                 stringBuilder.append(Tool.getRegisterName(operand1)).append(",");
                 stringBuilder.append(((VirtualRegister) operand2).getOffsetAndBaseAdd());
