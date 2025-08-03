@@ -95,9 +95,6 @@ public class CallInst extends Instruction{
 
     //获取返回值类型
     public LLVMType getReturnType(){
-        if(numberUseOperate>=2){
-            return getOperand(1).getType();
-        }
         Function function=(Function) getOperand(0);
         FunctionType functionType=(FunctionType) function.getValueType();
         return functionType.getReturnType();

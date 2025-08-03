@@ -12,6 +12,7 @@ import ir.value.BasicBlock;
 import ir.value.Value;
 import ir.value.constant.ConstantInt;
 import ir.value.constant.GlobalVariable;
+import ir.value.function.Argument;
 import ir.value.instruction.store.AllocaInst;
 
 //GEP类型指令，计算一个内存地址，此GEP类型指令在函数体内，动态计算地址，索引可以是变量
@@ -136,39 +137,59 @@ public class GetElementPtrInst extends Instruction{
         Value address=getOperand(0);
         //内容是提供的地址空间的基址
         VirtualRegister storeAddressRegister;
+        //基址的存储空间
+        VirtualRegister baseAddress;
         //可能是一个全局标识符标签
-        if(address instanceof GlobalVariable getGlobalVariable){
-            storeAddressRegister=new VirtualRegister(function.getVirRegister(),0,null);
-            preInstruction=asm.Tool.loadGlobalAddress(block,getGlobalVariable,storeAddressRegister,preInstruction);
-        }
-        //否则可能是alloc分配的地址空间的基址
-        else if(address instanceof AllocaInst){
-            VirtualRegister allocAddress=address.getVirtualRegister();
-            //获取alloc分配空间的基址，偏移量为0，新建是为了防止修改原来alloc分配的地址的基址，然后再根据索引来更新偏移
-            storeAddressRegister=new VirtualRegister(function.getVirRegister(),0,allocAddress.getPhysicRegister(),allocAddress.getStackPosition(),null);
-            //由于局部数组分配不会在代码中显示分配数组的大小，所以应该在第一条使用他的偏移的位置来调整偏移
-            if(allocAddress.needAdjustAddress){
-                storeAddressRegister.needAdjustAddress=true;
-                storeAddressRegister.isAllocAddress=true;
-                storeAddressRegister.allocSize=allocAddress.allocSize;
-                allocAddress.needAdjustAddress=false;
+        switch (address) {
+            case GlobalVariable getGlobalVariable -> {
+                if (getGlobalVariable.getVirtualRegister() == null) {
+                    storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, null);
+                    preInstruction = Tool.loadGlobalAddress(block, getGlobalVariable, storeAddressRegister, preInstruction);
+                    baseAddress = storeAddressRegister;
+                    storeAddressRegister=new VirtualRegister(function.getVirRegister(), 0, storeAddressRegister,0,null);
+                } else {
+                    baseAddress = getGlobalVariable.getVirtualRegister();
+                    storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, baseAddress, 0, null);
+                }
             }
-        }
-        //或者另外一条gep指令的结果
-        else if(address instanceof GetElementPtrInst){
-            //对于全局标签的基址和局部数据的基址需要采用不同的方式
-            VirtualRegister baseAddress=address.getVirtualRegister();
-            //不为空说明是局部数组的基址且其偏移都是常量计算的结果的情况
-            if(baseAddress.getPhysicRegister()!=null){
-                storeAddressRegister=new VirtualRegister(function.getVirRegister(),0,baseAddress.getPhysicRegister(),baseAddress.getStackPosition(),null);
+            //否则可能是alloc分配的地址空间的基址
+            case AllocaInst allocaInst -> {
+                VirtualRegister allocAddress = address.getVirtualRegister();
+                //获取alloc分配空间的基址，偏移量为0，新建是为了防止修改原来alloc分配的地址的基址，然后再根据索引来更新偏移
+                storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, allocAddress.getPhysicRegister(), allocAddress.getStackPosition(), null);
+                //由于局部数组分配不会在代码中显示分配数组的大小，所以应该在第一条使用他的偏移的位置来调整偏移
+                if (allocAddress.needAdjustAddress) {
+                    storeAddressRegister.needAdjustAddress = true;
+                    storeAddressRegister.isAllocAddress = true;
+                    storeAddressRegister.allocSize = allocAddress.allocSize;
+                    allocAddress.needAdjustAddress = false;
+                }
+                baseAddress = allocAddress;
             }
-            //不为空可能基址是数据基址(可能是局部数组、也可能是全局标签基址)加上偏移再利用add指令加上某条指令计算的结果，也可能只是基于全局标签基址的偏移
-            else{
-                storeAddressRegister=new VirtualRegister(function.getVirRegister(),0,baseAddress,baseAddress.getStackPosition(),null);
+            //或者另外一条gep指令的结果
+            case GetElementPtrInst getElementPtrInst -> {
+                //对于全局标签的基址和局部数据的基址需要采用不同的方式
+                baseAddress = address.getVirtualRegister();
+                //不为空说明是局部数组的基址且其偏移都是常量计算的结果的情况
+                if (baseAddress.getPhysicRegister() != null) {
+                    storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, baseAddress.getPhysicRegister(), baseAddress.getStackPosition(), null);
+                }
+                //不为空可能基址是数据基址(可能是局部数组、也可能是全局标签基址)加上偏移再利用add指令加上某条指令计算的结果，也可能只是基于全局标签基址的偏移
+                else {
+                    storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, baseAddress, baseAddress.getStackPosition(), null);
+                }
             }
-        }
-        else{
-            throw new IllegalArgumentException("gep指令没有这种基址");
+            //参数
+            case Argument argument -> {
+                PhysicRegister argAddress = argument.getVirtualRegister().getPhysicRegister();
+                if (argAddress.getId() != Register.s0) {
+                    storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, argAddress, null);
+                } else {
+                    storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, argAddress, 0, null);
+                }
+                baseAddress = storeAddressRegister;
+            }
+            case null, default -> throw new IllegalArgumentException("gep指令没有这种基址");
         }
         //在第一次遇到索引是某条非局部常量以及非全局数组常量指令的计算结果的时候置为true
         //获取的地址都是某块数据空间或者某块数据空间的指定基址，也就是当前要访问的空间的基址，即最低地址，因此计算偏移需要每次用加法
@@ -192,8 +213,7 @@ public class GetElementPtrInst extends Instruction{
             //否则是ssa值或者一条指令的结果
             else{
                 VirtualRegister offset=indexV.getVirtualRegister();
-                VirtualRegister baseAddress=address.getVirtualRegister();
-                //当是基于fp进行偏移计算的时候，需要将已经计算好的地址加载到新的空间中，然后和指令结果运算，后续则一直操作这块空间就好
+                //当是基于寄存器进行偏移计算的时候，需要将已经计算好的地址加载到新的空间中，然后和指令结果运算，后续则一直操作这块空间就好
                 if(!indexHasInstRes&&baseAddress.getPhysicRegister()!=null){
                     //存放地址结果,此时偏移重置，
                     VirtualRegister res=new VirtualRegister(function.getVirRegister(),null);

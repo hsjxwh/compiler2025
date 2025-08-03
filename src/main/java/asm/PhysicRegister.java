@@ -7,4 +7,12 @@ public class PhysicRegister extends Operand{
     public PhysicRegister(int id){
         this.id = id;
     }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 }
