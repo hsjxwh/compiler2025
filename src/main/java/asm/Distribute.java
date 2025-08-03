@@ -138,6 +138,7 @@ public class Distribute {
 //        }
         //由于立即数只会出现在第二个操作数，因此第一个操作数如果非null，那么一定会是一个虚拟寄存器
         if(instruction.operand1!=null&&!instruction.isSavingARegister){
+            Tool.modifyVirtualRegister(instruction.operand1.operand);
             //对于操作数
             //当不需要分配内存空间的时候，操作数大多是立即数，或者已经分配了物理寄存器，或是根据其他虚拟寄存器的的值来确定当前虚拟寄存器，此时其他虚拟寄存器一定过在当前虚拟寄存器使用前分配
             //能符合ifNeedRegisterOrStackSpace条件的操作数其实只有最基础的指令，比如说li，la的目标寄存器,操作数是其他指令的结果的时候，结果已经分配好空间了
@@ -175,6 +176,7 @@ public class Distribute {
             }
         }
         if(instruction.operand2!=null&&!instruction.isSaveCall){
+            Tool.modifyVirtualRegister(instruction.operand2.operand);
             if(asm.Tool.ifNeedRegisterOrStackSpace(instruction.operand2.operand)){
                 VirtualRegister register=(VirtualRegister) instruction.operand2.operand;
                 getStackMemoryOrRegister(block,instruction,register,ValueNeedSpace.operand2);

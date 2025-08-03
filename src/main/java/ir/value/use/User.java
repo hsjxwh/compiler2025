@@ -45,6 +45,17 @@ public class User extends Value {
         throw new IllegalArgumentException("method getOperand index out of range");
     }
 
+    //获取操作数的use对象
+    public Use getUse(int index){
+        if(storageMode==0){
+            if (index == 0) return operand0;
+            if (index == 1) return operand1;
+        }
+        else if(index<numberUseOperate)
+            return operands[index];
+        throw new IllegalArgumentException("method getOperand index out of range");
+    }
+
     //在子类中初始化当前user的操作列表,此方法中操作数初始长度和v数组长度相同
     //此方法会利用value对象新建新的use列表
     public void initOperand(Value[] v,int index) {

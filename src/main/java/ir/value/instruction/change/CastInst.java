@@ -8,6 +8,8 @@ import ir.type.LLVMType;
 import ir.value.BasicBlock;
 import ir.value.Value;
 import ir.value.constant.Constant;
+import ir.value.constant.ConstantFloat;
+import ir.value.constant.ConstantInt;
 import ir.value.instruction.Instruction;
 import ir.value.instruction.PHINode;
 import ir.value.instruction.UnaryInstruction;
@@ -56,6 +58,36 @@ public class CastInst extends UnaryInstruction {
 //            case AsmOpcode.FPTrunc -> new FPTruncInst(v, type, name, insertAtEnd);
             default -> throw new IllegalArgumentException("非法的类型转换枚举");
         };
+    }
+
+    @Override
+    public void checkIfCanSimplify() {
+        //获取的一定是一个常量
+        Value value=getOperand(0);
+        Value res;
+        if(value instanceof Constant){
+            if(value instanceof ConstantInt constantInt){
+                if(getOpcode()==Opcode.IntToFP){
+                    res=type.getLlvmContext().getConstFloat(32,constantInt.getValue());
+                }
+                else{
+                    res=value;
+                }
+            }
+            else{
+                if(getOpcode()==Opcode.IntToFP){
+                    res=value;
+                }
+                else{
+                    res=type.getLlvmContext().getConstInt(32,(int)((ConstantFloat)value).getValue());
+                }
+            }
+            //替换所有使用当前指令的值
+            replaceAllUsesWith(res);
+            removeInstruction();
+        }
+        else
+            throw new IllegalArgumentException("替换之后的类型转换的值只能是一个整数");
     }
 
     //检查类型转换是否合法的具体实现方法

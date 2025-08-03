@@ -13,10 +13,8 @@ import ir.value.instruction.PHINode;
 import ir.value.use.Use;
 import tool.Tool;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
+
 /*
     当他作为一个值，被作为一个User类时的终结指令Instruction所运用（作为他的操作数）时，此终结指令作为Instruction时的所属基本快BasicBlock就是当前块的前驱块
     关系大概是：
@@ -47,6 +45,8 @@ public final class BasicBlock extends Value {
     public boolean hasAssign=false;
     Label label=null;
     MachineBasicBlock machineBasicBlock=null;
+    //将phinode节点加入当前块的phinode链表
+    private ArrayDeque<PHINode> phiNodes=new ArrayDeque<>();
 
     public BasicBlock(LLVMContext context, String name, Function parent, BasicBlock insertBefore) {
         super(context.getLabelType(), ValueType.BasicBlockVal);
@@ -432,6 +432,18 @@ public final class BasicBlock extends Value {
             basicBlock=basicBlock.nextBlock;
         }
         return num;
+    }
+
+    public void addPhiNode(PHINode phiNode){
+        phiNodes.push(phiNode);
+    }
+
+    public void removePhiNode(PHINode phiNode){
+        phiNodes.remove(phiNode);
+    }
+
+    public ArrayDeque<PHINode> getPhiNodes(){
+        return phiNodes;
     }
 
     @Override

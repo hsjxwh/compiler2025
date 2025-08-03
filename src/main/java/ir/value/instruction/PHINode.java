@@ -18,11 +18,13 @@ public class PHINode extends Instruction{
     PHINode(LLVMType type,String name,Instruction insertBefore) {
         super(type, Opcode.PHI,4,insertBefore);
         setName(name);
+        insertBefore.getParent().addPhiNode(this);
     }
 
     PHINode(LLVMType type,String name,BasicBlock insertAtEnd) {
         super(type,Opcode.PHI,4,insertAtEnd);
         setName(name);
+        insertAtEnd.addPhiNode(this);
     }
 
     //加入值来源，当控制流从block来的时候，phi的结果是value
@@ -41,6 +43,41 @@ public class PHINode extends Instruction{
 
     public static PHINode create(LLVMType type,String name,BasicBlock insertAtEnd) {
         return new PHINode(type,name,insertAtEnd);
+    }
+
+    @Override
+    public void checkIfCanSimplify() {
+        if(numberUseOperate==0)
+            return;
+        Value firstV=getOperand(1);
+        if(numberUseOperate==4&&(getOperand(1)==this||getOperand(3)==this)){
+            getParent().removePhiNode(this);
+            Value realV;
+            if(getOperand(1)==this){
+                getUse(1).removeFromList();
+                realV=getOperand(3);
+            }
+            else{
+                getUse(3).removeFromList();
+                realV=getOperand(1);
+            }
+            numberUseOperate=0;
+            removeInstruction();
+            replaceAllPhiUsesWith(realV);
+        }
+        for(int i=1,len=numberUseOperate/2;i<len;i++){
+            Value sourceValue=getOperand(2*i+1);
+            if(sourceValue!=firstV){
+                break;
+            }
+            //所有值相等则替换
+            if(i==len-1){
+                numberUseOperate=0;
+                getParent().removePhiNode(this);
+                replaceAllPhiUsesWith(firstV);
+                removeInstruction();
+            }
+        }
     }
 
     @Override
@@ -72,10 +109,7 @@ public class PHINode extends Instruction{
             //默认使用寄存器，因为即使在第二阶段分配的不是寄存器，它也会根据需要在前方或者后方插入对栈空间的处理
             else {
                 VirtualRegister sourceVVirtualRegister= sourceV.getVirtualRegister();
-                //只能是phi的情况她为空，不然都分析过了
                 if(sourceVVirtualRegister==null){
-                    if(!(sourceV instanceof PHINode))
-                        throw new IllegalArgumentException("除了phonode，指令应该都解析过");
                     sourceVVirtualRegister=new VirtualRegister(function.getVirRegister(),Tool.getRegisterType(sourceV.getType()),sourceV);
                     sourceV.setVirtualRegister(sourceVVirtualRegister);
                 }

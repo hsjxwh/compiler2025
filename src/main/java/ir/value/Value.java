@@ -12,7 +12,9 @@ import ir.value.constant.ConstantExpr;
 import ir.value.constant.GlobalVariable;
 import ir.value.function.Function;
 import ir.value.instruction.Instruction;
+import ir.value.instruction.PHINode;
 import ir.value.use.Use;
+import ir.value.use.User;
 import table.Scope;
 import tool.MyFunctionInterface;
 
@@ -97,14 +99,22 @@ public class Value {
         return false;
     }
 
-    //当当前phiNode的所有使用者的use的操作数改成value
+    //当当前phiNode的所有使用者的use的操作数改成value,如果是常量的话还可以进一步替换
     public void replaceAllPhiUsesWith(Value value){
         if(value==null||usedHead==null)
             return;
+        boolean isConst=value instanceof Constant;
         Use use=usedHead;
         Use next=use.nextUse;
         do{
             use.set(value);
+            User user=use.getParent();
+            //是常量的话，使用她的指令都可以进行优化，否则值管phinode
+            if(isConst){
+                user.checkIfCanSimplify();
+            }
+            else if(user instanceof PHINode)
+                user.checkIfCanSimplify();
             use=next;
             if(next!=null)
                 next=next.nextUse;
@@ -112,28 +122,21 @@ public class Value {
     }
 
 
-//    //讲此value对应的所有使用者中的使用链use-value的value改成新的value
-//    public void replaceAllUsesWith(Value v){
-//        if(v==null||contains(v,this)||v.getType()!=type)
-//            throw new IllegalArgumentException("替换所有值失败,检查代码");
-//        Use use = usedHead;
-//        while(use!=null){
-//            //先存放下一个use节点
-//            Use temp=use.getNextUse();
-//            User u=use.getParent();
-//            //由于常量的不可变性，需要特殊处理，因为此user是一个常量，那么他的操作数就不可以更改
-//            //因为全局常量是唯一的，改了所有地方都会改
-//            // 因此得获取一个新的user，然后利用此user的replaceAllUsesWith改变这一处的所有使用者
-//            if(u instanceof Constant && !(u instanceof GlobalValue)){
-//                Constant c=(Constant)u;
-//                c.handleOperandChange(this,v);
-//            }
-//            else
-//                use.set(v);
-//            use=temp;
-//        }
-//        针对代码块的操作
-//    }
+    //讲此value对应的所有使用者中的使用链use-value的value改成新的value
+    //当前只针对指令的结果可以替换为整数的情况
+    public void replaceAllUsesWith(Value v){
+        if(v==null||contains(v,this)||v.getType()!=type)
+            throw new IllegalArgumentException("替换所有值失败,检查代码");
+        Use use = usedHead;
+        while(use!=null){
+            //先存放下一个use节点
+            Use temp=use.getNextUse();
+            use.set(v);
+            User u=use.getParent();
+            u.checkIfCanSimplify();
+            use=temp;
+        }
+    }
 
 //    public void setArguments(ArrayList<Argument> arguments) {
 //        ?
@@ -276,6 +279,11 @@ public class Value {
 
     public void setIndex(int index) {
         this.index = index;
+    }
+
+    //如果当前的两个操作数都是整数的话，可以简化
+    public void checkIfCanSimplify(){
+        return;
     }
 
     //打印信息,由子类重写

@@ -7,6 +7,7 @@ import ir.identity.Opcode;
 import ir.type.LLVMType;
 import ir.value.BasicBlock;
 import ir.value.Value;
+import ir.value.constant.Constant;
 import ir.value.constant.ConstantFloat;
 import ir.value.constant.ConstantInt;
 import ir.value.function.Argument;
@@ -28,7 +29,21 @@ public class UnaryInstruction extends Instruction{
         setName(name);
     }
 
-    public static Instruction create(int op,Value value,String name,Instruction insertBefore){
+    @Override
+    public void checkIfCanSimplify() {
+        Constant res;
+        Value value=getOperand(0);
+        if(value instanceof ConstantFloat){
+            res=tool.Tool.getFUnaryRes((ConstantFloat) value,getOpcode());
+        }
+        else{
+            res=tool.Tool.getIUnaryRes((ConstantInt) value,getOpcode());
+        }
+        replaceAllUsesWith(res);
+        removeInstruction();
+    }
+
+    public static Instruction create(int op, Value value, String name, Instruction insertBefore){
         return new UnaryInstruction(value.getType(),value,op,name,insertBefore);
     }
 

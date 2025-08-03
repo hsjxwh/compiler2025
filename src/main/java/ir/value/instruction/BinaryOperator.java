@@ -5,6 +5,9 @@ import ir.identity.Opcode;
 import ir.type.LLVMType;
 import ir.value.BasicBlock;
 import ir.value.Value;
+import ir.value.constant.Constant;
+import ir.value.constant.ConstantFloat;
+import ir.value.constant.ConstantInt;
 import ir.value.instruction.store.LoadInst;
 
 //二元操作指令类
@@ -35,6 +38,23 @@ public class BinaryOperator extends Instruction{
             throw new IllegalArgumentException("不能对两个不同的类型进行运算");
         }
         return new BinaryOperator(value1.getType(),opType,value1,value2,name,insertAtEnd);
+    }
+
+    @Override
+    public void checkIfCanSimplify() {
+        Value left=getOperand(0);
+        Value right=getOperand(1);
+        if(left instanceof Constant &&right instanceof Constant) {
+            Constant res;
+            if(Opcode.isFloat(getSubClassId())){
+                res=tool.Tool.getFBinaryRes((ConstantFloat) left,(ConstantFloat) right,getOpcode());
+            }
+            else{
+                res=tool.Tool.getIBinaryRes((ConstantInt) left,(ConstantInt) right,getOpcode());
+            }
+            replaceAllUsesWith(res);
+            removeInstruction();
+        }
     }
 
     @Override

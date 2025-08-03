@@ -1,16 +1,16 @@
 package ir.value.instruction.cmp;
 
 import asm.*;
-import asm.identity.AsmOpcode;
 import ir.identity.Compare;
 import ir.identity.Opcode;
 import ir.type.LLVMType;
 import ir.value.BasicBlock;
 import ir.value.Value;
+import ir.value.constant.Constant;
+import ir.value.constant.ConstantFloat;
+import ir.value.constant.ConstantInt;
 import ir.value.instruction.Instruction;
-import ir.value.instruction.PHINode;
-import ir.value.instruction.store.LoadInst;
-import table.Type;
+
 //比较指令基类
 public class CmpInst extends Instruction {
     //flagSource课在后续用于浮点数优化，暂不实现
@@ -52,6 +52,24 @@ public class CmpInst extends Instruction {
             return new FCmpInst(compare,leftV,rightV,name,insertAtEnd);
         }
         return new ICmpInst(compare,leftV,rightV,name,insertAtEnd);
+    }
+
+    @Override
+    public void checkIfCanSimplify() {
+        Value left = getOperand(0);
+        Value right=getOperand(1);
+        ConstantInt res;
+        //如果左右操作数都是整数，那么可以优化
+        if(left instanceof Constant&&right instanceof Constant){
+            if(getOpcode()==Opcode.FCmp){
+                res= tool.Tool.getFCompare((ConstantFloat) left,(ConstantFloat) right,subClassData);
+            }
+            else{
+                res=tool.Tool.getIBinaryRes((ConstantInt) left,(ConstantInt) right,subClassData);
+            }
+            replaceAllUsesWith(res);
+            removeInstruction();
+        }
     }
 
     @Override

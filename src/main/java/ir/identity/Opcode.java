@@ -56,6 +56,7 @@ public final class Opcode {
                 ||opcode==FNeg+ValueType.InstructionVal;
     }
 
+
     public static String getOperate(int opcode) {
         return switch (opcode){
             case Alloca -> "alloca";

@@ -334,13 +334,18 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
 
     //单值常量二元运算计算，如果操作数都是常量的情况可以直接计算而无需生成指令，后续应该优化成还能处理常量数组?
     public Value ifCanConstCalculateBinary(Value left,Value right,String op){
-        //其余符号暂不支持，后续需要优化
         switch(op){
             case "+":
             case "-":
             case "*":
             case "/":
             case "%":
+            case "<":
+            case "==":
+            case "!=":
+            case "<=":
+            case ">=":
+            case ">":
                 break;
             default:
                 return null;
@@ -376,6 +381,12 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             case "*"->llvmContext.getConstInt(32,left.getValue()*right.getValue());
             case "/"->llvmContext.getConstInt(32,left.getValue()/right.getValue());
             case "%"->llvmContext.getConstInt(32,left.getValue()%right.getValue());
+            case "!="->llvmContext.getConstInt(32,left.getValue()!=right.getValue()?1:0);
+            case "=="->llvmContext.getConstInt(32,left.getValue()==right.getValue()?1:0);
+            case ">"->llvmContext.getConstInt(32,left.getValue()>right.getValue()?1:0);
+            case ">="->llvmContext.getConstInt(32,left.getValue()>=right.getValue()?1:0);
+            case "<"->llvmContext.getConstInt(32,left.getValue()<right.getValue()?1:0);
+            case "<="->llvmContext.getConstInt(32,left.getValue()<=right.getValue()?1:0);
             default -> throw new RuntimeException("暂时不支持"+op);
         };
     }
@@ -386,6 +397,12 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             case "-"->llvmContext.getConstFloat(32,left-right);
             case "*"->llvmContext.getConstFloat(32,left*right);
             case "/"->llvmContext.getConstFloat(32,left/right);
+            case "!="->llvmContext.getConstFloat(32,left!=right?1:0);
+            case"=="->llvmContext.getConstFloat(32,left==right?1:0);
+            case ">"->llvmContext.getConstFloat(32,left>right?1:0);
+            case ">="->llvmContext.getConstFloat(32,left>=right?1:0);
+            case "<"->llvmContext.getConstFloat(32,left<right?1:0);
+            case "<="->llvmContext.getConstFloat(32,left<=right?1:0);
             default -> throw new RuntimeException("暂时不支持"+op);
         };
     }

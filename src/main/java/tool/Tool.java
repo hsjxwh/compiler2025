@@ -1,9 +1,13 @@
 package tool;
 
 import ir.GlobalStore;
+import ir.identity.Compare;
+import ir.identity.Opcode;
 import ir.type.LLVMType;
 import ir.type.PointerType;
 import ir.value.Value;
+import ir.value.constant.ConstantFloat;
+import ir.value.constant.ConstantInt;
 import table.Ident;
 import java.util.ArrayList;
 import java.util.List;
@@ -77,6 +81,81 @@ public class Tool {
             ident.setFinal(true);
         }
         return ident;
+    }
+
+    //得到整数二元运算的结果
+    public static ConstantInt getIBinaryRes(ConstantInt left, ConstantInt right, int opcode){
+        int leftVal=left.getValue();
+        int rightVal=right.getValue();
+        int res= switch (opcode){
+            case Compare.EQ ->leftVal==rightVal?1:0;
+            case Compare.NEQ -> leftVal!=rightVal?1:0;
+            case Compare.SLE -> leftVal<=rightVal?1:0;
+            case Compare.SLT -> leftVal<rightVal?1:0;
+            case Compare.SGE -> leftVal>=rightVal?1:0;
+            case Compare.SGT -> leftVal>rightVal?1:0;
+            case Opcode.Add -> leftVal+rightVal;
+            case Opcode.Sub -> leftVal-rightVal;
+            case Opcode.Mul -> leftVal*rightVal;
+            case Opcode.Div -> leftVal/rightVal;
+            case Opcode.Rem -> leftVal%rightVal;
+            case Opcode.Xor -> leftVal^rightVal;
+            case Opcode.And -> leftVal&rightVal;
+            case Opcode.Or -> leftVal|rightVal;
+            default -> throw new IllegalArgumentException("没有这种操作符");
+        };
+        return left.type.getLlvmContext().getConstInt(32,res);
+    }
+
+    //获取浮点计算指令的结果
+    public static ConstantFloat getFBinaryRes(ConstantFloat left, ConstantFloat right, int opcode){
+        float leftVal=left.getValue();
+        float rightVal=right.getValue();
+        float res=switch(opcode){
+            case Opcode.FAdd -> leftVal+rightVal;
+            case Opcode.FSub -> leftVal-rightVal;
+            case Opcode.FDiv -> leftVal/rightVal;
+            case Opcode.FMUL -> leftVal*rightVal;
+            default -> throw new IllegalArgumentException("没有这种操作符");
+        };
+        return left.type.getLlvmContext().getConstFloat(32,res);
+    }
+
+    //获取整数单操作数指令的结果
+    public static ConstantInt getIUnaryRes(ConstantInt value, int opcode){
+        int val=value.getValue();
+        int res=switch (opcode){
+            case Opcode.Neg -> -val;
+            case Opcode.Not -> val==0?1:0;
+            default -> throw new IllegalArgumentException("没有这种操作符");
+        };
+        return value.getType().getLlvmContext().getConstInt(32,res);
+    }
+
+    //得到单元计算表达式的结果
+    public static ConstantFloat getFUnaryRes(ConstantFloat value, int opcode){
+        float val=value.getValue();
+        if(opcode==Opcode.FNeg){
+            return value.type.getLlvmContext().getConstFloat(32,-val);
+        }
+        else
+            throw new IllegalArgumentException("不支持此操作符进入方法getFUnaryRes");
+    }
+
+    //浮点比较运算
+    public static ConstantInt getFCompare(ConstantFloat left, ConstantFloat right, int opcode){
+        float leftVal=left.getValue();
+        float rightVal=right.getValue();
+        boolean res=switch (opcode){
+            case Compare.FEQ -> leftVal==rightVal;
+            case Compare.FNEQ -> leftVal!=rightVal;
+            case Compare.FSGE -> leftVal>=rightVal;
+            case Compare.FSGT -> leftVal>rightVal;
+            case Compare.SLE -> leftVal<=rightVal;
+            case Compare.SLT -> leftVal<rightVal;
+            default -> throw new IllegalArgumentException("没有这种操作符");
+        };
+        return left.type.getLlvmContext().getConstInt(32,res?1:0);
     }
 
     //判断赋值结构是否正确,以及函数的实参和形参是否匹配,type为0，为普通赋值检查，type为1是函数形参检查

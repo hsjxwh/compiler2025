@@ -6,6 +6,7 @@ import ir.identity.Compare;
 import ir.identity.Opcode;
 import ir.value.BasicBlock;
 import ir.value.Value;
+import ir.value.constant.ConstantInt;
 import ir.value.instruction.Instruction;
 
 //条件分支指令，
@@ -95,6 +96,25 @@ public class BranchInst extends Instruction {
     public void setValue(Value value) {
         this.value = value;
     }
+
+    //展示不处理，后续优化
+//    @Override
+//    public void checkIfCanSimplify() {
+//        //条件分支
+//        if(numberUseOperate==3){
+//            numberUseOperate=1;
+//            int cond=((ConstantInt)getOperand(0)).getValue();
+//            getUse(0).removeFromList();
+//            if(cond!=0){
+//                initOperand(getOperand(2),0);
+//                getUse(1).removeFromList();
+//            }
+//            else{
+//                initOperand(getOperand(1),0);
+//                getUse(2).removeFromList();
+//            }
+//        }
+//    }
 
     @Override
     public MachineInstruction asmGenerate(MachineFunction function, MachineBasicBlock block, MachineInstruction preInstruction) {

@@ -298,6 +298,19 @@ public class Tool {
         };
     }
 
+    //有可能遇到往phinode来源插入指令的时候，来源块还没遍历到的情况，此时需要把值搞进去
+    public static void modifyVirtualRegister(Operand operand){
+        if(operand instanceof VirtualRegister virtualRegister){
+            Value value=virtualRegister.value;
+            if(value!=null&&value.getVirtualRegister()!=null&&virtualRegister.physicRegister==null&&virtualRegister.getRegister()==null){
+                VirtualRegister source=value.getVirtualRegister();
+                virtualRegister.stackPosition=source.stackPosition;
+                virtualRegister.physicRegister=source.getPhysicRegister();
+                virtualRegister.setRegister(virtualRegister.getRegister());
+            }
+        }
+    }
+
     //判断当前指令的操作数是否需要分配寄存器或者分配栈空间
     //一下情况不需要抢夺：(1)操作数是立即数
     //                 （2）操作数已经是一个物理寄存器
