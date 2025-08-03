@@ -136,9 +136,6 @@ public class RiscVAssemblyCode {
     //初始化最基础的text信息
     public static void initTextBasicAsmCode(PrintWriter printWriter){
         printWriter.println(".section .text");
-        printWriter.println(".attribute arch, \"rv64i2p0_m2p0_a2p0_f2p0_d2p0_c2p0\"");
-        printWriter.println(".attribute unaligned_access, 0");
-        printWriter.println(".attribute stack_align, 16");
     }
 
     //如果函数的返回值是一个常量，那么直接返回

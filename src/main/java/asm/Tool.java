@@ -14,7 +14,6 @@ import ir.value.constant.Constant;
 import ir.value.constant.GlobalVariable;
 import ir.value.function.Argument;
 import ir.value.function.Function;
-import ir.value.instruction.CallInst;
 import ir.value.instruction.GetElementPtrInst;
 
 //汇编工具类
@@ -71,7 +70,7 @@ public class Tool {
         //将storeLabelAddress对应地址+0偏移的值加载到register的指令
         MachineInstruction storeArg;
         //如果目的地是参数寄存器的话，可以直接将值加载到其中，否则需要先加载到一个寄存器中，再加载到目的栈空间
-        if(register.physicRegister.id!=Register.fp){
+        if(register.physicRegister.id!=Register.s0){
             //存放标签地址的寄存器
             VirtualRegister storeLabelAddress=new VirtualRegister(function.getVirRegister(),0,null);
             storeLabelAddressToRegister=new MachineInstruction(block,null,AsmOpcode.la,storeLabelAddress,label);
@@ -132,7 +131,7 @@ public class Tool {
         else if(value instanceof Argument argument&&argument.getIndex()!=-1){
             VirtualRegister virtualRegister=value.getVirtualRegister();
             if(virtualRegister==null){
-                virtualRegister=new VirtualRegister(function.getVirRegister(),getRegisterType(value.getType()),AsmGenerate.pool.get(Register.fp),argument.getIndex()*8,argument);
+                virtualRegister=new VirtualRegister(function.getVirRegister(),getRegisterType(value.getType()),AsmGenerate.pool.get(Register.s0),argument.getIndex()*8,argument);
                 value.setVirtualRegister(virtualRegister);
                 //由于在获取偏移的时候是这个栈空间是存在调用者的栈帧空间中的，因此在第三步并不需要调整偏移
                 virtualRegister.isArg=true;
@@ -170,7 +169,7 @@ public class Tool {
         }
         else{
             //统一分配8字节空间，方便被调用函数在他的函数中基于fp+偏移取得战术的栈空间基址
-            register.setPhysicRegister(AsmGenerate.pool.get(Register.fp));
+            register.setPhysicRegister(AsmGenerate.pool.get(Register.s0));
             register.stackPosition=8;
         }
     }
@@ -184,7 +183,7 @@ public class Tool {
         }
         else{
             //统一分配8字节空间，方便被调用函数在他的函数中基于fp+偏移取得战术的栈空间基址
-            register.setPhysicRegister(AsmGenerate.pool.get(Register.fp));
+            register.setPhysicRegister(AsmGenerate.pool.get(Register.s0));
             register.stackPosition=8;
         }
     }

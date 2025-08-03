@@ -11,7 +11,6 @@ import ir.value.instruction.Instruction;
 
 import java.util.ArrayDeque;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 
 /*
@@ -85,7 +84,7 @@ public class AsmGenerate {
                 func.setEntry(block);
                 //栈帧大小待定，等整个函数确定之后再回来修改值，生成的过程可能需要插入保存保护寄存器的值的指令
                 PhysicRegister sp=pool.get(Register.sp);
-                PhysicRegister fp=pool.get(Register.fp);
+                PhysicRegister fp=pool.get(Register.s0);
                 block.firstInstruction=new MachineInstruction(block,sp, AsmOpcode.addi,sp,null);
                 //存储返回地址,以sp为基址的偏移量第三次扫描是会加上栈帧大小
                 MachineInstruction storeRa=new MachineInstruction(block,null,AsmOpcode.sd,pool.get(Register.ra),new VirtualRegister(func.getVirRegister(),0,sp,-8,null));
@@ -149,7 +148,7 @@ public class AsmGenerate {
         Imm minusStackSize=ImmPool.getImm(-spShouldAdd);
         Imm stackSize=ImmPool.getImm(spShouldAdd);
         PhysicRegister sp=pool.get(Register.sp);
-        PhysicRegister fp=pool.get(Register.fp);
+        PhysicRegister fp=pool.get(Register.s0);
         PhysicRegister t6=AsmGenerate.pool.get(Register.t6);
         while (block != null) {
             MachineInstruction instruction=block.firstInstruction;
@@ -272,14 +271,14 @@ public class AsmGenerate {
             //保存原来的值的栈空间
             VirtualRegister storeStackSpace=null;
             if(needStoreTmpRegisterV){
-                storeStackSpace=new VirtualRegister(function.getVirRegister(),0,pool.get(Register.fp),offset, Distribute.distribute.get(tmpRegisterId).value);
+                storeStackSpace=new VirtualRegister(function.getVirRegister(),0,pool.get(Register.s0),offset, Distribute.distribute.get(tmpRegisterId).value);
                 //保存原来的值
                 MachineInstruction storeTmpRegisterV=new MachineInstruction(block,null,AsmOpcode.sd,tmp,storeStackSpace);
                 instruction.insertPreInstruction(storeTmpRegisterV);
             }
             MachineInstruction getAddress=new MachineInstruction(block,null,AsmOpcode.li,tmp,imm);
             instruction.insertPreInstruction(getAddress);
-            getAddress=new MachineInstruction(block,tmp,AsmOpcode.add,tmp,pool.get(Register.fp));
+            getAddress=new MachineInstruction(block,tmp,AsmOpcode.add,tmp,pool.get(Register.s0));
             instruction.insertPreInstruction(getAddress);
             instruction.changeData(tmp,use,position);
             if(needStoreTmpRegisterV){

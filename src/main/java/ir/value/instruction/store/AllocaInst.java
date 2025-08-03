@@ -1,12 +1,10 @@
 package ir.value.instruction.store;
 
 import asm.*;
-import asm.identity.AsmOpcode;
 import asm.identity.Register;
 import ir.identity.Opcode;
 import ir.type.ArrayType;
 import ir.type.LLVMType;
-import ir.type.PointerType;
 import ir.value.BasicBlock;
 import ir.value.Value;
 import ir.value.instruction.Instruction;
@@ -70,7 +68,7 @@ public class AllocaInst extends UnaryInstruction {
         int size=arrayType.getSmallestElementSize()*arrayType.getSmallestElementType().getAlignment();
         //分配栈空间，address应当指向分配给数组的栈空间的首地址,因为元素类型都是4字节的，因此一定会对齐
         //因为都是在函数的入口快分配局部数组，因此可以叠加计算偏移
-        VirtualRegister address=new VirtualRegister(function.getVirRegister(),0,AsmGenerate.pool.get(Register.fp),-size-function.allocSize,this);
+        VirtualRegister address=new VirtualRegister(function.getVirRegister(),0,AsmGenerate.pool.get(Register.s0),-size-function.allocSize,this);
         address.isAllocAddress=true;
         address.needAdjustAddress=true;
         address.allocSize=-size;

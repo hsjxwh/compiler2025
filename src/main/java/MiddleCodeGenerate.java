@@ -981,7 +981,6 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
         }
         irBuilder.setBlock(funcEndBlock);
         PHINode phiNode=(PHINode) irBuilder.createPhiNode(returnTy,"result");
-        phiNode.setReturn(true);
         predecessors.createPhiNode(MyFunctionInterface.createProcessor(block->{
             BranchInst terminator=(BranchInst) block.getTerminator();
             Value value=terminator.getValue();

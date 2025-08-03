@@ -120,7 +120,7 @@ public class CallInst extends Instruction{
         int returnType=-1;
         //有使用者的时候需要立即将函数调用完之后存在a0或者fa0的返回值保存到storeResultRegister
         if(getUsedHead()!=null){
-            PhysicRegister fp=AsmGenerate.pool.get(Register.fp);
+            PhysicRegister fp=AsmGenerate.pool.get(Register.s0);
             if(getReturnType() instanceof IntegerType){
                 storeResultRegister=new VirtualRegister(function.getVirRegister(),0,this);
                 returnType=0;

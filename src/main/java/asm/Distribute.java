@@ -19,7 +19,7 @@ public class Distribute {
     //目前使用了浮点寄存器的所有值中，抢占寄存器优先系数最低的一个值
     VirtualRegister smallestScoreFValue=null;
     //分配栈空间统一采用fp为基地址
-    PhysicRegister fp=AsmGenerate.pool.get(Register.fp);
+    PhysicRegister fp=AsmGenerate.pool.get(Register.s0);
     //自由的整数寄存器
     HashSet<Integer> freeIRegister;
     //自由的浮点寄存器
@@ -99,7 +99,7 @@ public class Distribute {
                 if(stackTop%size!=0){
                     stackTop+=size-stackTop%size;
                 }
-                VirtualRegister storeValueBeRobbed=new VirtualRegister(function.getVirRegister(),virtualRegister.type,AsmGenerate.pool.get(Register.fp),stackTop,value);
+                VirtualRegister storeValueBeRobbed=new VirtualRegister(function.getVirRegister(),virtualRegister.type,AsmGenerate.pool.get(Register.s0),stackTop,value);
                 stackTop+=size;
                 MachineInstruction storeV;
                 if(virtualRegister.type==0){

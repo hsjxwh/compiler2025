@@ -1,8 +1,6 @@
 package asm.identity;
 
 import asm.MachineFunction;
-import asm.MachineInstruction;
-import asm.Operand;
 
 //当前结构中，t6、f10和f11都用来专门从栈中取数据运算
 public final class Register {
@@ -16,7 +14,7 @@ public final class Register {
             t0=5,
             t1=6,
             t2=7,
-            fp=8,//保护寄存器0，也叫做帧指针
+            s0 =8,//保护寄存器0，也叫做帧指针
             s1=9,//保护寄存器1
             //参数寄存器起0-7，其中参数寄存器0和1也是返回值寄存器
             a0=10,
@@ -95,7 +93,7 @@ public final class Register {
 
     //所用空间是否是栈空间，否则是寄存器,不加入sp是因为step2只需要调整fp+偏移为基址的栈空间
     public static boolean isStack(int type){
-        return type==fp;
+        return type== s0;
     }
 
     public static String getName(int id){
@@ -108,7 +106,7 @@ public final class Register {
             case t0 -> "t0";
             case t1 -> "t1";
             case t2 -> "t2";
-            case fp -> "fp";
+            case s0 -> "s0";
             case s1 -> "s1";
             case a0 -> "a0";
             case a1 -> "a1";
@@ -179,7 +177,7 @@ public final class Register {
 
     //不是有特定作用的寄存器才能拿来存普通数据，特定作用如ra存返回地址
     public static boolean canUse(int id, MachineFunction function){
-        boolean res=!(id==ra||id==sp||id==fp||id==gp||id==tp||id==zero);
+        boolean res=!(id==ra||id==sp||id== s0 ||id==gp||id==tp||id==zero);
         if(!res)
             return false;
         if(isAIRegister(id)&&id<a0+function.getIRegisterNum()){

@@ -39,7 +39,7 @@ public class TestLexer {
             MiddleCodeGenerate middleCodeGenerate=new MiddleCodeGenerate(module,llvmContext,irBuilder,symbolTable,16);
             middleCodeGenerate.visit(tree);
             module.printInform();
-            Path outPath= Paths.get("E:\\ideaTry\\Compiler2025-gogogo\\src\\test\\java\\test.txt");
+            Path outPath= Paths.get("E:\\ideaTry\\Compiler2025-gogogo\\src\\test\\java\\test.s");
             RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
             riscVAssemblyCode.asmGenerate(true);
         } catch (IOException e) {
