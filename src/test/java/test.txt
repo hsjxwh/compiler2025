@@ -4,9 +4,7 @@
 .attribute stack_align, 16
 .global defn
 defn:
-	addi sp,sp,-16
 	li a0,4
-	addi sp,sp,16
 	ret
 .global main
 main:
