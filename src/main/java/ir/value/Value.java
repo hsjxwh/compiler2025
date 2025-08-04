@@ -123,7 +123,7 @@ public class Value {
     //讲此value对应的所有使用者中的使用链use-value的value改成新的value
     //当前只针对指令的结果可以替换为整数的情况
     public void replaceAllUsesWith(Value v){
-        if(v==null||contains(v,this)||v.getType()!=type)
+        if(v==null||v.getType()!=type)
             throw new IllegalArgumentException("替换所有值失败,检查代码");
         Use use = usedHead;
         while(use!=null){
@@ -250,7 +250,11 @@ public class Value {
     }
 
     public int calculateOptimizationScore(){
-        int useThisSSANum=((Instruction)usedTail.getParent()).getParent().traverseFindAllBlock(((Instruction)usedHead.getParent()).getParent());
+        User parent=usedTail.getParent();
+        int useThisSSANum=0;
+        if(parent instanceof Instruction instruction){
+            useThisSSANum+=instruction.getParent().traverseFindAllBlock(((Instruction)usedHead.getParent()).getParent());
+        }
         Use use=usedHead;
         while(use!=null){
             useThisSSANum+=2;

@@ -45,7 +45,7 @@ public final class SimplifyPhi {
                         phiNode.replaceAllPhiUsesWith(firstV);
                         phiNode.removeInstruction();
                     }
-                    if(onlyDifferent){
+                    else if(onlyDifferent){
                         phiNode.numberUseOperate=0;
                         phiNode.replaceAllPhiUsesWith(unique);
                         phiNode.removeInstruction();

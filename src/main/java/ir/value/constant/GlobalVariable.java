@@ -79,6 +79,11 @@ public class GlobalVariable extends GlobalValue{
     }
 
     @Override
+    public int getDataSize() {
+        return 4;
+    }
+
+    @Override
     public String printInform() {
         StringBuilder stringBuilder=new StringBuilder();
         stringBuilder.append("@").append(name).append(" = ");

@@ -346,6 +346,8 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             case "<=":
             case ">=":
             case ">":
+            case "&&":
+            case "||":
                 break;
             default:
                 return null;
@@ -387,6 +389,8 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             case ">="->llvmContext.getConstInt(32,left.getValue()>=right.getValue()?1:0);
             case "<"->llvmContext.getConstInt(32,left.getValue()<right.getValue()?1:0);
             case "<="->llvmContext.getConstInt(32,left.getValue()<=right.getValue()?1:0);
+            case "||"->llvmContext.getConstInt(32,(left.getValue()==1||right.getValue()==1)?1:0);
+            case "&&"->llvmContext.getConstInt(32,(left.getValue()==1&&right.getValue()==1)?1:0);
             default -> throw new RuntimeException("暂时不支持"+op);
         };
     }
@@ -455,6 +459,7 @@ public class  MiddleCodeGenerate extends CompilerBaseVisitor<Value> {
             case "<="->irBuilder.createILe(v1,v2,name);
             case "=="->irBuilder.createICmpEq(v1,v2,name);
             case "!="->irBuilder.createINEq(v1,v2,name);
+
             default -> throw new IllegalArgumentException("不支持"+op+"整型运算");
         };
         ifNeedSetFunNAloca(instruction);

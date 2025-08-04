@@ -18,7 +18,6 @@ public class LLVMContext {
     private final LLVMType float32;
     private final LLVMType voidType;
     private final LLVMType int32;
-    private final LLVMType int1;
     private final LLVMType label;
     private final HashMap<ArrayTypeKey,ArrayType> arrayTypes;
     private final HashMap<FunctionTypeKey, FunctionType> functionType;
@@ -29,9 +28,9 @@ public class LLVMContext {
     private final HashMap<ArrayKey, ConstArray> constArrays;
     private final HashMap<ConstantIntKey,ConstantInt> constInts;
     private final HashMap<ConstantExprKey, Constant> constantExprs;
-    private final ConstantInt int1True;
-    private final ConstantInt int1False;
     private boolean discardValueNames=false;
+    Constant int1True;
+    Constant int1False;
 
     //创造对象的时候生成每个类型的唯一实例
     public LLVMContext(){
@@ -40,9 +39,6 @@ public class LLVMContext {
         voidType=new LLVMType(this,LLVMTypesEN.VoidType);
         label=new LLVMType(this,LLVMTypesEN.LabelType);
         int32=new IntegerType(this,32);
-        int1=new IntegerType(this,1);
-        int1False=ConstantInt.getFalse(int1);
-        int1True=ConstantInt.getTrue(int1);
         arrayTypes=new HashMap<>();
         functionType=new HashMap<>();
         pointerTypes=new HashMap<>();
@@ -50,6 +46,8 @@ public class LLVMContext {
         constArrays=new HashMap<>();
         constInts=new HashMap<>();
         constantExprs=new HashMap<>();
+        int1True=getConstInt(32,1);
+        int1False=getConstInt(32,0);
     }
 
     public boolean shouldDiscardValueNames(){
@@ -78,7 +76,7 @@ public class LLVMContext {
     }
 
     public LLVMType getInt1() {
-        return int1;
+        return int32;
     }
 
     public LLVMType getLabelType() {
@@ -153,7 +151,7 @@ public class LLVMContext {
     //浮点比较
     public Constant getConstantFCmp(int compare,Constant c1, Constant c2) {
         Constant[] constants=new Constant[]{c1,c2};
-        ConstantExprKey key=new ConstantExprKey(int1,constants,Opcode.FCmp);
+        ConstantExprKey key=new ConstantExprKey(int32,constants,Opcode.FCmp);
         return constantExprs.computeIfAbsent(key,k->ConstantExpr.getFCmp(compare,constants));
     }
 
@@ -190,7 +188,7 @@ public class LLVMContext {
     //常量比较
     public Constant getConstantICmp(int compare,Constant constant1,Constant constant2){
         Constant[] constants=new Constant[]{constant1,constant2};
-        ConstantExprKey key = new ConstantExprKey(int1, constants, Opcode.ICmp);
+        ConstantExprKey key = new ConstantExprKey(int32, constants, Opcode.ICmp);
         return constantExprs.computeIfAbsent(key,k->ConstantExpr.getICmp(compare,constants));
     }
 
@@ -263,11 +261,6 @@ public class LLVMContext {
     public ConstantInt getConstInt(int bitNum,int value){
         ConstantIntKey key=new ConstantIntKey(bitNum,value);
         return switch (bitNum) {
-            case 1->switch (value){
-                case 1->int1True;
-                case 0->int1False;
-                default -> throw new IllegalArgumentException("布尔值只有1和0");
-            };
             case 32 -> constInts.computeIfAbsent(key, k -> ConstantInt.get(int32, value));
             default -> throw new IllegalArgumentException("不能创造位数为" + bitNum + "的整数");
         };

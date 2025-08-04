@@ -71,22 +71,15 @@ public class Tool {
         MachineInstruction storeArg;
         //存放标签地址的寄存器
         VirtualRegister storeLabelAddress;
-        //有存放过标签地址就取，没有的话创建指令取
-        if(globalVariable.getVirtualRegister()==null){
-            storeLabelAddress=new VirtualRegister(function.getVirRegister(),0,globalVariable);
-            globalVariable.setVirtualRegister(storeLabelAddress);
-            storeLabelAddressToRegister=new MachineInstruction(block,null,AsmOpcode.la,storeLabelAddress,label);
-            //更新指令
-            if(preInstruction!=null){
-                preInstruction.setNextInstruction(storeLabelAddressToRegister);
-            }
-            else
-                block.setFirstInstruction(storeLabelAddressToRegister);
-            preInstruction=storeLabelAddressToRegister;
+        storeLabelAddress=new VirtualRegister(function.getVirRegister(),0,null);
+        storeLabelAddressToRegister=new MachineInstruction(block,null,AsmOpcode.la,storeLabelAddress,label);
+        //更新指令
+        if(preInstruction!=null){
+            preInstruction.setNextInstruction(storeLabelAddressToRegister);
         }
-        else{
-            storeLabelAddress=globalVariable.getVirtualRegister();
-        }
+        else
+            block.setFirstInstruction(storeLabelAddressToRegister);
+        preInstruction=storeLabelAddressToRegister;
         //如果目标空间不是栈空间的话，就可以直接将storeLabelAddress的值放到目标寄存器,但是再这之前需要保存就目标寄存器的值，如果不在使用的话第二阶段会移除指令
         if(register.physicRegister.id!=Register.s0){
             storeArg=new MachineInstruction(block,null,type==0?AsmOpcode.lw:AsmOpcode.flw,register,storeLabelAddress);
@@ -133,16 +126,10 @@ public class Tool {
     //从全局标识符加地址
     public static MachineInstruction loadGlobalAddress(MachineBasicBlock block,GlobalVariable globalVariable,VirtualRegister register,MachineInstruction preInstruction){
         MachineInstruction storeLabelAddressToRegister;
-        if(globalVariable.getVirtualRegister()==null){
-            //获取全局标识符的标签
-            Label label=Tool.getGlobalVLabel(globalVariable);
-            //获取标签地址，存放在register
-            storeLabelAddressToRegister=new MachineInstruction(block,null,AsmOpcode.la,register,label);
-            globalVariable.setVirtualRegister(register);
-        }
-        else{
-            return null;
-        }
+        //获取全局标识符的标签
+        Label label=Tool.getGlobalVLabel(globalVariable);
+        //获取标签地址，存放在register
+        storeLabelAddressToRegister=new MachineInstruction(block,null,AsmOpcode.la,register,label);
         if(preInstruction!=null){
             preInstruction.setNextInstruction(storeLabelAddressToRegister);
         }

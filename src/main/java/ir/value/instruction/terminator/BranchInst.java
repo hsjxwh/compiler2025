@@ -2,6 +2,7 @@ package ir.value.instruction.terminator;
 
 import asm.*;
 import asm.identity.AsmOpcode;
+import asm.identity.Register;
 import ir.identity.Compare;
 import ir.identity.Opcode;
 import ir.value.BasicBlock;
@@ -140,6 +141,17 @@ public class BranchInst extends Instruction {
         else {
             Value cond=getOperand(0);
             Operand operand=Tool.getOperand(function,cond);
+            if(operand instanceof Imm imm){
+                PhysicRegister t6=AsmGenerate.pool.get(Register.t6);
+                MachineInstruction instruction=new MachineInstruction(block,null,AsmOpcode.li,t6,imm);
+                if(preInstruction!=null){
+                    preInstruction.setNextInstruction(instruction);
+                }
+                else if(block.getFirstInstruction()==null)
+                    block.setFirstInstruction(instruction);
+                preInstruction=instruction;
+                operand=t6;
+            }
             Label trueLabel=Tool.getBlockVLabel((BasicBlock) getOperand(1));
             BasicBlock basicBlock=(BasicBlock) getOperand(2);
             Label falseLabel=Tool.getBlockVLabel((BasicBlock) getOperand(2));

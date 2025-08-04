@@ -20,7 +20,7 @@ import ir.*;
 public class TestLexer {
     public static void main(String []args) throws IOException {
         try {
-            String filePath="E:\\compiler\\测试用例\\2025\\functional\\functional_recover\\functional\\10_var_defn_func.sy";
+            String filePath="E:\\compiler\\测试用例\\2025\\functional\\functional_recover\\functional\\39_op_priority5.sy";
             Path path = Paths.get(filePath);
             InputStream inputStream= Files.newInputStream(path);
             CharStream charStream = CharStreams.fromStream(inputStream);
@@ -40,10 +40,11 @@ public class TestLexer {
             middleCodeGenerate.visit(tree);
             module.printInform();
             SimplifyPhi.simplify(module);
+            System.out.println("优化phi");
             module.printInform();
             Path outPath= Paths.get("E:\\ideaTry\\Compiler2025-gogogo\\src\\test\\java\\test.s");
             RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
-            riscVAssemblyCode.asmGenerate(false);
+            riscVAssemblyCode.asmGenerate(true);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

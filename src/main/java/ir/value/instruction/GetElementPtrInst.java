@@ -104,6 +104,7 @@ public class GetElementPtrInst extends Instruction{
         return null;
     }
 
+
     void init(Value value,SmallVector<Value> vector,String name){
         initOperand(value,0);
         Value[] values=vector.getContains();
@@ -140,17 +141,11 @@ public class GetElementPtrInst extends Instruction{
         //可能是一个全局标识符标签
         switch (address) {
             case GlobalVariable getGlobalVariable -> {
-                //如果当前全局标识符有存放虚拟寄存器，那么直接取，否则的话需要生成取地址的指令
-                if (getGlobalVariable.getVirtualRegister() == null) {
-                    VirtualRegister virtualRegister = new VirtualRegister(function.getVirRegister(), 0, getGlobalVariable);
-                    preInstruction = Tool.loadGlobalAddress(block, getGlobalVariable, virtualRegister, preInstruction);
-                    getGlobalVariable.setVirtualRegister(virtualRegister);
-                    //取偏移标签基址偏移位置为0的值
-                    storeAddressRegister=new VirtualRegister(function.getVirRegister(), 0, virtualRegister,0,this);
-                } else {
-                    //取偏移标签基址偏移位置为0的值
-                    storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, getGlobalVariable.getVirtualRegister(), 0, this);
-                }
+                VirtualRegister virtualRegister = new VirtualRegister(function.getVirRegister(), 0, getGlobalVariable);
+                preInstruction = Tool.loadGlobalAddress(block, getGlobalVariable, virtualRegister, preInstruction);
+                getGlobalVariable.setVirtualRegister(virtualRegister);
+                //取偏移标签基址偏移位置为0的值
+                storeAddressRegister=new VirtualRegister(function.getVirRegister(), 0, virtualRegister,0,this);
             }
             //否则可能是alloc分配的地址空间的基址
             case AllocaInst allocaInst -> {

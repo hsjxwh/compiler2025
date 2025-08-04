@@ -95,6 +95,8 @@ public class Distribute {
                 VirtualRegister physicRegisterUser=distribute.get(usePhysicRegisterId);
                 Value value=physicRegisterUser.value;
                 int size=value.getDataSize();
+                if(size==0)
+                    size=4;
                 if(stackTop%size!=0){
                     stackTop+=size-stackTop%size;
                 }

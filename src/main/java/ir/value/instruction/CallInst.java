@@ -101,6 +101,11 @@ public class CallInst extends Instruction{
     }
 
     @Override
+    public int getDataSize() {
+        return 4;
+    }
+
+    @Override
     public MachineInstruction asmGenerate(MachineFunction function, MachineBasicBlock block, MachineInstruction preInstruction) {
         int argsNum=numberUseOperate-1;
         //初始化工具类中浮点参数和整数参数的个数,还有参数所使用的栈空间的大小

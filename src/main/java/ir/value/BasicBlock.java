@@ -429,7 +429,10 @@ public final class BasicBlock extends Value {
         int num=1;
         while(basicBlock!=block){
             num++;
-            basicBlock=basicBlock.nextBlock;
+            if(basicBlock!=null)
+                basicBlock=basicBlock.nextBlock;
+            else
+                break;
         }
         return num;
     }
