@@ -149,6 +149,7 @@ public class RiscVAssemblyCode {
             printWriter.println("\taddi sp,sp,-16");
             printWriter.println("\tsd ra,8(sp)");
             printWriter.println("\tsd s0,0(sp)");
+            printWriter.println("\taddi s0,sp,16");
             if(returnV instanceof ConstantInt constantInt)
                 printWriter.println("\tli a0,"+constantInt.getValue());
             else
