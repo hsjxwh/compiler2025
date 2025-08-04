@@ -66,10 +66,13 @@ public class ReturnInst extends Instruction {
             else{
                 virtualRegister=new VirtualRegister(function.getVirRegister(),1,AsmGenerate.pool.get(Register.fa0),this);
             }
-            value.setVirtualRegister(virtualRegister);
             if(value.getVirtualRegister()!=null){
                 VirtualRegister register=value.getVirtualRegister();
                 storeReturnV=new MachineInstruction(block,null,AsmOpcode.mv,virtualRegister,register);
+                if(preInstruction!=null)
+                    preInstruction.setNextInstruction(storeReturnV);
+                else if(block.getFirstInstruction()==null)
+                    block.setFirstInstruction(storeReturnV);
             }
             else{
                 storeReturnV=Tool.loadImmToRegister(function,block,ImmPool.getImm(constant),virtualRegister,preInstruction,true);
@@ -84,13 +87,13 @@ public class ReturnInst extends Instruction {
                 storeReturnV=new MachineInstruction(block,null,AsmOpcode.mv,AsmGenerate.pool.get(Register.a0),virtualRegister);
             else
                 storeReturnV=new MachineInstruction(block,null,AsmOpcode.fmv_s,AsmGenerate.pool.get(Register.fa0),virtualRegister);
+            if(preInstruction!=null)
+                preInstruction.setNextInstruction(storeReturnV);
+            else if(block.getFirstInstruction()==null)
+                block.setFirstInstruction(storeReturnV);
         }
         else
             throw new IllegalArgumentException("返回值雷总没考虑吧到");
-        if(preInstruction!=null)
-            preInstruction.setNextInstruction(storeReturnV);
-        else if(block.getFirstInstruction()==null)
-            block.setFirstInstruction(storeReturnV);
         if(block.getEndInstruction()!=null)
             Tool.makePhiBeforeJump(block,storeReturnV);
         preInstruction=storeReturnV;

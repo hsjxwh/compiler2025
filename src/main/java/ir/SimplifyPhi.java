@@ -14,18 +14,42 @@ public final class SimplifyPhi {
         ArrayDeque<PHINode> phiNodes=block.getPhiNodes();
         ArrayDeque<PHINode> stillStay=new ArrayDeque<>();
         while (!phiNodes.isEmpty()){
+            //全部来源的数据都是一个数据
+            boolean isAllSame=true;
+            //全部来源的数据中，除了她本身就只有一个独特的值
+            boolean onlyDifferent=true;
             PHINode phiNode=phiNodes.pop();
+            //phinode的第一个来源值
             Value firstV=phiNode.getOperand(1);
+            //第一个来源之等于phinode为null，不然就是第一个来源值
+            Value unique=firstV==phiNode?null:firstV;
             for(int i=1,len=phiNode.sourceNum();i<len;i++){
                 Value sourceValue=phiNode.getOperand(2*i+1);
-                if(sourceValue!=firstV){
+                //如果不是全部都相等就设置成假
+                if(isAllSame&&firstV!=sourceValue){
+                    isAllSame=false;
+                }
+                if(onlyDifferent&&sourceValue!=phiNode){
+                    if(unique==null)
+                        unique=sourceValue;
+                    else
+                        onlyDifferent=false;
+                }
+                if(!onlyDifferent&&!isAllSame){
                     stillStay.push(phiNode);
                     break;
                 }
                 //所有值相等则替换
                 if(i==len-1){
-                    phiNode.replaceAllPhiUsesWith(firstV);
-                    phiNode.removeInstruction();
+                    if(isAllSame){
+                        phiNode.replaceAllPhiUsesWith(firstV);
+                        phiNode.removeInstruction();
+                    }
+                    if(onlyDifferent){
+                        phiNode.numberUseOperate=0;
+                        phiNode.replaceAllPhiUsesWith(unique);
+                        phiNode.removeInstruction();
+                    }
                 }
             }
         }

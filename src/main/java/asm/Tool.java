@@ -156,7 +156,10 @@ public class Tool {
     public static Operand getOperand(MachineFunction function,Value value){
         Operand operand;
         if(value instanceof Constant constant){
-            operand=ImmPool.getImm(constant);
+            if(constant.getVirtualRegister()!=null)
+                operand= constant.getVirtualRegister();
+            else
+                operand=ImmPool.getImm(constant);
         }
         else{
             //后续分配寄存器的时候需要根据是寄存器还是分配到栈空间选择插入将栈空间中的数据加载到实际寄存器的指令，因为计算要么用的是立即数，要么用的是寄存器，栈空间只起到存储的作用
@@ -262,20 +265,30 @@ public class Tool {
             Operand operand=getOperand(function,value);
             PhysicRegister t6=AsmGenerate.pool.get(Register.t6);
             if(operand instanceof Imm imm) {
-                MachineInstruction loadImm=new MachineInstruction(block,null,AsmOpcode.li,AsmGenerate.pool.get(Register.t6),imm);
-                if (useSpaceIsStackSpace(register)) {
-                    storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,register,t6);
+                if(imm.constant!=null&&imm.constant.getVirtualRegister()!=null){
+                    if (useSpaceIsStackSpace(register)) {
+                        storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,imm.constant.getVirtualRegister(),register);
+                    }
+                    else {
+                        storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s_x,register,imm.constant.getVirtualRegister());
+                    }
                 }
-                else {
-                    storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s_x,register,t6);
+                else{
+                    MachineInstruction loadImm=new MachineInstruction(block,null,AsmOpcode.li,AsmGenerate.pool.get(Register.t6),imm);
+                    if (useSpaceIsStackSpace(register)) {
+                        storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,t6,register);
+                    }
+                    else {
+                        storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s_x,register,t6);
+                    }
+                    if(preInstruction!=null){
+                        preInstruction.setNextInstruction(loadImm);
+                    }
+                    else
+                        block.setFirstInstruction(loadImm);
+                    loadImm.setNextInstruction(storeArg);
+                    preInstruction=loadImm;
                 }
-                if(preInstruction!=null){
-                    preInstruction.setNextInstruction(loadImm);
-                }
-                else
-                    block.setFirstInstruction(loadImm);
-                loadImm.setNextInstruction(storeArg);
-                preInstruction=loadImm;
             }
             else{
                 if(useSpaceIsStackSpace(register)){

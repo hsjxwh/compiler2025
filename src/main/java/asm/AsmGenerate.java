@@ -199,22 +199,30 @@ public class AsmGenerate {
                     continue;
                 }
                 if(instruction.operand1!=null){
-                    if(instruction.operand1.operand instanceof VirtualRegister virtualRegister&&Tool.useSpaceIsStackSpace(virtualRegister)&&!virtualRegister.isArg){
-                        updateOffsetFp(function,block,instruction,virtualRegister,fpShouldAdd, Distribute.ValueNeedSpace.operand1);
+                    if(instruction.operand1.operand instanceof VirtualRegister virtualRegister&&Tool.useSpaceIsStackSpace(virtualRegister)){
+                        if(!virtualRegister.isArg)
+                            updateOffsetFp(function,block,instruction,virtualRegister,fpShouldAdd, Distribute.ValueNeedSpace.operand1);
+                        else
+                            updateOffsetFp(function,block,instruction,virtualRegister,0, Distribute.ValueNeedSpace.operand1);
                     }
                 }
                 if(instruction.operand2!=null){
-                    if(instruction.operand2.operand instanceof VirtualRegister virtualRegister&&!virtualRegister.isArg){
-                        if(virtualRegister.getPhysicRegister()==sp){
-                            updateOffsetSp(block,instruction,t6,virtualRegister,spShouldAdd);
+                    if(instruction.operand2.operand instanceof VirtualRegister virtualRegister){
+                        if(!virtualRegister.isArg){
+                            if(virtualRegister.getPhysicRegister()==sp){
+                                updateOffsetSp(block,instruction,t6,virtualRegister,spShouldAdd);
+                            }
+                            else if(Tool.useSpaceIsStackSpace(virtualRegister)){
+                                updateOffsetFp(function,block,instruction,virtualRegister,fpShouldAdd, Distribute.ValueNeedSpace.operand2);
+                            }
                         }
-                        else if(Tool.useSpaceIsStackSpace(virtualRegister)){
-                            updateOffsetFp(function,block,instruction,virtualRegister,fpShouldAdd, Distribute.ValueNeedSpace.operand2);
+                        else{
+                            updateOffsetFp(function,block,instruction,virtualRegister,0, Distribute.ValueNeedSpace.operand2);
                         }
                     }
                 }
                 if(instruction.res!=null){
-                    if(instruction.operand1!=null&&instruction.operand1.operand instanceof VirtualRegister virtualRegister&&Tool.useSpaceIsStackSpace(virtualRegister)){
+                    if(instruction.res.operand instanceof VirtualRegister virtualRegister&&Tool.useSpaceIsStackSpace(virtualRegister)){
                         updateOffsetFp(function,block,instruction,virtualRegister,fpShouldAdd, Distribute.ValueNeedSpace.res);
                     }
                 }
