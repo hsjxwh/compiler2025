@@ -153,6 +153,7 @@ public class RiscVAssemblyCode {
                 printWriter.println("\tli a0,"+constantInt.getValue());
             else
                 printWriter.println("\tli fa0"+((ConstantFloat)returnV).getValue());
+            printWriter.println("\tld s0,0(sp)");
             printWriter.println("\tld ra,8(sp)");
             printWriter.println("\taddi sp,sp,16");
             printWriter.println("\tret");
