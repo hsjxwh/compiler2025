@@ -114,6 +114,14 @@ public class MachineInstruction extends Operand {
         this.opcode = opcode;
     }
 
+    public MachineInstruction getPreInstruction() {
+        return preInstruction;
+    }
+
+    public MachineInstruction getNextInstruction() {
+        return nextInstruction;
+    }
+
     //修改某个位置的数据
     public void changeData(VirtualRegister operand,Use use,int position){
         use.removeUserFromList();
@@ -186,7 +194,7 @@ public class MachineInstruction extends Operand {
                  //类型转换指令
                  AsmOpcode.fcvt_s_w, AsmOpcode.fcvt_w_s,
                  //整数比较
-                 AsmOpcode.sle, AsmOpcode.slt, AsmOpcode.sge, AsmOpcode.sgt,
+                 AsmOpcode.slt, AsmOpcode.sge, AsmOpcode.sgt,
                  //浮点比较
                  AsmOpcode.flt_s, AsmOpcode.fle_s, AsmOpcode.feq_s
                  :

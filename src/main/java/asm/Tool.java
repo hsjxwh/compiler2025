@@ -252,30 +252,20 @@ public class Tool {
             Operand operand=getOperand(function,value);
             PhysicRegister t6=AsmGenerate.pool.get(Register.t6);
             if(operand instanceof Imm imm) {
-                if(imm.constant!=null&&imm.constant.getVirtualRegister()!=null){
-                    if (useSpaceIsStackSpace(register)) {
-                        storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,imm.constant.getVirtualRegister(),register);
-                    }
-                    else {
-                        storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s_x,register,imm.constant.getVirtualRegister());
-                    }
+                MachineInstruction loadImm=new MachineInstruction(block,null,AsmOpcode.li,AsmGenerate.pool.get(Register.t6),imm);
+                if (useSpaceIsStackSpace(register)) {
+                    storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,t6,register);
                 }
-                else{
-                    MachineInstruction loadImm=new MachineInstruction(block,null,AsmOpcode.li,AsmGenerate.pool.get(Register.t6),imm);
-                    if (useSpaceIsStackSpace(register)) {
-                        storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,t6,register);
-                    }
-                    else {
-                        storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s_x,register,t6);
-                    }
-                    if(preInstruction!=null){
-                        preInstruction.setNextInstruction(loadImm);
-                    }
-                    else
-                        block.setFirstInstruction(loadImm);
-                    loadImm.setNextInstruction(storeArg);
-                    preInstruction=loadImm;
+                else {
+                    storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s_x,register,t6);
                 }
+                if(preInstruction!=null){
+                    preInstruction.setNextInstruction(loadImm);
+                }
+                else
+                    block.setFirstInstruction(loadImm);
+                loadImm.setNextInstruction(storeArg);
+                preInstruction=loadImm;
             }
             else{
                 if(useSpaceIsStackSpace(register)){
@@ -466,6 +456,7 @@ public class Tool {
             farJump=des;
             des=des.preInstruction;
         }
+        //有可能会遇到当前块没有指令的情况，在step特殊处理就好
         if(farJump==null){
             if(des!=null){
                 des.insertNextInstruction(instruction);
@@ -478,6 +469,30 @@ public class Tool {
         else{
             farJump.insertPreInstruction(instruction);
         }
+    }
+
+    //需要注意调整此块之前保存的phi节点在块终的顺序
+    public static MachineInstruction adjustIfHasPhi(MachineBasicBlock block,MachineInstruction preInstruction){
+        MachineInstruction ret=null;
+        if(block.getEndInstruction()!=null){
+            MachineInstruction phi=block.getEndInstruction();
+            //得到第一条phi指令
+            while(phi.getPreInstruction()!=null){
+                phi=phi.getPreInstruction();
+            }
+            if(preInstruction!=null)
+                preInstruction.setNextInstruction(phi);
+            else
+                block.setFirstInstruction(phi);
+            //只有一条phi指令
+            if(phi==block.getEndInstruction())
+                ret=phi;
+            //有多条phi指令
+            else
+                ret=block.getEndInstruction();
+            block.setEndInstruction(null);
+        }
+        return ret;
     }
 
     //获取一个元素的大小
@@ -546,29 +561,12 @@ public class Tool {
         else{
             //存放立即数的虚拟寄存器
             VirtualRegister storeImm;
-            if(imm.constant!=null&&imm.constant.getVirtualRegister()!=null){
-                storeImm=imm.constant.getVirtualRegister();
-            }
-            else{
-                storeImm=new VirtualRegister(function.getVirRegister(),0,imm.getConstant());
-                //将立即数存到虚拟寄存器，并更新指令流
-                MachineInstruction loadImm=loadImmToRegister(function,block,imm,storeImm,preInstruction,true);
-                if(preInstruction!=null){
-                    preInstruction.setNextInstruction(loadImm);
-                }
-                else{
-                    block.setFirstInstruction(loadImm);
-                }
-                preInstruction=loadImm;
-            }
+            storeImm=new VirtualRegister(function.getVirRegister(),0,imm.getConstant());
+            //将立即数存到虚拟寄存器，并更新指令流
+            preInstruction= loadImmToRegister(function,block,imm,storeImm,preInstruction,true);
             //创建指令，什么位置是立即数，那么对应操作数的位置填写存放立即数的虚拟寄存器storeImm
             instruction=getIBinaryInstructionForAllRegister(block,res,immPosition==0?storeImm:operand1,immPosition==1?storeImm:operand2,opcode);
-            if(preInstruction!=null){
-                preInstruction.setNextInstruction(instruction);
-            }
-            else{
-                block.setFirstInstruction(instruction);
-            }
+            preInstruction.setNextInstruction(instruction);
         }
         return instruction;
     }
@@ -610,24 +608,14 @@ public class Tool {
         VirtualRegister storeImmPosition1=null;
         MachineInstruction storeImmPosition1ToRegister;
         if(operand1 instanceof Imm imm){
-            if(imm.constant!=null&&imm.constant.getVirtualRegister()!=null){
-                storeImmPosition0=imm.constant.getVirtualRegister();
-            }
-            else{
-                storeImmPosition0=new VirtualRegister(function.getVirRegister(),1,imm.getConstant());
-                storeImmPosition0ToRegister=loadImmToRegister(function,block,imm,storeImmPosition0,preInstruction,true);
-                preInstruction=storeImmPosition0ToRegister;
-            }
+            storeImmPosition0=new VirtualRegister(function.getVirRegister(),1,imm.getConstant());
+            storeImmPosition0ToRegister=loadImmToRegister(function,block,imm,storeImmPosition0,preInstruction,true);
+            preInstruction=storeImmPosition0ToRegister;
         }
         if(operand2 instanceof Imm imm){
-            if(imm.constant!=null&&imm.constant.getVirtualRegister()!=null){
-                storeImmPosition1=imm.constant.getVirtualRegister();
-            }
-            else{
-                storeImmPosition1=new VirtualRegister(function.getVirRegister(),1,imm.getConstant());
-                storeImmPosition1ToRegister=loadImmToRegister(function,block,imm,storeImmPosition1,preInstruction,true);
-                preInstruction=storeImmPosition1ToRegister;
-            }
+            storeImmPosition1=new VirtualRegister(function.getVirRegister(),1,imm.getConstant());
+            storeImmPosition1ToRegister=loadImmToRegister(function,block,imm,storeImmPosition1,preInstruction,true);
+            preInstruction=storeImmPosition1ToRegister;
         }
         MachineInstruction instruction;
         if(storeImmPosition0!=null){
@@ -693,7 +681,7 @@ public class Tool {
         return switch (subClassData){
             case Compare.EQ,Compare.NEQ  ->new MachineInstruction(block,res, AsmOpcode.xor,register1,register2);
             case Compare.SLT -> new MachineInstruction(block,res,AsmOpcode.slt,register1,register2);
-            case Compare.SLE -> new MachineInstruction(block,res,AsmOpcode.sle,register1,register2);
+            case Compare.SLE -> new MachineInstruction(block,res,AsmOpcode.sgt,register2,register1);
             case Compare.SGT -> new MachineInstruction(block,res,AsmOpcode.sgt,register1,register2);
             case Compare.SGE -> new MachineInstruction(block,res,AsmOpcode.sge,register1,register2);
             default -> throw new IllegalArgumentException("没有这种整数比较");

@@ -49,7 +49,6 @@ public final class AsmOpcode {
         fld=48,//加载栈空间的指到浮点寄存器当中
         fsd=49,//将浮点寄存器的内容加载到栈空间当中
         slt=50,//整数小于
-        sle=51,//整数小于等于
         sub=52//64位减法
     ;
 
@@ -101,7 +100,6 @@ public final class AsmOpcode {
             case fld -> "fld";
             case fsd -> "fsd";
             case slt-> "slt";
-            case sle -> "sle";
             case sgt-> "sgt";
             case sge-> "sge";
             case sub->"sub";

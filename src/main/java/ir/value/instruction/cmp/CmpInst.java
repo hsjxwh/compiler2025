@@ -110,27 +110,17 @@ public class CmpInst extends Instruction {
         AsmGenerate.ssaMap.put(this,res);
         //如果操作数是立即数，需要将立即数加载到寄存器当中
         if(operand1 instanceof Imm imm){
-           if(imm.getConstant()!=null&&imm.getConstant().getVirtualRegister()!=null){
-               operand1=imm.getConstant().getVirtualRegister();
-            }
-           else{
-                storeOperand1=new VirtualRegister(function.getVirRegister(),registerType,value1);
-                //整数寄存器只设置了一个专用用来栈空间，因此整数只有一个操作数能用专门的临时寄存器t6
-                loadOperand1=Tool.loadImmToRegister(function,block,imm,storeOperand1,preInstruction,true);
-                preInstruction=loadOperand1;
-                operand1=storeOperand1;
-            }
+            storeOperand1=new VirtualRegister(function.getVirRegister(),registerType,value1);
+            //整数寄存器只设置了一个专用用来栈空间，因此整数只有一个操作数能用专门的临时寄存器t6
+            loadOperand1=Tool.loadImmToRegister(function,block,imm,storeOperand1,preInstruction,true);
+            preInstruction=loadOperand1;
+            operand1=storeOperand1;
         }
         if(operand2 instanceof Imm imm){
-            if(imm.getConstant()!=null&&imm.getConstant().getVirtualRegister()!=null){
-                operand2=imm.getConstant().getVirtualRegister();
-            }
-            else{
-                storeOperand2=new VirtualRegister(function.getVirRegister(),registerType,value2);
-                loadOperand2=Tool.loadImmToRegister(function,block,imm,storeOperand2,preInstruction,false);
-                preInstruction=loadOperand2;
-                operand2=storeOperand2;
-            }
+            storeOperand2=new VirtualRegister(function.getVirRegister(),registerType,value2);
+            loadOperand2=Tool.loadImmToRegister(function,block,imm,storeOperand2,preInstruction,false);
+            preInstruction=loadOperand2;
+            operand2=storeOperand2;
         }
         //比较指令
         MachineInstruction instruction;

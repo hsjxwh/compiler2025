@@ -281,10 +281,10 @@ public final class BasicBlock extends Value {
                 tail=instruction;
                 tail.setPreInstruction(head);
                 head.setNextInstruction(tail);
-                instruction.setParent(this);
             }
             else
                 tail.insertAfter(instruction);
+            instruction.setParent(this);
         }
     }
 

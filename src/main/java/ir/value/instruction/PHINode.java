@@ -100,11 +100,20 @@ public class PHINode extends Instruction{
             MachineInstruction instruction;
             //注意这里直接默认了存到了寄存器,第二阶段会自己分配空间类型来插入将栈空间的数据加载到寄存器的指令
             if(sourceV instanceof Constant constant){
-                VirtualRegister storeImm=new VirtualRegister(function.getVirRegister(),registerType,null,sourceV);
-                MachineInstruction preInst=Tool.loadImmToRegisterForPhi(machineBasicBlock,function,ImmPool.getImm(constant),storeImm,inst);
-                Tool.insertBeforeJump(machineBasicBlock,inst,preInst);
-                instruction = new MachineInstruction(machineBasicBlock, null, registerType == 0 ? AsmOpcode.sw : AsmOpcode.fsw, storeImm, virtualRegister);
-                preInst.insertNextInstruction(instruction);
+                VirtualRegister storeImm;
+                if(sourceV.getVirtualRegister()==null){
+                    storeImm=new VirtualRegister(function.getVirRegister(),registerType,null,sourceV);
+                    MachineInstruction preInst=Tool.loadImmToRegisterForPhi(machineBasicBlock,function,ImmPool.getImm(constant),storeImm,inst);
+                    Tool.insertBeforeJump(machineBasicBlock,inst,preInst);
+                    instruction = new MachineInstruction(machineBasicBlock, null, registerType == 0 ? AsmOpcode.sw : AsmOpcode.fsw, storeImm, virtualRegister);
+                    preInst.insertNextInstruction(instruction);
+                    sourceV.setVirtualRegister(storeImm);
+                }
+                else{
+                    storeImm=sourceV.getVirtualRegister();
+                    instruction = new MachineInstruction(machineBasicBlock, null, registerType == 0 ? AsmOpcode.sw : AsmOpcode.fsw, storeImm, virtualRegister);
+                    Tool.insertBeforeJump(machineBasicBlock,inst,instruction);
+                }
             }
             //默认使用寄存器，因为即使在第二阶段分配的不是寄存器，它也会根据需要在前方或者后方插入对栈空间的处理
             else {

@@ -6,32 +6,28 @@
   <component name="ChangeListManager">
     <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/MiddleCodeGenerate.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/PhysicRegister.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/PhysicRegister.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/asm/Tool.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/Tool.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/LLVMContext.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/LLVMContext.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/SimplifyPhi.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/SimplifyPhi.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/identity/AsmOpcode.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/identity/AsmOpcode.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/BasicBlock.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/BasicBlock.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/Value.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/Value.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/constant/GlobalVariable.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/constant/GlobalVariable.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/CallInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/CallInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/store/LoadInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/store/LoadInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/store/StoreInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/store/StoreInst.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/PHINode.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/PHINode.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/UnaryInstruction.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/UnaryInstruction.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/change/CastInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/change/CastInst.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/cmp/CmpInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/cmp/CmpInst.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/BranchInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/terminator/BranchInst.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/test/java/TestLexer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/TestLexer.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/test/java/test.s" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/test.s" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/MiddleCodeGenerate.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/MiddleCodeGenerate.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/Distribute$ValueNeedSpace.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Distribute$ValueNeedSpace.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/Distribute.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Distribute.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/MachineInstruction.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/MachineInstruction.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/PhysicRegister.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/PhysicRegister.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/asm/Tool.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Tool.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/LLVMContext$ArrayKey.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/LLVMContext$ArrayKey.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/LLVMContext$ArrayTypeKey.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/LLVMContext$ArrayTypeKey.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/LLVMContext$ConstantExprKey.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/LLVMContext$ConstantExprKey.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/LLVMContext$ConstantIntKey.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/LLVMContext$ConstantIntKey.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/LLVMContext$FunctionTypeKey.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/LLVMContext$FunctionTypeKey.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/LLVMContext.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/LLVMContext.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/SimplifyPhi.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/SimplifyPhi.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/Value.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/Value.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/store/LoadInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/store/LoadInst.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/PHINode.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/PHINode.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/UnaryInstruction.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/UnaryInstruction.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/CastInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/change/CastInst.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/cmp/CmpInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/cmp/CmpInst.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/BranchInst.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/ir/value/instruction/terminator/BranchInst.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/test-classes/TestLexer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/TestLexer.class" afterDir="false" />
     </list>
@@ -231,7 +227,10 @@
       <workItem from="1754287929415" duration="5613000" />
       <workItem from="1754294277401" duration="1628000" />
       <workItem from="1754296151986" duration="5124000" />
-      <workItem from="1754301425485" duration="5394000" />
+      <workItem from="1754301425485" duration="8737000" />
+      <workItem from="1754318451646" duration="12197000" />
+      <workItem from="1754333755402" duration="4151000" />
+      <workItem from="1754338339434" duration="1053000" />
     </task>
     <servers />
   </component>
@@ -293,11 +292,6 @@
           <option name="timeStamp" value="1165" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java</url>
-          <line>188</line>
-          <option name="timeStamp" value="1260" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/RiscVAssemblyCode.java</url>
           <line>152</line>
           <option name="timeStamp" value="1263" />
@@ -319,13 +313,38 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/asm/Tool.java</url>
-          <line>515</line>
+          <line>530</line>
           <option name="timeStamp" value="1327" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
-          <url>file://$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java</url>
-          <line>177</line>
-          <option name="timeStamp" value="1329" />
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>66</line>
+          <option name="timeStamp" value="1357" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>63</line>
+          <option name="timeStamp" value="1358" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
+          <line>60</line>
+          <option name="timeStamp" value="1360" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ir/value/Value.java</url>
+          <line>255</line>
+          <option name="timeStamp" value="1362" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/PHINode.java</url>
+          <line>20</line>
+          <option name="timeStamp" value="1365" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/PHINode.java</url>
+          <line>26</line>
+          <option name="timeStamp" value="1367" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-method">
           <url>file://$PROJECT_DIR$/src/main/java/ir/value/function/Argument.java</url>
@@ -338,7 +357,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-method">
           <url>file://$PROJECT_DIR$/src/main/java/asm/Distribute.java</url>
-          <line>259</line>
+          <line>356</line>
           <properties class="asm.Distribute">
             <option name="EMULATED" value="true" />
             <option name="WATCH_EXIT" value="false" />
@@ -350,6 +369,14 @@
     <pin-to-top-manager>
       <pinned-members>
         <PinnedItemInfo parentTag="asm.VirtualRegister" memberName="physicRegister" />
+        <PinnedItemInfo parentTag="ir.value.instruction.store.LoadInst" memberName="type" />
+        <PinnedItemInfo parentTag="ir.value.instruction.BinaryOperator" memberName="type" />
+        <PinnedItemInfo parentTag="asm.VirtualRegister" memberName="id" />
+        <PinnedItemInfo parentTag="asm.MachineInstruction" memberName="parent" />
+        <PinnedItemInfo parentTag="ir.value.instruction.PHINode" memberName="parent" />
+        <PinnedItemInfo parentTag="asm.MachineFunction" memberName="virRegister" />
+        <PinnedItemInfo parentTag="ir.value.instruction.GetElementPtrInst" memberName="virtualRegister" />
+        <PinnedItemInfo parentTag="ir.value.instruction.BinaryOperator" memberName="virtualRegister" />
         <PinnedItemInfo parentTag="ir.value.BasicBlock" memberName="currentBlock" />
         <PinnedItemInfo parentTag="ir.value.constant.GlobalVariable" memberName="virtualRegister" />
         <PinnedItemInfo parentTag="ir.value.instruction.CallInst" memberName="virtualRegister" />
@@ -360,19 +387,14 @@
         <PinnedItemInfo parentTag="ir.value.instruction.cmp.FCmpInst" memberName="type" />
         <PinnedItemInfo parentTag="asm.MachineInstruction" memberName="operand2" />
         <PinnedItemInfo parentTag="ir.value.instruction.UnaryInstruction" memberName="virtualRegister" />
-        <PinnedItemInfo parentTag="ir.value.instruction.store.LoadInst" memberName="type" />
-        <PinnedItemInfo parentTag="ir.value.instruction.BinaryOperator" memberName="type" />
         <PinnedItemInfo parentTag="asm.MachineInstruction" memberName="opcode" />
         <PinnedItemInfo parentTag="ir.value.instruction.PHINode" memberName="operands" />
-        <PinnedItemInfo parentTag="asm.VirtualRegister" memberName="id" />
         <PinnedItemInfo parentTag="ir.value.function.Argument" memberName="type" />
         <PinnedItemInfo parentTag="ir.value.BasicBlock" memberName="name" />
         <PinnedItemInfo parentTag="asm.Use" memberName="operand" />
         <PinnedItemInfo parentTag="asm.VirtualRegister" memberName="stackPosition" />
         <PinnedItemInfo parentTag="ir.value.instruction.cmp.ICmpInst" memberName="type" />
         <PinnedItemInfo parentTag="ir.value.instruction.PHINode" memberName="virtualRegister" />
-        <PinnedItemInfo parentTag="asm.MachineFunction" memberName="virRegister" />
-        <PinnedItemInfo parentTag="ir.value.instruction.GetElementPtrInst" memberName="virtualRegister" />
       </pinned-members>
     </pin-to-top-manager>
     <watches-manager>

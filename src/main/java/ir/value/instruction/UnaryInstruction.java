@@ -90,17 +90,13 @@ public class UnaryInstruction extends Instruction{
         switch (getOpcode()){
             case Opcode.FNeg :
                 if(operand instanceof Imm imm){
-                    if(imm.getConstant()!=null&&imm.getConstant().getVirtualRegister()!=null){
-                        immRegister=imm.getConstant().getVirtualRegister();
-                    }else{
-                        immRegister=new VirtualRegister(function.getVirRegister(),registerType,this);
-                        MachineInstruction inst=asm.Tool.loadImmToRegister(function,block,imm,immRegister,preInstruction,true);
-                        if(preInstruction!=null)
-                            preInstruction.setNextInstruction(inst);
-                        else
-                            block.setFirstInstruction(inst);
-                        preInstruction=inst;
-                    }
+                    immRegister=new VirtualRegister(function.getVirRegister(),registerType,this);
+                    MachineInstruction inst=asm.Tool.loadImmToRegister(function,block,imm,immRegister,preInstruction,true);
+                    if(preInstruction!=null)
+                        preInstruction.setNextInstruction(inst);
+                    else
+                        block.setFirstInstruction(inst);
+                    preInstruction=inst;
                     operand=immRegister;
                 }
                 instruction=new MachineInstruction(block,res, AsmOpcode.fsgnjn_s,operand,operand);

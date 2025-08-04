@@ -121,11 +121,16 @@ public class BranchInst extends Instruction {
     public MachineInstruction asmGenerate(MachineFunction function, MachineBasicBlock block, MachineInstruction preInstruction) {
         //无条件分支
         MachineInstruction lastInstruction=null;
+        //调整phinode节点的位置
+        MachineInstruction pre=Tool.adjustIfHasPhi(block,preInstruction);
+        if(pre!=null)
+            preInstruction=pre;
         if(numberUseOperate==1){
             BasicBlock basicBlock=(BasicBlock) getOperand(0);
             //下一个要写的块是当前要跳转的块的话，不用写跳转指令
-            if(basicBlock.preBlock.getMachineBasicBlock()==block)
+            if(basicBlock.preBlock.getMachineBasicBlock()==block){
                 return null;
+            }
             Label label= Tool.getBlockVLabel(basicBlock);
             lastInstruction=new MachineInstruction(block,null, AsmOpcode.j,label);
             if(preInstruction!=null){
@@ -133,9 +138,6 @@ public class BranchInst extends Instruction {
             }
             else if(block.getFirstInstruction()==null)
                 block.setFirstInstruction(lastInstruction);
-            if(block.getEndInstruction()!=null){
-                Tool.makePhiBeforeJump(block,lastInstruction);
-            }
         }
         //条件分支
         else {
@@ -167,8 +169,6 @@ public class BranchInst extends Instruction {
             }
             else if(block.getFirstInstruction()==null)
                 block.setFirstInstruction(jump1);
-            if(block.getEndInstruction()!=null)
-                Tool.makePhiBeforeJump(block,jump1);
             if(basicBlock.preBlock.getMachineBasicBlock()==block)
                 return jump1;
             lastInstruction=new MachineInstruction(block,null,AsmOpcode.j,falseLabel);
