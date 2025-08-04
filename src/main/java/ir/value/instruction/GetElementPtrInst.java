@@ -135,28 +135,28 @@ public class GetElementPtrInst extends Instruction{
         //  （3）赋值运算的左右之值，需要注意是赋值表达式左值的时候，地址不能是临时的，因为它的右边也可能需要获取一个gep指令得到的地址对应的值
         //基址
         Value address=getOperand(0);
-        //内容是提供的地址空间的基址
+        //内容是提供的地址空间的基址，计算过程中加上偏移，相当于当前gep指令的结果
         VirtualRegister storeAddressRegister;
-        //基址的存储空间
-        VirtualRegister baseAddress;
         //可能是一个全局标识符标签
         switch (address) {
             case GlobalVariable getGlobalVariable -> {
+                //如果当前全局标识符有存放虚拟寄存器，那么直接取，否则的话需要生成取地址的指令
                 if (getGlobalVariable.getVirtualRegister() == null) {
-                    storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, null);
-                    preInstruction = Tool.loadGlobalAddress(block, getGlobalVariable, storeAddressRegister, preInstruction);
-                    baseAddress = storeAddressRegister;
-                    storeAddressRegister=new VirtualRegister(function.getVirRegister(), 0, storeAddressRegister,0,null);
+                    VirtualRegister virtualRegister = new VirtualRegister(function.getVirRegister(), 0, getGlobalVariable);
+                    preInstruction = Tool.loadGlobalAddress(block, getGlobalVariable, virtualRegister, preInstruction);
+                    getGlobalVariable.setVirtualRegister(virtualRegister);
+                    //取偏移标签基址偏移位置为0的值
+                    storeAddressRegister=new VirtualRegister(function.getVirRegister(), 0, virtualRegister,0,this);
                 } else {
-                    baseAddress = getGlobalVariable.getVirtualRegister();
-                    storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, baseAddress, 0, null);
+                    //取偏移标签基址偏移位置为0的值
+                    storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, getGlobalVariable.getVirtualRegister(), 0, this);
                 }
             }
             //否则可能是alloc分配的地址空间的基址
             case AllocaInst allocaInst -> {
                 VirtualRegister allocAddress = address.getVirtualRegister();
                 //获取alloc分配空间的基址，偏移量为0，新建是为了防止修改原来alloc分配的地址的基址，然后再根据索引来更新偏移
-                storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, allocAddress.getPhysicRegister(), allocAddress.getStackPosition(), null);
+                storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, allocAddress.getPhysicRegister(), allocAddress.getStackPosition(), this);
                 //由于局部数组分配不会在代码中显示分配数组的大小，所以应该在第一条使用他的偏移的位置来调整偏移
                 if (allocAddress.needAdjustAddress) {
                     storeAddressRegister.needAdjustAddress = true;
@@ -164,30 +164,24 @@ public class GetElementPtrInst extends Instruction{
                     storeAddressRegister.allocSize = allocAddress.allocSize;
                     allocAddress.needAdjustAddress = false;
                 }
-                baseAddress = allocAddress;
             }
             //或者另外一条gep指令的结果
             case GetElementPtrInst getElementPtrInst -> {
                 //对于全局标签的基址和局部数据的基址需要采用不同的方式
-                baseAddress = address.getVirtualRegister();
+                VirtualRegister baseAddress = address.getVirtualRegister();
                 //不为空说明是局部数组的基址且其偏移都是常量计算的结果的情况
                 if (baseAddress.getPhysicRegister() != null) {
-                    storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, baseAddress.getPhysicRegister(), baseAddress.getStackPosition(), null);
+                    storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, baseAddress.getPhysicRegister(), baseAddress.stackPosition, this);
                 }
                 //不为空可能基址是数据基址(可能是局部数组、也可能是全局标签基址)加上偏移再利用add指令加上某条指令计算的结果，也可能只是基于全局标签基址的偏移
                 else {
-                    storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, baseAddress, baseAddress.getStackPosition(), null);
+                    storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, baseAddress, baseAddress.stackPosition, this);
                 }
             }
             //参数
             case Argument argument -> {
-                PhysicRegister argAddress = argument.getVirtualRegister().getPhysicRegister();
-                if (argAddress.getId() != Register.s0) {
-                    storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, argAddress, null);
-                } else {
-                    storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, argAddress, 0, null);
-                }
-                baseAddress = storeAddressRegister;
+                VirtualRegister argAddress = argument.getVirtualRegister();
+                storeAddressRegister=new VirtualRegister(function.getVirRegister(),argAddress.getType(),argAddress.getPhysicRegister(),argAddress.getStackPosition(),this);
             }
             case null, default -> throw new IllegalArgumentException("gep指令没有这种基址");
         }
@@ -210,49 +204,48 @@ public class GetElementPtrInst extends Instruction{
                     storeAddressRegister.stackPosition+=index*4;
                 }
             }
-            //否则是ssa值或者一条指令的结果
+            //否则是ssa值或者一条指令的结果2
             else{
                 VirtualRegister offset=indexV.getVirtualRegister();
                 //当是基于寄存器进行偏移计算的时候，需要将已经计算好的地址加载到新的空间中，然后和指令结果运算，后续则一直操作这块空间就好
-                if(!indexHasInstRes&&baseAddress.getPhysicRegister()!=null){
+                if(!indexHasInstRes){
                     //存放地址结果,此时偏移重置，
-                    VirtualRegister res=new VirtualRegister(function.getVirRegister(),null);
-                    //得到fp指向的位置
-                    MachineInstruction step1=new MachineInstruction(block,res,AsmOpcode.add,AsmGenerate.pool.get(Register.zero),baseAddress.getPhysicRegister());
+                    VirtualRegister res=new VirtualRegister(function.getVirRegister(),this);
+                    //更新当前存放gep指令结果的虚拟寄存器
+                    setVirtualRegister(res);
+                    storeAddressRegister.setValue(null);
+                    //得到gep指令的基址所用的物理寄存器的基址，基址其实要么基于局部数组，要么基于标识符，要么基于参数提供的地址
+                    //基于标识符的第一次可以直接获取寄存器，基于局部数组和参数第一次也可以直接获取寄存器
+                    MachineInstruction inst=new MachineInstruction(block,res,AsmOpcode.add,AsmGenerate.pool.get(Register.zero),storeAddressRegister);
                     if(preInstruction!=null){
-                        preInstruction.setNextInstruction(step1);
+                        preInstruction.setNextInstruction(inst);
                     }
                     else{
-                        block.setFirstInstruction(step1);
+                        block.setFirstInstruction(inst);
                     }
-                    MachineInstruction step2;
+                    //加上基址的偏移
                     Imm imm=ImmPool.getImm(storeAddressRegister.stackPosition);
-                    //加上已经计算过的偏移,如果偏移不在12位立即数范围中的时候，需要加载到临时寄存器中
                     if(Tool.immCanUse(Opcode.Add,imm)){
-                        step2=new MachineInstruction(block,res,AsmOpcode.addi,res,imm);
-                        step1.setNextInstruction(step2);
+                        res.setStackPosition(storeAddressRegister.stackPosition);
+                        preInstruction=inst;
                     }
                     else{
                         PhysicRegister t6=AsmGenerate.pool.get(Register.t6);
+                        //将立即数的值加载到临时寄存器
                         MachineInstruction loadImm=new MachineInstruction(block,null,AsmOpcode.li,t6,imm);
-                        step1.setNextInstruction(loadImm);
-                        step2=new MachineInstruction(block,res,AsmOpcode.add,res,t6);
+                        inst.setNextInstruction(loadImm);
+                        //然后再用加法将偏移和基址的地址相加
+                        MachineInstruction step2=new MachineInstruction(block,res,AsmOpcode.add,res,t6);
+                        loadImm.setNextInstruction(step2);
+                        preInstruction=step2;
                     }
-                    //加上新的索引值，也就是某条指令的计算结果
-                    MachineInstruction step3=new MachineInstruction(block,res,AsmOpcode.add,res,offset);
-                    step2.setNextInstruction(step3);
-                    storeAddressRegister=res;
                     indexHasInstRes=true;
+                    storeAddressRegister=res;
                 }
-                //否则直接在当前指令之前加入计算偏移的指令就好
-                else{
-                    //增加偏移
-                    MachineInstruction addOffset=new MachineInstruction(block,storeAddressRegister,AsmOpcode.add,storeAddressRegister,offset);
-                    if(preInstruction!=null)
-                        preInstruction.insertPreInstruction(addOffset);
-                    else
-                        block.setFirstInstruction(addOffset);
-                }
+                //增加偏移
+                MachineInstruction addOffset=new MachineInstruction(block,storeAddressRegister,AsmOpcode.add,storeAddressRegister,offset);
+                preInstruction.insertPreInstruction(addOffset);
+                preInstruction=addOffset;
             }
             if(indexType instanceof ArrayType arrayType){
                 indexType=arrayType.getContainedType();

@@ -10,6 +10,7 @@ import ir.value.function.Function;
 import ir.value.instruction.Instruction;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -37,29 +38,33 @@ public class AsmGenerate {
     //进入新函数的时候把函数信息重置
     public void init(){
         ssaMap.clear();
+        Distribute.distribute.clear();
+        distribute.protectedRegisters.clear();
+        distribute.smallestScoreFValue=null;
+        distribute.smallestScoreIValue=null;
+        distribute.freeFRegister.clear();
+        distribute.freeIRegister.clear();
     }
 
     //初始化参数
     public void initFuncArg(Function function,MachineFunction func){
-        Distribute.distribute.clear();
-        ArrayDeque<Argument> iArgs=function.getiArgRegister();
-        ArrayDeque<Argument> fArgs=function.getfArgRegister();
-        if(iArgs!=null){
-            int id=Register.a0;
-            while (!iArgs.isEmpty()){
-                Argument argument=iArgs.removeFirst();
-                VirtualRegister register=new VirtualRegister(func.getVirRegister(),0,AsmGenerate.pool.get(id++),argument);
-                argument.setVirtualRegister(register);
-                Distribute.distribute.put(id-1,register);
-            }
-        }
-        if(fArgs!=null){
-            int id=Register.fa0;
-            while (!fArgs.isEmpty()){
-                Argument argument=fArgs.removeFirst();
-                VirtualRegister register=new VirtualRegister(func.getVirRegister(),1,AsmGenerate.pool.get(id++),argument);
-                argument.setVirtualRegister(register);
-                Distribute.distribute.put(id-1,register);
+        ArrayList<Argument> args=function.getArgs();
+        PhysicRegister fp=AsmGenerate.pool.get(Register.s0);
+        if(args!=null){
+            for(Argument arg:args){
+                //有寄存器id的时候说明是放在参数寄存器当中的
+                VirtualRegister virtualRegister;
+                if(arg.getRegisterId()!=-1){
+                    virtualRegister=new VirtualRegister(func.getVirRegister(),Tool.getRegisterType(arg.type),AsmGenerate.pool.get(arg.getRegisterId()),arg );
+                    Distribute.distribute.put(arg.getRegisterId(),virtualRegister);
+                }
+                else{
+                    //因为fp前一块8字节的空间存了ra，所以需要+8
+                    virtualRegister=new VirtualRegister(func.getVirRegister(),Tool.getRegisterType(arg.type),fp,arg.getStackOffsetOrderIndex()*8+8,arg);
+                }
+                //设置标签以确保第二部和第三步的时候不哟啊调整她的偏移，因为fp前一块属于当前函数的栈帧只存了一个返回地址ra，其余更高的地址都是调用者的栈帧空间的
+                virtualRegister.isArg=true;
+                arg.setVirtualRegister(virtualRegister);
             }
         }
     }
@@ -141,7 +146,7 @@ public class AsmGenerate {
         //当是第二条结果是sp的指令的时候，这个时候应该用加法，因为是恢复sp
         int adjustSp=0;
         MachineBasicBlock block=function.entry;
-        //所有标志了需要在第三阶段改变的以fp为基址的偏移都要减去当前保存保护寄存器所使用的栈空间和保存旧栈帧的栈空间,还有当偏移值多大的时候需要寄存器
+        //所有标志了需要在第三阶段改变的以fp为基址的偏移都要减去当前保存保护寄存器所使用的栈空间和保存旧栈帧的栈空间
         int fpShouldAdd=-8*function.protectedRegisters.size()-8;
         //所有基于sp进行操作的指令偏移都需要加上栈帧大小，因为调用者sp-栈帧大小才是被调用函数也就是当前函数的sp指向的位置，sp指向的是栈帧空间最低地址，因此实际上应当计算正偏移，之前是只记录了栈帧大小应当减去的数字
         int spShouldAdd=function.stackSize;
@@ -194,12 +199,12 @@ public class AsmGenerate {
                     continue;
                 }
                 if(instruction.operand1!=null){
-                    if(instruction.operand1.operand instanceof VirtualRegister virtualRegister&&Tool.useSpaceIsStackSpace(virtualRegister)){
+                    if(instruction.operand1.operand instanceof VirtualRegister virtualRegister&&Tool.useSpaceIsStackSpace(virtualRegister)&&!virtualRegister.isArg){
                         updateOffsetFp(function,block,instruction,virtualRegister,fpShouldAdd, Distribute.ValueNeedSpace.operand1);
                     }
                 }
                 if(instruction.operand2!=null){
-                    if(instruction.operand2.operand instanceof VirtualRegister virtualRegister){
+                    if(instruction.operand2.operand instanceof VirtualRegister virtualRegister&&!virtualRegister.isArg){
                         if(virtualRegister.getPhysicRegister()==sp){
                             updateOffsetSp(block,instruction,t6,virtualRegister,spShouldAdd);
                         }
@@ -276,8 +281,10 @@ public class AsmGenerate {
                 MachineInstruction storeTmpRegisterV=new MachineInstruction(block,null,AsmOpcode.sd,tmp,storeStackSpace);
                 instruction.insertPreInstruction(storeTmpRegisterV);
             }
+            //将偏移的立即数放到寄存器当中
             MachineInstruction getAddress=new MachineInstruction(block,null,AsmOpcode.li,tmp,imm);
             instruction.insertPreInstruction(getAddress);
+            //加上fp指针的地址
             getAddress=new MachineInstruction(block,tmp,AsmOpcode.add,tmp,pool.get(Register.s0));
             instruction.insertPreInstruction(getAddress);
             instruction.changeData(tmp,use,position);

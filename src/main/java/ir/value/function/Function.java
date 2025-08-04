@@ -51,11 +51,6 @@ public class Function extends GlobalValue {
     Label label;
     private int iRegisterNum=0;
     private int fRegisterNum=0;
-    //整型参数
-    ArrayDeque<Argument> iArgRegister;
-    //浮点参数
-    ArrayDeque<Argument> fArgRegister;
-
     public Function(FunctionType functionType, Module parent, int linkage, String name, boolean isLibFunction,boolean useGlobalIdent,boolean isLeaf) {
         super(functionType, ValueType.FunctionVal,0, Linkage.ExternalLinkage,name);
         this.parent=parent;
@@ -79,7 +74,9 @@ public class Function extends GlobalValue {
         if(numArgs>0){
             arguments=new ArrayList<>();
             Function function=this;
+            //将需要分配栈空间存储的参数加入到argUseStack
             ArrayDeque<Argument> argUseStack=new ArrayDeque<>();
+            //不同的函数由于参数的命名方式不同，一昵称分两个方法遍历
             if(!isLibFunction){
                 FunctionTb funcTb = symbolTable.getFunction(function.getName());
                 ArrayList<Ident> parameters=funcTb.getParams();
@@ -88,7 +85,6 @@ public class Function extends GlobalValue {
                     String name=ident.getName();
                     arguments.add(getName(name));
                     Argument argument=new Argument(type,arguments.getLast(),function,index);
-                    argument.setArg(true);
                     if(args==null){
                         args=new ArrayList<>();
                     }
@@ -106,7 +102,6 @@ public class Function extends GlobalValue {
                         args=new ArrayList<>();
                     }
                     args.add(arg);
-                    arg.setArg(true);
                     block.addSSA(name,arg);
                     return false;
                 }));
@@ -119,10 +114,6 @@ public class Function extends GlobalValue {
                     }
                     else {
                         arg.setRegisterId(Register.a0+iRegisterNum);
-                        if(iArgRegister==null){
-                            iArgRegister=new ArrayDeque<>();
-                        }
-                        iArgRegister.push(arg);
                         iRegisterNum++;
                     }
                 }
@@ -132,27 +123,15 @@ public class Function extends GlobalValue {
                     }
                     else{
                         arg.setRegisterId(Register.fa0+fRegisterNum);
-                        if(fArgRegister==null){
-                            fArgRegister=new ArrayDeque<>();
-                        }
-                        fArgRegister.push(arg);
                         fRegisterNum++;
                     }
                 }
             }
             while(!argUseStack.isEmpty()){
                 Argument arg=argUseStack.pop();
-                arg.setIndex(useStackSpaceIndex++);
+                arg.setStackOffsetOrderIndex(useStackSpaceIndex++);
             }
         }
-    }
-
-    public ArrayDeque<Argument> getfArgRegister() {
-        return fArgRegister;
-    }
-
-    public ArrayDeque<Argument> getiArgRegister() {
-        return iArgRegister;
     }
 
     public int getIRegisterNum() {
@@ -161,6 +140,10 @@ public class Function extends GlobalValue {
 
     public int getFRegisterNum() {
         return fRegisterNum;
+    }
+
+    public ArrayList<Argument> getArgs() {
+        return args;
     }
 
     public boolean isEntry(BasicBlock block){

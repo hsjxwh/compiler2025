@@ -54,7 +54,7 @@ public class StoreInst extends Instruction {
         }
         //如果不是全局标识符那么一定会是gep指令
         //不是全局标签就会是gep指令
-        MachineInstruction load=null;
+        MachineInstruction store=null;
         //全局标识符需要先加载地址到寄存器当中
         if(addr instanceof GlobalVariable globalVariable){
             if(globalVariable.getVirtualRegister()==null){
@@ -66,22 +66,23 @@ public class StoreInst extends Instruction {
                 MachineInstruction getLabelAddress=new MachineInstruction(block,null, AsmOpcode.la,storeAddress,label);
                 globalVariable.setVirtualRegister(storeAddress);
                 //将数据存储到寄存器storeAddress的存储的地址的偏移量为0的位置
-                load=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,operand,new VirtualRegister(function.getVirRegister(),0,storeAddress,0,addr));
-                Tool.updateInstructionRel(block,preInstruction,getLabelAddress,load);
+                store=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,operand,new VirtualRegister(function.getVirRegister(),0,storeAddress,0,addr));
+                Tool.updateInstructionRel(block,preInstruction,getLabelAddress,store);
+                return store;
             }
             else{
-                load=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,operand,new VirtualRegister(function.getVirRegister(),0,globalVariable.getVirtualRegister(),0,addr));
+                store=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,operand,globalVariable.getVirtualRegister());
             }
         }
         else{
-            load=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,operand,addr.getVirtualRegister());
-            if(preInstruction!=null){
-                preInstruction.setNextInstruction(load);
-            }
-            else if(block.getFirstInstruction()==null)
-                block.setFirstInstruction(load);
+            store=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,operand,addr.getVirtualRegister());
         }
-        return load;
+        if(preInstruction!=null){
+            preInstruction.setNextInstruction(store);
+        }
+        else if(block.getFirstInstruction()==null)
+            block.setFirstInstruction(store);
+        return store;
     }
 
     @Override

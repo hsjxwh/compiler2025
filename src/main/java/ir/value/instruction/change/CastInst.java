@@ -150,10 +150,15 @@ public class CastInst extends UnaryInstruction {
         Operand operand=Tool.getOperand(function,value);
         //操作数是立即数的话需要放到寄存器里面,后续分配到的寄存器可能是栈空间，此时也需要将栈空间的内容加载到寄存器当中，但这些都在生成汇编文件的第二部分配寄存器的时候操作
         if(operand instanceof Imm imm){
-            storeOperand=new VirtualRegister(function.getVirRegister(),sourceType,value);
-            loadOperand=Tool.loadImmToRegister(function,block,imm,storeOperand,preInstruction,true);
+            if(imm.getConstant()!=null&&imm.getConstant().getVirtualRegister()!=null){
+                storeOperand=imm.getConstant().getVirtualRegister();
+            }
+            else{
+                storeOperand=new VirtualRegister(function.getVirRegister(),sourceType,value);
+                loadOperand=Tool.loadImmToRegister(function,block,imm,storeOperand,preInstruction,true);
+                preInstruction=loadOperand;
+            }
             operand=storeOperand;
-            preInstruction=loadOperand;
         }
         //创建类型转换指令
         instruction=new MachineInstruction(block,res, sourceType==0?AsmOpcode.fcvt_s_w:AsmOpcode.fcvt_w_s,operand);

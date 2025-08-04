@@ -50,19 +50,20 @@ public class LoadInst extends UnaryInstruction {
             Label label=Tool.getGlobalVLabel(globalVariable);
             //存放标签的地址的寄存器
             VirtualRegister storeAddress;
+            //根据是否有全局标识符来决定是否生成从标签中获取地址
             if(globalVariable.getVirtualRegister()==null){
-                storeAddress=new VirtualRegister(function.getVirRegister(),0,null);
+                storeAddress=new VirtualRegister(function.getVirRegister(),0,globalVariable);
                 //获取标签地址，存在寄存器storeAddress
                 MachineInstruction getLabelAddress=new MachineInstruction(block,null,AsmOpcode.la,storeAddress,label);
                 globalVariable.setVirtualRegister(storeAddress);
                 //从storeAddress地址偏移为0的地方中获取值存储到store中
-                load=new MachineInstruction(block,null,registerType==0?AsmOpcode.lw:AsmOpcode.flw,store,new VirtualRegister(function.getVirRegister(),0,storeAddress,0,value));
+                load=new MachineInstruction(block,null,registerType==0?AsmOpcode.lw:AsmOpcode.flw,store,new VirtualRegister(function.getVirRegister(),0,storeAddress,0,this));
                 //更新指令流的关系
                 Tool.updateInstructionRel(block,preInstruction,getLabelAddress,load);
             }
             else{
-                storeAddress=new VirtualRegister(function.getVirRegister(),0,globalVariable.getVirtualRegister(),0,null);
-                load=new MachineInstruction(block,null,registerType==0?AsmOpcode.lw:AsmOpcode.flw,new VirtualRegister(function.getVirRegister(),0,storeAddress,0,value));
+                storeAddress=globalVariable.getVirtualRegister();
+                load=new MachineInstruction(block,null,registerType==0?AsmOpcode.lw:AsmOpcode.flw,new VirtualRegister(function.getVirRegister(),0,storeAddress,0,this));
                 if(preInstruction==null){
                     block.setFirstInstruction(load);
                 }
@@ -74,7 +75,7 @@ public class LoadInst extends UnaryInstruction {
             //gep指令一定会在load指令之前被分析，因此直接获取它的虚拟寄存器即可
             VirtualRegister virtualRegister=value.getVirtualRegister();
             //创建加载指令，从virtualRegister存的地址偏移量为0的位置取出数据存放到store当中
-            load=new MachineInstruction(block,null,registerType==0?AsmOpcode.lw:AsmOpcode.flw,store,new VirtualRegister(function.getVirRegister(),0,virtualRegister,0,value));
+            load=new MachineInstruction(block,null,registerType==0?AsmOpcode.lw:AsmOpcode.flw,store,virtualRegister);
             if(preInstruction!=null){
                 preInstruction.setNextInstruction(load);
             }

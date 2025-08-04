@@ -13,6 +13,8 @@ public final class Argument extends Value {
     int funcArgIndex;
     //如果调用者调用函数的时候将此参数放在寄存器中，那么registerId不为-1
     int registerId=-1;
+    //当前函数基于更新后的fp（指向存储旧fp的地址）的偏移，会是正数，因为是调用者传递过来的
+    int stackOffsetOrderIndex=-1;
     int size=0;
     public Argument(LLVMType type, String name, Function function,int index) {
         super(type, ValueType.ArgumentVal);
@@ -27,6 +29,14 @@ public final class Argument extends Value {
 
     public int getRegisterId() {
         return registerId;
+    }
+
+    public int getStackOffsetOrderIndex() {
+        return stackOffsetOrderIndex;
+    }
+
+    public void setStackOffsetOrderIndex(int stackOffsetOrderIndex) {
+        this.stackOffsetOrderIndex = stackOffsetOrderIndex;
     }
 
     @Override

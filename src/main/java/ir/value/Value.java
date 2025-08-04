@@ -38,8 +38,6 @@ public class Value {
     public String name;
     //分配的虚拟寄存器
     VirtualRegister virtualRegister;
-    //当前值是否是参数
-    boolean isArg=false;
     //当当前值是参数且被数据存放在栈空间的时候，index不为-1.且index表示当前参数是相对于当前函数fp上上正偏移后的第i个八字节空间
     int index=-1;
     int dataSize;
@@ -263,14 +261,6 @@ public class Value {
 
     public int getDataSize(){
         return dataSize;
-    }
-
-    public boolean isArg() {
-        return isArg;
-    }
-
-    public void setArg(boolean arg) {
-        isArg = arg;
     }
 
     public int getIndex() {

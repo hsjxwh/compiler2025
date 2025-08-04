@@ -21,17 +21,16 @@ public class Distribute {
     //分配栈空间统一采用fp为基地址
     PhysicRegister fp=AsmGenerate.pool.get(Register.s0);
     //自由的整数寄存器
-    HashSet<Integer> freeIRegister;
+    HashSet<Integer> freeIRegister=new HashSet<>();
     //自由的浮点寄存器
-    HashSet<Integer> freeFRegister;
+    HashSet<Integer> freeFRegister=new HashSet<>();
     MachineFunction function;
     //当前指令是否已经有操作数是否使用了专们用来操作栈空间数据的真实寄存器t6、ft1、ft11
     boolean useTmp =false;
     //遍历到当前位置的时候的栈顶位置的偏移的绝对值，也就是当前使用的所有栈空间的最低地址的基于fp的偏移的绝对值
     private int stackTop =0;
+    //初始化空闲寄存器
     public void init(MachineFunction function){
-        freeIRegister=new HashSet<>();
-        freeFRegister=new HashSet<>();
         for(int i=0;i<Register.t6;i++){
             if(Register.canUse(i,function))
                 freeIRegister.add(i);
@@ -109,10 +108,10 @@ public class Distribute {
                         storeV=new MachineInstruction(block,null,AsmOpcode.ld,physicRegisterUser,storeValueBeRobbed);
                 }
                 else{
-                    storeV=new MachineInstruction(block,null,AsmOpcode.fld,physicRegisterUser,storeValueBeRobbed);
+                    storeV=new MachineInstruction(block,null,AsmOpcode.flw,physicRegisterUser,storeValueBeRobbed);
                 }
                 instruction.insertPreInstruction(storeV);
-                distribute.put(usePhysicRegisterId,(VirtualRegister) instruction.operand2.operand);
+                distribute.put(usePhysicRegisterId,virtualRegister);
             }
         }
         if(instruction.isPhiFirst()){
@@ -161,7 +160,7 @@ public class Distribute {
             //已经分配需要检查是否更新了,此时需要替代并更行指令链的操作数还有原虚拟寄存器和新虚拟寄存器的使用者链,
             // 还需要检查当前虚拟寄存器是不是alloc的分配的栈空间的基址，是的话在第一次遇到需要调正他的偏移，
             //也需要检查当前虚拟寄存器是不是参数且分配在栈空间中，因为生成的时候是根据调用者的sp和fp生成的，而我们进入被调用者的时候，fp和sp都已经更新了，因此我们需要调整偏移
-            else if(instruction.operand1.operand instanceof VirtualRegister virtualRegister){
+            else if(instruction.operand1.operand instanceof VirtualRegister virtualRegister&&!virtualRegister.isArg){
                 //首先查看操作数的虚拟寄存器有没有修改（可能被抢夺了）
                 virtualRegister=Tool.checkUpdateVirtualRegister(instruction,virtualRegister, ValueNeedSpace.operand1);
                 //然后检查是否是栈空间，然后在当前指令前插入从栈空间取数据到寄存器的指令
@@ -181,7 +180,7 @@ public class Distribute {
                 VirtualRegister register=(VirtualRegister) instruction.operand2.operand;
                 getStackMemoryOrRegister(block,instruction,register,ValueNeedSpace.operand2);
             }
-            else if(instruction.operand2.operand instanceof VirtualRegister virtualRegister){
+            else if(instruction.operand2.operand instanceof VirtualRegister virtualRegister&&!virtualRegister.isArg){
                 virtualRegister=Tool.checkUpdateVirtualRegister(instruction,virtualRegister, ValueNeedSpace.operand2);
                 if(asm.Tool.useSpaceIsStackSpace(virtualRegister)&&AsmOpcode.ifOperand2NeedStoreToRegister(instruction.opcode)){
                     useRegisterAtAsm(block,instruction,virtualRegister,ValueNeedSpace.operand2, virtualRegister.type,Tool.getDataSize(virtualRegister),false);

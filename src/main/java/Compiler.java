@@ -1,9 +1,7 @@
 
 import generate.CompilerLexer;
 import generate.CompilerParser;
-import ir.GlobalStore;
-import ir.IRBuilder;
-import ir.LLVMContext;
+import ir.*;
 import ir.Module;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
@@ -68,6 +66,7 @@ public class Compiler {
             commonTokenStream=null;
             parser=null;
             tree=null;
+            SimplifyPhi.simplify(module);
             RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
             riscVAssemblyCode.asmGenerate(optimize);
         } catch (IOException e) {

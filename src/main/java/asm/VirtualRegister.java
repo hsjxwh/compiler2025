@@ -39,6 +39,7 @@ public class VirtualRegister extends Operand {
     // 此时指令需要插入保存源数据到栈空间的指令和存储值到寄存器的指令
     //那么此时需要对于value对象中的寄存器对象，如果不是同一个就需要更新
     //(2)当alloc指令确定偏移量的时候需要修改所有以他为基址的gep指令和数组参数的地址
+    //当前指虚拟寄存器存储的值
     Value value=null;
     public VirtualRegister(int id,int type,Value value){
         this.id=id;
@@ -90,6 +91,14 @@ public class VirtualRegister extends Operand {
     public static void init(){
         //因为帧指针指向保存的旧帧指针，因此一开始旧使用了8个字节
         useSpace=-8;
+    }
+
+    public Value getValue() {
+        return value;
+    }
+
+    public void setValue(Value value) {
+        this.value = value;
     }
 
     public PhysicRegister getPhysicRegister() {

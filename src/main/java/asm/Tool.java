@@ -71,44 +71,64 @@ public class Tool {
         MachineInstruction storeArg;
         //存放标签地址的寄存器
         VirtualRegister storeLabelAddress;
+        //有存放过标签地址就取，没有的话创建指令取
         if(globalVariable.getVirtualRegister()==null){
             storeLabelAddress=new VirtualRegister(function.getVirRegister(),0,globalVariable);
             globalVariable.setVirtualRegister(storeLabelAddress);
             storeLabelAddressToRegister=new MachineInstruction(block,null,AsmOpcode.la,storeLabelAddress,label);
+            //更新指令
             if(preInstruction!=null){
                 preInstruction.setNextInstruction(storeLabelAddressToRegister);
             }
             else
                 block.setFirstInstruction(storeLabelAddressToRegister);
             preInstruction=storeLabelAddressToRegister;
-            storeLabelAddress=new VirtualRegister(function.getVirRegister(),0,storeLabelAddress,0,null);
         }
         else{
-            storeLabelAddress=new VirtualRegister(function.getVirRegister(),0,globalVariable.getVirtualRegister(),0,null);
+            storeLabelAddress=globalVariable.getVirtualRegister();
         }
+        //如果目标空间不是栈空间的话，就可以直接将storeLabelAddress的值放到目标寄存器,但是再这之前需要保存就目标寄存器的值，如果不在使用的话第二阶段会移除指令
         if(register.physicRegister.id!=Register.s0){
             storeArg=new MachineInstruction(block,null,type==0?AsmOpcode.lw:AsmOpcode.flw,register,storeLabelAddress);
+            storeArg.isSavingARegister=true;
         }
+        //否则需要先用寄存器取值，再存放到栈空间
         else{
             PhysicRegister t6=AsmGenerate.pool.get(Register.t6);
-            //获取值
+            //获取值放到临时寄存器t6
             MachineInstruction getV=new MachineInstruction(block,null,type==0?AsmOpcode.lw:AsmOpcode.flw,t6,storeLabelAddress);
+            //更新指令流
             if(preInstruction!=null){
                 preInstruction.setNextInstruction(getV);
             }
             else
                 block.setFirstInstruction(getV);
+            //然后将值放到目标空间
             storeArg=new MachineInstruction(block,null,type==0?AsmOpcode.sw:AsmOpcode.fsw,t6,register);
+            storeArg.argUsingStack=true;
             getV.setNextInstruction(storeArg);
             preInstruction=getV;
         }
         if(preInstruction!=null){
-            preInstruction.setNextInstruction(storeLabelAddressToRegister);
+            preInstruction.setNextInstruction(storeArg);
         }
         else
-            block.setFirstInstruction(storeLabelAddressToRegister);
+            block.setFirstInstruction(storeArg);
         return storeArg;
     }
+
+    //得到gep指令基址的物理寄存器id
+    public int getPhysicRegisterId(VirtualRegister register){
+        if(register.physicRegister!=null){
+            return register.physicRegister.id;
+        }
+        else if(register.getRegister()!=null){
+            return getPhysicRegisterId(register.getRegister());
+        }
+        else
+            throw new IllegalArgumentException("gep的基址应该基于fp或者某个物理寄存器");
+    }
+
 
     //从全局标识符加地址
     public static MachineInstruction loadGlobalAddress(MachineBasicBlock block,GlobalVariable globalVariable,VirtualRegister register,MachineInstruction preInstruction){
@@ -118,7 +138,6 @@ public class Tool {
             Label label=Tool.getGlobalVLabel(globalVariable);
             //获取标签地址，存放在register
             storeLabelAddressToRegister=new MachineInstruction(block,null,AsmOpcode.la,register,label);
-            register.value=globalVariable;
             globalVariable.setVirtualRegister(register);
         }
         else{
@@ -139,24 +158,13 @@ public class Tool {
         if(value instanceof Constant constant){
             operand=ImmPool.getImm(constant);
         }
-        //参数在栈帧空间中
-        else if(value instanceof Argument argument&&argument.getIndex()!=-1){
-            VirtualRegister virtualRegister=value.getVirtualRegister();
-            if(virtualRegister==null){
-                virtualRegister=new VirtualRegister(function.getVirRegister(),getRegisterType(value.getType()),AsmGenerate.pool.get(Register.s0),argument.getIndex()*8,argument);
-                value.setVirtualRegister(virtualRegister);
-                //由于在获取偏移的时候是这个栈空间是存在调用者的栈帧空间中的，因此在第三步并不需要调整偏移
-                virtualRegister.isArg=true;
-            }
-            return virtualRegister;
-        }
         else{
             //后续分配寄存器的时候需要根据是寄存器还是分配到栈空间选择插入将栈空间中的数据加载到实际寄存器的指令，因为计算要么用的是立即数，要么用的是寄存器，栈空间只起到存储的作用
             operand= value.getVirtualRegister();
-//            if(operand==null){
-//                throw new IllegalArgumentException("当前编译器中操作数只能是立即数或者某条指令的结果的结果，如果为null说明有指令的asmGenerate方法没写好");
-//            }
-            operand=new VirtualRegister(function.getVirRegister(),getRegisterType(value.getType()),null);
+            if(operand==null){
+                throw new IllegalArgumentException("当前编译器中操作数只能是立即数或者某条指令的结果的结果，如果为null说明有指令的asmGenerate方法没写好");
+            }
+//            operand=new VirtualRegister(function.getVirRegister(),getRegisterType(value.getType()),null);
         }
         return operand;
     }
@@ -210,7 +218,7 @@ public class Tool {
         //是全局标识符的时候一定是单值全局标识符,如果参数使用的是栈空间，需要再第一条指令调整偏移量
         if(value instanceof GlobalVariable globalVariable){
             int type=globalVariable.getValueType() instanceof IntegerType?0:1;
-            register=new VirtualRegister(function.getVirRegister(),type,null,null);
+            register=new VirtualRegister(function.getVirRegister(),type,null,value);
             if(type==0){
                 getArgIVirtualRegister(register,value);
             }
@@ -221,7 +229,7 @@ public class Tool {
         }
         //gep指令的时候代表索取的是一个数组的地址,gep指令一定先于使用的使用的时候解析，因此直接获取虚拟寄存器即可,如果是数组的具体值会是一个load指令获取gep指令指向的值
         else if(value instanceof GetElementPtrInst){
-            register=new VirtualRegister(function.getVirRegister(),0,null,null);
+            register=new VirtualRegister(function.getVirRegister(),0,null,value);
             getArgIVirtualRegister(register,value);
             //获取地址
             //地址可能存在一块栈空间，也右可能存在寄存器里面，默认存在寄存器里面，第二阶段分配了寄存器的时候，会自动根据是否是栈空间来插入读取指令并将操作数替换成寄存器
@@ -241,13 +249,13 @@ public class Tool {
             //参数是整型值
             if(getRegisterType(value.getType())==0) {
                 registerType=0;
-                register=new VirtualRegister(function.getVirRegister(),registerType,null,null);
+                register=new VirtualRegister(function.getVirRegister(),registerType,null,value);
                 getArgIVirtualRegister(register,value);
             }
             //参数是浮点值
             else {
                 registerType=1;
-                register=new VirtualRegister(function.getVirRegister(),registerType,null,null);
+                register=new VirtualRegister(function.getVirRegister(),registerType,null,value);
                 getArgFVirtualRegister(register,value);
             }
             //参数可能是一个立即数实参，也可能是一条指令的结果,默认它放在寄存器中，第二阶段会检查并根据需要插入指令
@@ -387,6 +395,11 @@ public class Tool {
         }
         else{
             loadImm=new MachineInstruction(block,null,AsmOpcode.li,register,imm);
+        }
+        if(!register.useTmpRegister){
+            if(imm.constant!=null){
+                imm.constant.setVirtualRegister(register);
+            }
         }
         if(preInstruction!=null){
             preInstruction.setNextInstruction(loadImm);
@@ -531,19 +544,31 @@ public class Tool {
             }
         }
         else{
-            //创建存放立即数的虚拟寄存器
-            VirtualRegister storeImm=new VirtualRegister(function.getVirRegister(),0,imm.getConstant());
-            //将立即数存到虚拟寄存器，并更新指令流
-            MachineInstruction loadImm=loadImmToRegister(function,block,imm,storeImm,preInstruction,true);
-            if(preInstruction!=null){
-                preInstruction.setNextInstruction(loadImm);
+            //存放立即数的虚拟寄存器
+            VirtualRegister storeImm;
+            if(imm.constant!=null&&imm.constant.getVirtualRegister()!=null){
+                storeImm=imm.constant.getVirtualRegister();
             }
             else{
-                block.setFirstInstruction(loadImm);
+                storeImm=new VirtualRegister(function.getVirRegister(),0,imm.getConstant());
+                //将立即数存到虚拟寄存器，并更新指令流
+                MachineInstruction loadImm=loadImmToRegister(function,block,imm,storeImm,preInstruction,true);
+                if(preInstruction!=null){
+                    preInstruction.setNextInstruction(loadImm);
+                }
+                else{
+                    block.setFirstInstruction(loadImm);
+                }
+                preInstruction=loadImm;
             }
             //创建指令，什么位置是立即数，那么对应操作数的位置填写存放立即数的虚拟寄存器storeImm
             instruction=getIBinaryInstructionForAllRegister(block,res,immPosition==0?storeImm:operand1,immPosition==1?storeImm:operand2,opcode);
-            loadImm.setNextInstruction(instruction);
+            if(preInstruction!=null){
+                preInstruction.setNextInstruction(instruction);
+            }
+            else{
+                block.setFirstInstruction(instruction);
+            }
         }
         return instruction;
     }
@@ -585,14 +610,24 @@ public class Tool {
         VirtualRegister storeImmPosition1=null;
         MachineInstruction storeImmPosition1ToRegister;
         if(operand1 instanceof Imm imm){
-            storeImmPosition0=new VirtualRegister(function.getVirRegister(),1,imm.getConstant());
-            storeImmPosition0ToRegister=loadImmToRegister(function,block,imm,storeImmPosition0,preInstruction,true);
-            preInstruction=storeImmPosition0ToRegister;
+            if(imm.constant!=null&&imm.constant.getVirtualRegister()!=null){
+                storeImmPosition0=imm.constant.getVirtualRegister();
+            }
+            else{
+                storeImmPosition0=new VirtualRegister(function.getVirRegister(),1,imm.getConstant());
+                storeImmPosition0ToRegister=loadImmToRegister(function,block,imm,storeImmPosition0,preInstruction,true);
+                preInstruction=storeImmPosition0ToRegister;
+            }
         }
         if(operand2 instanceof Imm imm){
-            storeImmPosition1=new VirtualRegister(function.getVirRegister(),1,imm.getConstant());
-            storeImmPosition1ToRegister=loadImmToRegister(function,block,imm,storeImmPosition1,preInstruction,true);
-            preInstruction=storeImmPosition1ToRegister;
+            if(imm.constant!=null&&imm.constant.getVirtualRegister()!=null){
+                storeImmPosition1=imm.constant.getVirtualRegister();
+            }
+            else{
+                storeImmPosition1=new VirtualRegister(function.getVirRegister(),1,imm.getConstant());
+                storeImmPosition1ToRegister=loadImmToRegister(function,block,imm,storeImmPosition1,preInstruction,true);
+                preInstruction=storeImmPosition1ToRegister;
+            }
         }
         MachineInstruction instruction;
         if(storeImmPosition0!=null){

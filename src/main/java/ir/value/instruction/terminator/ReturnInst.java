@@ -61,13 +61,19 @@ public class ReturnInst extends Instruction {
         VirtualRegister virtualRegister;
         if(value instanceof Constant constant){
             if(value instanceof ConstantInt){
-                virtualRegister=new VirtualRegister(function.getVirRegister(),0,AsmGenerate.pool.get(Register.a0),value);
+                virtualRegister=new VirtualRegister(function.getVirRegister(),0,AsmGenerate.pool.get(Register.a0),this);
             }
             else{
-                virtualRegister=new VirtualRegister(function.getVirRegister(),1,AsmGenerate.pool.get(Register.fa0),value);
+                virtualRegister=new VirtualRegister(function.getVirRegister(),1,AsmGenerate.pool.get(Register.fa0),this);
             }
             value.setVirtualRegister(virtualRegister);
-            storeReturnV=Tool.loadImmToRegister(function,block,ImmPool.getImm(constant),virtualRegister,preInstruction,true);
+            if(value.getVirtualRegister()!=null){
+                VirtualRegister register=value.getVirtualRegister();
+                storeReturnV=new MachineInstruction(block,null,AsmOpcode.mv,virtualRegister,register);
+            }
+            else{
+                storeReturnV=Tool.loadImmToRegister(function,block,ImmPool.getImm(constant),virtualRegister,preInstruction,true);
+            }
         }
         //是phinode的时候已经提前处理了，我们并不需要特殊处理
         else if(value instanceof Instruction){
@@ -81,25 +87,20 @@ public class ReturnInst extends Instruction {
         }
         else
             throw new IllegalArgumentException("返回值雷总没考虑吧到");
-        if(storeReturnV!=null){
-            if(preInstruction!=null)
-                preInstruction.setNextInstruction(storeReturnV);
-            else if(block.getFirstInstruction()==null)
-                block.setFirstInstruction(storeReturnV);
-            if(block.getEndInstruction()!=null)
-                Tool.makePhiBeforeJump(block,storeReturnV);
-            preInstruction=storeReturnV;
-        }
+        if(preInstruction!=null)
+            preInstruction.setNextInstruction(storeReturnV);
+        else if(block.getFirstInstruction()==null)
+            block.setFirstInstruction(storeReturnV);
+        if(block.getEndInstruction()!=null)
+            Tool.makePhiBeforeJump(block,storeReturnV);
+        preInstruction=storeReturnV;
         //当返回值是一个phiNode节点的时候，返回值存储到a0/fa0指令在分配寄存器的时候处理生成，因为需要根据值在寄存器还是栈空间，还是一个立即数来操作
         PhysicRegister sp=AsmGenerate.pool.get(Register.sp);
         MachineInstruction restoreFp=new MachineInstruction(block,null,AsmOpcode.ld,AsmGenerate.pool.get(Register.s0),new VirtualRegister(function.getVirRegister(),0,sp,-16,null));
         MachineInstruction restoreRa=new MachineInstruction(block,null,AsmOpcode.ld,AsmGenerate.pool.get(Register.ra),new VirtualRegister(function.getVirRegister(),0,sp,-8,null));
         MachineInstruction restoreSp=new MachineInstruction(block,sp,AsmOpcode.addi,sp,null);
         MachineInstruction ret=new MachineInstruction(block,AsmOpcode.ret);
-        if(preInstruction!=null)
-            preInstruction.setNextInstruction(restoreFp);
-        else if(block.getFirstInstruction()==null)
-            block.setFirstInstruction(restoreFp);
+        preInstruction.setNextInstruction(restoreFp);
         restoreFp.setNextInstruction(restoreRa);
         function.setRestoreFp(restoreFp);
         restoreRa.setNextInstruction(restoreSp);

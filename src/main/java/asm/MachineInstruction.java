@@ -30,6 +30,8 @@ public class MachineInstruction extends Operand {
     public boolean isPhiFirst =false;
     //如果当前指令是保存函数调用的返回结果的指令的话标志为真
     public boolean isSaveCall =false;
+    //标记当前指令是否弃用
+    public boolean drop=false;
     public MachineInstruction(MachineBasicBlock parent,Operand res,int opcode,Operand operand1,Operand operand2) {
         this.parent = parent;
         this.opcode = opcode;

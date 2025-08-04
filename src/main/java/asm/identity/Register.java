@@ -183,8 +183,6 @@ public final class Register {
         if(isAIRegister(id)&&id<a0+function.getIRegisterNum()){
             return false;
         }
-        if(isAFPRegister(id)&&id<fa0+function.getFRegisterNum())
-            return false;
-        return true;
+        return !isAFPRegister(id) || id >= fa0 + function.getFRegisterNum();
     }
 }
