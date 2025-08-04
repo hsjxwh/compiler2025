@@ -62,17 +62,11 @@ public class Compiler {
             GlobalStore.irBuilder=irBuilder;
             MiddleCodeGenerate middleCodeGenerate=new MiddleCodeGenerate(module,llvmContext,irBuilder,symbolTable,16);
             middleCodeGenerate.visit(tree);
-            lexer=null;
-            commonTokenStream=null;
-            parser=null;
-            tree=null;
             SimplifyPhi.simplify(module);
             RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
             riscVAssemblyCode.asmGenerate(optimize);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        RiscVAssemblyCode riscVAssemblyCode=new RiscVAssemblyCode(module,outPath);
-        riscVAssemblyCode.asmGenerate(optimize);
     }
 }

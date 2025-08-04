@@ -121,7 +121,11 @@ public class BranchInst extends Instruction {
         //无条件分支
         MachineInstruction lastInstruction=null;
         if(numberUseOperate==1){
-            Label label= Tool.getBlockVLabel((BasicBlock) getOperand(0));
+            BasicBlock basicBlock=(BasicBlock) getOperand(0);
+            //下一个要写的块是当前要跳转的块的话，不用写跳转指令
+            if(basicBlock.preBlock.getMachineBasicBlock()==block)
+                return null;
+            Label label= Tool.getBlockVLabel(basicBlock);
             lastInstruction=new MachineInstruction(block,null, AsmOpcode.j,label);
             if(preInstruction!=null){
                 preInstruction.setNextInstruction(lastInstruction);
@@ -137,6 +141,7 @@ public class BranchInst extends Instruction {
             Value cond=getOperand(0);
             Operand operand=Tool.getOperand(function,cond);
             Label trueLabel=Tool.getBlockVLabel((BasicBlock) getOperand(1));
+            BasicBlock basicBlock=(BasicBlock) getOperand(2);
             Label falseLabel=Tool.getBlockVLabel((BasicBlock) getOperand(2));
             MachineInstruction jump1;
             if(cond.getSubClassData()== Compare.FNEQ||cond.getSubClassData()==Compare.EQ){
@@ -152,6 +157,8 @@ public class BranchInst extends Instruction {
                 block.setFirstInstruction(jump1);
             if(block.getEndInstruction()!=null)
                 Tool.makePhiBeforeJump(block,jump1);
+            if(basicBlock.preBlock.getMachineBasicBlock()==block)
+                return jump1;
             lastInstruction=new MachineInstruction(block,null,AsmOpcode.j,falseLabel);
             jump1.setNextInstruction(lastInstruction);
         }

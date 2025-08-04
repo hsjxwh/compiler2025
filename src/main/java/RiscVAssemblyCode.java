@@ -148,6 +148,7 @@ public class RiscVAssemblyCode {
         if(function.isLeaf()&&!function.isUseGlobalVar()&&function.getNumArgs()==0&&(returnV instanceof ConstantInt||returnV instanceof ConstantFloat)){
             printWriter.println("\taddi sp,sp,-16");
             printWriter.println("\tsd ra,8(sp)");
+            printWriter.println("\tsd s0,0(sp)");
             if(returnV instanceof ConstantInt constantInt)
                 printWriter.println("\tli a0,"+constantInt.getValue());
             else
