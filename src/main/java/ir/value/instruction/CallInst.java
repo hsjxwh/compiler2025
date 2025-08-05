@@ -145,13 +145,13 @@ public class CallInst extends Instruction{
             PhysicRegister physicRegister;
             if(returnType==0) {
                 physicRegister=AsmGenerate.pool.get(Register.a0);
-                virtualRegister=new VirtualRegister(function.getVirRegister(),0,physicRegister,this);
+                virtualRegister=new VirtualRegister(function.getVirRegister(),0,physicRegister,null);
                 storeReturnVToRegister = new MachineInstruction(block, null, AsmOpcode.mv, storeResultRegister, virtualRegister);
 
             }
             else {
                 physicRegister=AsmGenerate.pool.get(Register.fa0);
-                virtualRegister=new VirtualRegister(function.getVirRegister(),0,physicRegister,this);
+                virtualRegister=new VirtualRegister(function.getVirRegister(),0,physicRegister,null);
                 storeReturnVToRegister = new MachineInstruction(block, null, AsmOpcode.fmv_s, storeResultRegister, virtualRegister);
             }
             storeReturnVToRegister.isSaveCall =true;

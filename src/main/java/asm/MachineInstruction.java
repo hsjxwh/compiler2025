@@ -22,8 +22,6 @@ public class MachineInstruction extends Operand {
     Use operand1;
     Use operand2;
     int numOperands;
-    //如果是传递函数实参的时候将原来存储在参数寄存器的值保存到栈空间中的指令，因此标记存志的指令，检测寄存器是否在使用，子啊使用则插入保存值的指令
-    public boolean isSavingARegister=false;
     //如果调用函数时某个实参存再栈空间中，那么第一条使用它的指令需要调整偏移，argUsingStack为真的时候是第一条使用它的指令
     public boolean argUsingStack=false;
     //当前为防止phinode节点所用的寄存器的值在过程中被覆盖，因此统一采用栈空间（除了返回值）,然后遇到的第一条移动值到目标栈空间的指令需要调节偏移，其他不用，只要做到在遍历的时候做到第一次遇到的时候改数值就好了

@@ -83,7 +83,6 @@ public class Tool {
         //如果目标空间不是栈空间的话，就可以直接将storeLabelAddress的值放到目标寄存器,但是再这之前需要保存就目标寄存器的值，如果不在使用的话第二阶段会移除指令
         if(register.physicRegister.id!=Register.s0){
             storeArg=new MachineInstruction(block,null,type==0?AsmOpcode.lw:AsmOpcode.flw,register,storeLabelAddress);
-            storeArg.isSavingARegister=true;
         }
         //否则需要先用寄存器取值，再存放到栈空间
         else{
@@ -166,7 +165,6 @@ public class Tool {
     //获取一块栈空间或者一个整数参数寄存器
     public static void getArgIVirtualRegister(VirtualRegister register,Value value){
         register.setType(0);
-        register.value=value;
         if(iRegisterNum<8){
             register.setPhysicRegister(AsmGenerate.pool.get(Register.a0+iRegisterNum++));
         }
@@ -180,7 +178,6 @@ public class Tool {
     //获取一块栈空间或者一个浮点参数寄存器,只存单精度浮点数字，因此用4字空间
     public static void getArgFVirtualRegister(VirtualRegister register,Value value){
         register.setType(1);
-        register.value=value;
         if(fRegisterNum<8){
             register.setPhysicRegister(AsmGenerate.pool.get(Register.fa0+fRegisterNum++));
         }
@@ -200,7 +197,7 @@ public class Tool {
         //是全局标识符的时候一定是单值全局标识符,如果参数使用的是栈空间，需要再第一条指令调整偏移量
         if(value instanceof GlobalVariable globalVariable){
             int type=globalVariable.getValueType() instanceof IntegerType?0:1;
-            register=new VirtualRegister(function.getVirRegister(),type,null,value);
+            register=new VirtualRegister(function.getVirRegister(),type,null,null);
             if(type==0){
                 getArgIVirtualRegister(register,value);
             }
@@ -211,7 +208,7 @@ public class Tool {
         }
         //gep指令的时候代表索取的是一个数组的地址,gep指令一定先于使用的使用的时候解析，因此直接获取虚拟寄存器即可,如果是数组的具体值会是一个load指令获取gep指令指向的值
         else if(value instanceof GetElementPtrInst){
-            register=new VirtualRegister(function.getVirRegister(),0,null,value);
+            register=new VirtualRegister(function.getVirRegister(),0,null,null);
             getArgIVirtualRegister(register,value);
             //获取地址
             //地址可能存在一块栈空间，也右可能存在寄存器里面，默认存在寄存器里面，第二阶段分配了寄存器的时候，会自动根据是否是栈空间来插入读取指令并将操作数替换成寄存器
@@ -222,7 +219,6 @@ public class Tool {
             }
             else{
                 storeArg=new MachineInstruction(block,null,AsmOpcode.mv,register,value.getVirtualRegister());
-                storeArg.isSavingARegister=true;
             }
         }
         //获取值
@@ -231,13 +227,13 @@ public class Tool {
             //参数是整型值
             if(getRegisterType(value.getType())==0) {
                 registerType=0;
-                register=new VirtualRegister(function.getVirRegister(),registerType,null,value);
+                register=new VirtualRegister(function.getVirRegister(),registerType,null,null);
                 getArgIVirtualRegister(register,value);
             }
             //参数是浮点值
             else {
                 registerType=1;
-                register=new VirtualRegister(function.getVirRegister(),registerType,null,value);
+                register=new VirtualRegister(function.getVirRegister(),registerType,null,null);
                 getArgFVirtualRegister(register,value);
             }
             //参数可能是一个立即数实参，也可能是一条指令的结果,默认它放在寄存器中，第二阶段会检查并根据需要插入指令
@@ -251,7 +247,6 @@ public class Tool {
                 }
                 else {
                     storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s_x,register,t6);
-                    storeArg.isSavingARegister=true;
                 }
                 if(preInstruction!=null){
                     preInstruction.setNextInstruction(loadImm);
@@ -268,7 +263,6 @@ public class Tool {
                 }
                 else{
                     storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s,register,value.getVirtualRegister());
-                    storeArg.isSavingARegister=true;
                 }
             }
         }

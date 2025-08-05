@@ -53,10 +53,14 @@ public class Distribute {
             shouldSaveBeforeCall.add(i);
         for(int j=Register.ft8;j<=Register.ft9;j++)
             shouldSaveBeforeCall.add(j);
+        for(int i=Register.a0;i<=Register.a7;i++)
+            shouldSaveBeforeCall.add(i);
+        for(int i=Register.fa0;i<=Register.fa7;i++)
+            shouldSaveBeforeCall.add(i);
     }
 
-    //调用函数前使用，将目前所有在使用的临时寄存器的值保存，t6、ft11、ft10
-    void saveAllTempReg(MachineBasicBlock block, MachineInstruction instruction){
+    //调用函数前使用，将目前所有在使用的临时寄存器的值保存，t6、ft11、ft10,以及所有在使用的参数寄存器的值保存
+    void saveAllTempAndAReg(MachineBasicBlock block, MachineInstruction instruction){
         PhysicRegister fp=AsmGenerate.pool.get(Register.s0);
         for(int id:shouldSaveBeforeCall){
             if(!freeFRegister.contains(id)&&!freeIRegister.contains(id)) {
@@ -95,7 +99,7 @@ public class Distribute {
         }
     }
 
-    void loadAllTempRegOrArgReg(MachineBasicBlock block,MachineInstruction instruction){
+    void loadAllTempRegOrAndReg(MachineBasicBlock block, MachineInstruction instruction){
         for(int id:shouldSaveBeforeCall){
             if(!freeFRegister.contains(id)&&!freeIRegister.contains(id)) {
                 PhysicRegister p=AsmGenerate.pool.get(id);
@@ -181,71 +185,67 @@ public class Distribute {
         function.protectedRegisters=new HashSet<>(protectedRegisters);
     }
 
-    //检查当前使用的参数寄存器的值是否已经使用，已经使用了的话，我们需要保存他的值，并在调用函数指令或者保存调用函数指令之后恢复值
-    public void checkIfShouldSaveARegister(MachineBasicBlock block,MachineInstruction instruction){
-        VirtualRegister virtualRegister=(VirtualRegister)instruction.operand1.operand;
-        int usePhysicRegisterId=virtualRegister.getPhysicRegister().id;
-        if(!freeFRegister.contains(usePhysicRegisterId)&&!freeIRegister.contains(usePhysicRegisterId)) {
-            VirtualRegister physicRegisterUser=distribute.get(usePhysicRegisterId);
-            Value value=physicRegisterUser.value;
-            int size=value.getDataSize();
-            if(size==0)
-                throw new IllegalArgumentException("size不能为0");
-            if(stackTop%size!=0){
-                stackTop+=size-stackTop%size;
-            }
-            VirtualRegister storeValueBeRobbed=new VirtualRegister(function.getVirRegister(),virtualRegister.type,AsmGenerate.pool.get(Register.s0),-stackTop,null);
-            storeValueBeRobbed.saveTheRegisterArgUse=true;
-            storeValueBeRobbed.needAdjustAddress=true;
-            stackTop+=size;
-            MachineInstruction storeV;
-            MachineInstruction loadV;
-            if(virtualRegister.type==0){
-                if(size==4) {
-                    storeV = new MachineInstruction(block, null, AsmOpcode.sw, physicRegisterUser, storeValueBeRobbed);
-                    loadV=new MachineInstruction(block,null,AsmOpcode.lw,physicRegisterUser,storeValueBeRobbed);
-                }
-                else {
-                    storeV = new MachineInstruction(block, null, AsmOpcode.sd, physicRegisterUser, storeValueBeRobbed);
-                    loadV=new MachineInstruction(block,null,AsmOpcode.ld,physicRegisterUser,storeValueBeRobbed);
-                    }
-                }
-            else{
-                storeV=new MachineInstruction(block,null,AsmOpcode.fsw,physicRegisterUser,storeValueBeRobbed);
-                loadV=new MachineInstruction(block,null,AsmOpcode.flw,physicRegisterUser,storeValueBeRobbed);
-            }
-            instruction.insertPreInstruction(storeV);
-            if(shouldInsertAfter ==null){
-                MachineInstruction inst=instruction.nextInstruction;
-                while(inst.getOpcode()!=AsmOpcode.call){
-                    inst=inst.nextInstruction;
-                }
-                if(inst.nextInstruction!=null&&inst.nextInstruction.isSaveCall){
-                    shouldInsertAfter=inst.nextInstruction;
-                }
-                else{
-                    shouldInsertAfter=inst;
-                }
-            }
-            shouldInsertAfter.insertNextInstruction(loadV);
-        }
-    }
+//    //检查当前使用的参数寄存器的值是否已经使用，已经使用了的话，我们需要保存他的值，并在调用函数指令或者保存调用函数指令之后恢复值
+//    public void checkIfShouldSaveARegister(MachineBasicBlock block,MachineInstruction instruction){
+//        VirtualRegister virtualRegister=(VirtualRegister)instruction.operand1.operand;
+//        int usePhysicRegisterId=virtualRegister.getPhysicRegister().id;
+//        if(!freeFRegister.contains(usePhysicRegisterId)&&!freeIRegister.contains(usePhysicRegisterId)) {
+//            VirtualRegister physicRegisterUser=distribute.get(usePhysicRegisterId);
+//            Value value=physicRegisterUser.value;
+//            int size=value.getDataSize();
+//            if(size==0)
+//                throw new IllegalArgumentException("size不能为0");
+//            if(stackTop%size!=0){
+//                stackTop+=size-stackTop%size;
+//            }
+//            VirtualRegister storeValueBeRobbed=new VirtualRegister(function.getVirRegister(),virtualRegister.type,AsmGenerate.pool.get(Register.s0),-stackTop,null);
+//            storeValueBeRobbed.saveTheRegisterArgUse=true;
+//            storeValueBeRobbed.needAdjustAddress=true;
+//            stackTop+=size;
+//            MachineInstruction storeV;
+//            MachineInstruction loadV;
+//            if(virtualRegister.type==0){
+//                if(size==4) {
+//                    storeV = new MachineInstruction(block, null, AsmOpcode.sw, physicRegisterUser, storeValueBeRobbed);
+//                    loadV=new MachineInstruction(block,null,AsmOpcode.lw,physicRegisterUser,storeValueBeRobbed);
+//                }
+//                else {
+//                    storeV = new MachineInstruction(block, null, AsmOpcode.sd, physicRegisterUser, storeValueBeRobbed);
+//                    loadV=new MachineInstruction(block,null,AsmOpcode.ld,physicRegisterUser,storeValueBeRobbed);
+//                    }
+//                }
+//            else{
+//                storeV=new MachineInstruction(block,null,AsmOpcode.fsw,physicRegisterUser,storeValueBeRobbed);
+//                loadV=new MachineInstruction(block,null,AsmOpcode.flw,physicRegisterUser,storeValueBeRobbed);
+//            }
+//            instruction.insertPreInstruction(storeV);
+//            if(shouldInsertAfter ==null){
+//                MachineInstruction inst=instruction.nextInstruction;
+//                while(inst.getOpcode()!=AsmOpcode.call){
+//                    inst=inst.nextInstruction;
+//                }
+//                if(inst.nextInstruction!=null&&inst.nextInstruction.isSaveCall){
+//                    shouldInsertAfter=inst.nextInstruction;
+//                }
+//                else{
+//                    shouldInsertAfter=inst;
+//                }
+//            }
+//            shouldInsertAfter.insertNextInstruction(loadV);
+//        }
+//    }
 
     //根据操作数的类型来决定是否分配空间
     public void distribute(MachineBasicBlock block,MachineInstruction instruction){
         if(instruction.opcode==AsmOpcode.call){
-            saveAllTempReg(block,instruction);
+            saveAllTempAndAReg(block,instruction);
             //将值置为空，以免影响下一条调用函数的指令
             shouldInsertAfter =null;
             if (instruction.nextInstruction!=null&&instruction.nextInstruction.isSaveCall){
-                loadAllTempRegOrArgReg(block,instruction.nextInstruction);
+                loadAllTempRegOrAndReg(block,instruction.nextInstruction);
             }
             else
-                loadAllTempRegOrArgReg(block,instruction);
-        }
-        //检查当前调用函数需要使用的寄存器是否已经在使用，在的话需要我们去保存他的值，并在之后恢复他的值
-        if(instruction.isSavingARegister){
-            checkIfShouldSaveARegister(block,instruction);
+                loadAllTempRegOrAndReg(block,instruction);
         }
         if(instruction.isPhiFirst()){
             VirtualRegister virtualRegister=(VirtualRegister) instruction.operand2.operand;
@@ -269,7 +269,7 @@ public class Distribute {
 //
 //        }
         //由于立即数只会出现在第二个操作数，因此第一个操作数如果非null，那么一定会是一个虚拟寄存器
-        if(instruction.operand1!=null&&!instruction.isSavingARegister){
+        if(instruction.operand1!=null){
             Tool.modifyVirtualRegister(instruction.operand1.operand);
             //对于操作数
             //当不需要分配内存空间的时候，操作数大多是立即数，或者已经分配了物理寄存器，或是根据其他虚拟寄存器的的值来确定当前虚拟寄存器，此时其他虚拟寄存器一定过在当前虚拟寄存器使用前分配
