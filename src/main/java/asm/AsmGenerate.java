@@ -9,7 +9,6 @@ import ir.value.function.Argument;
 import ir.value.function.Function;
 import ir.value.instruction.Instruction;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -213,7 +212,11 @@ public class AsmGenerate {
                                 updateOffsetSp(block,instruction,t6,virtualRegister,spShouldAdd);
                             }
                             else if(Tool.useSpaceIsStackSpace(virtualRegister)){
-                                updateOffsetFp(function,block,instruction,virtualRegister,fpShouldAdd, Distribute.ValueNeedSpace.operand2);
+                                if(!virtualRegister.saveTheRegisterArgUse || virtualRegister.needAdjustAddress){
+                                    updateOffsetFp(function,block,instruction,virtualRegister,fpShouldAdd, Distribute.ValueNeedSpace.operand2);
+                                    if(virtualRegister.saveTheRegisterArgUse)
+                                        virtualRegister.needAdjustAddress=false;
+                                }
                             }
                         }
                         else{

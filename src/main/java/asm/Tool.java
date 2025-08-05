@@ -255,9 +255,11 @@ public class Tool {
                 MachineInstruction loadImm=new MachineInstruction(block,null,AsmOpcode.li,AsmGenerate.pool.get(Register.t6),imm);
                 if (useSpaceIsStackSpace(register)) {
                     storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,t6,register);
+                    storeArg.argUsingStack=true;
                 }
                 else {
                     storeArg=new MachineInstruction(block,null,registerType==0?AsmOpcode.mv:AsmOpcode.fmv_s_x,register,t6);
+                    storeArg.isSavingARegister=true;
                 }
                 if(preInstruction!=null){
                     preInstruction.setNextInstruction(loadImm);

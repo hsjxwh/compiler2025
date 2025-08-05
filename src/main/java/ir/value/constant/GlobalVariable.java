@@ -80,7 +80,7 @@ public class GlobalVariable extends GlobalValue{
 
     @Override
     public int getDataSize() {
-        return 4;
+        return 8;
     }
 
     @Override
