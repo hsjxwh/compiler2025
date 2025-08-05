@@ -57,17 +57,10 @@ public class StoreInst extends Instruction {
         MachineInstruction store=null;
         //全局标识符需要先加载地址到寄存器当中
         if(addr instanceof GlobalVariable globalVariable){
-            //获取全局标识符的标签的地址
-            Label label=Tool.getGlobalVLabel(globalVariable);
-            //地址一定是整数，要存放全局标识符地址的寄存器
-            VirtualRegister storeAddress=new VirtualRegister(function.getVirRegister(),0,globalVariable);
-            storeAddress.isAboutGlobalIdent=true;
-            //获取标签地址，存再寄存器storeAddress
-            MachineInstruction getLabelAddress=new MachineInstruction(block,null, AsmOpcode.la,storeAddress,label);
+            //如果需要则更新全局标识符的地址的虚拟寄存器
+            preInstruction=Tool.getGlobalAddressRegister(function,block,globalVariable,preInstruction);
             //将数据存储到寄存器storeAddress的存储的地址的偏移量为0的位置
-            store=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,operand,storeAddress);
-            Tool.updateInstructionRel(block,preInstruction,getLabelAddress,store);
-            return store;
+            store=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,operand,globalVariable.getVirtualRegister());
         }
         else{
             store=new MachineInstruction(block,null,registerType==0?AsmOpcode.sw:AsmOpcode.fsw,operand,addr.getVirtualRegister());

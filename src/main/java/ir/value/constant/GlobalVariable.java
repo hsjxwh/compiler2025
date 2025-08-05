@@ -16,6 +16,8 @@ public class GlobalVariable extends GlobalValue{
     String section;
     public int elementCount=0;
     Label label;
+    //存储当前全局标识符的虚拟寄存器的函数名字，每次进入新函数的时候检测到不属于当前函数获取的虚拟寄存器则更新
+    public String funcName;
 
     //默认插入到模块全局变/常量队列末尾
     public GlobalVariable(Module module,LLVMType type,boolean constant,Constant initial,String name) {

@@ -253,7 +253,8 @@ public class Value {
         User parent=usedTail.getParent();
         int useThisSSANum=0;
         if(parent instanceof Instruction instruction){
-            useThisSSANum+=instruction.getParent().traverseFindAllBlock(((Instruction)usedHead.getParent()).getParent());
+            if(instruction.getParent()!=null)
+                useThisSSANum+=instruction.getParent().traverseFindAllBlock(((Instruction)usedHead.getParent()).getParent());
         }
         Use use=usedHead;
         while(use!=null){

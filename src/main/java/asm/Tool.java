@@ -63,24 +63,12 @@ public class Tool {
 
     //从全局单值标识符加载值，opcode不是flw就是lw
     public static MachineInstruction loadGlobalV(MachineFunction function,MachineBasicBlock block,GlobalVariable globalVariable,VirtualRegister register,MachineInstruction preInstruction,int type){
-        //获取全局标识符的标签
-        Label label=Tool.getGlobalVLabel(globalVariable);
-        //获取标签地址，存放在storeLabelAddress
-        MachineInstruction storeLabelAddressToRegister=null;
+        preInstruction=getGlobalAddressRegister(function,block,globalVariable,preInstruction);
         //将storeLabelAddress对应地址+0偏移的值加载到register的指令
         MachineInstruction storeArg;
         //存放标签地址的寄存器
-        VirtualRegister storeLabelAddress;
-        storeLabelAddress=new VirtualRegister(function.getVirRegister(),0,globalVariable);
-        storeLabelAddressToRegister=new MachineInstruction(block,null,AsmOpcode.la,storeLabelAddress,label);
-        //更新指令
-        if(preInstruction!=null){
-            preInstruction.setNextInstruction(storeLabelAddressToRegister);
-        }
-        else
-            block.setFirstInstruction(storeLabelAddressToRegister);
-        preInstruction=storeLabelAddressToRegister;
-        //如果目标空间不是栈空间的话，就可以直接将storeLabelAddress的值放到目标寄存器,但是再这之前需要保存就目标寄存器的值，如果不在使用的话第二阶段会移除指令
+        VirtualRegister storeLabelAddress=globalVariable.getVirtualRegister();
+        //如果目标空间不是栈空间的话，就可以直接将storeLabelAddress的值放到目标寄存器,但是再这之前需要保存就目标寄存器的值，这是step做的事情
         if(register.physicRegister.id!=Register.s0){
             storeArg=new MachineInstruction(block,null,type==0?AsmOpcode.lw:AsmOpcode.flw,register,storeLabelAddress);
         }
@@ -301,7 +289,7 @@ public class Tool {
     public static void modifyVirtualRegister(Operand operand){
         if(operand instanceof VirtualRegister virtualRegister){
             Value value=virtualRegister.value;
-            if(value!=null&&value.getVirtualRegister()!=null&&virtualRegister.physicRegister==null&&virtualRegister.getRegister()==null){
+            if(value!=null&&value.getVirtualRegister()!=null&&virtualRegister.physicRegister==null&&virtualRegister.getRegister()==null&&!virtualRegister.useTmpRegister){
                 VirtualRegister source=value.getVirtualRegister();
                 virtualRegister.stackPosition=source.stackPosition;
                 virtualRegister.physicRegister=source.getPhysicRegister();
@@ -343,7 +331,7 @@ public class Tool {
     public static VirtualRegister checkUpdateVirtualRegister(MachineInstruction instruction,VirtualRegister virtualRegister,int position){
         if(virtualRegister.value==null)
             return virtualRegister;
-        if(virtualRegister.value.getVirtualRegister()!=null&&virtualRegister.value.getVirtualRegister()!=virtualRegister){
+        if(virtualRegister.value.getVirtualRegister()!=null&&virtualRegister.value.getVirtualRegister()!=virtualRegister&&(virtualRegister.value.getVirtualRegister().getRegister()!=null||virtualRegister.value.getVirtualRegister().physicRegister!=null)){
             instruction.changeData(virtualRegister.value.getVirtualRegister(),Tool.getUse(instruction,position),position);
             virtualRegister=virtualRegister.value.getVirtualRegister();
         }
@@ -373,11 +361,6 @@ public class Tool {
         }
         else{
             loadImm=new MachineInstruction(block,null,AsmOpcode.li,register,imm);
-        }
-        if(!register.useTmpRegister){
-            if(imm.constant!=null){
-                imm.constant.setVirtualRegister(register);
-            }
         }
         if(preInstruction!=null){
             preInstruction.setNextInstruction(loadImm);
@@ -525,9 +508,35 @@ public class Tool {
         if(operand instanceof PhysicRegister physicRegister){
             return physicRegister.id;
         }
+        else if(operand instanceof VirtualRegister virtualRegister&&virtualRegister.physicRegister!=null){
+            return virtualRegister.physicRegister.id;
+        }
         else{
             return getRegisterId(((VirtualRegister)operand).getRegister());
         }
+    }
+
+    //获取存储当前全局标识符的地址的虚拟寄存器，没有的话会创建
+    public static MachineInstruction getGlobalAddressRegister(MachineFunction function,MachineBasicBlock block,GlobalVariable globalVariable,MachineInstruction preInstruction){
+        //存放标签的地址的寄存器
+        VirtualRegister storeAddress;
+        //已有虚拟寄存器且是当前函数创建的话，那么直接使用
+        if(globalVariable.getVirtualRegister()==null||!function.getName().equals(globalVariable.funcName)){
+            //获取全局标识符的标签
+            Label label=Tool.getGlobalVLabel(globalVariable);
+            storeAddress=new VirtualRegister(function.getVirRegister(),0,globalVariable);
+            storeAddress.isAboutGlobalIdent=true;
+            globalVariable.setVirtualRegister(storeAddress);
+            globalVariable.funcName=function.getName();
+            //获取标签地址，存在寄存器storeAddress
+            MachineInstruction getLabelAddress=new MachineInstruction(block,null,AsmOpcode.la,storeAddress,label);
+            if(preInstruction!=null)
+                preInstruction.setNextInstruction(getLabelAddress);
+            else
+                block.setFirstInstruction(getLabelAddress);
+            preInstruction=getLabelAddress;
+        }
+        return preInstruction;
     }
 
     //获取操作数包含一个立即数的整数指令

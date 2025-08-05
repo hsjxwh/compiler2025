@@ -197,38 +197,38 @@ public class AsmGenerate {
                     instruction=instruction.nextInstruction;
                     continue;
                 }
-                if(instruction.operand1!=null){
-                    if(instruction.operand1.operand instanceof VirtualRegister virtualRegister&&virtualRegister.stackPosition!=0&&(Tool.useSpaceIsStackSpace(virtualRegister)||!virtualRegister.isAboutGlobalIdent)){
-                        if(!virtualRegister.isArg)
-                            updateOffsetFp(function,block,instruction,virtualRegister,fpShouldAdd, Distribute.ValueNeedSpace.operand1);
-                        else
-                            updateOffsetFp(function,block,instruction,virtualRegister,0, Distribute.ValueNeedSpace.operand1);
-                    }
-                }
+//                if(instruction.operand1!=null){
+//                    if(instruction.operand1.operand instanceof VirtualRegister virtualRegister&&virtualRegister.stackPosition!=0){
+//                        if(!virtualRegister.isArg&&!virtualRegister.isAboutGlobalIdent)
+//                            updateOffset(function,block,instruction,virtualRegister,fpShouldAdd, Distribute.ValueNeedSpace.operand1);
+//                        else
+//                            updateOffset(function,block,instruction,virtualRegister,0, Distribute.ValueNeedSpace.operand1);
+//                    }
+//                }
                 if(instruction.operand2!=null){
                     if(instruction.operand2.operand instanceof VirtualRegister virtualRegister){
-                        if(!virtualRegister.isArg){
+                        if(!virtualRegister.isArg&&!virtualRegister.isAboutGlobalIdent){
                             if(virtualRegister.getPhysicRegister()==sp){
                                 updateOffsetSp(block,instruction,t6,virtualRegister,spShouldAdd);
                             }
-                            else if(Tool.useSpaceIsStackSpace(virtualRegister)||!virtualRegister.isAboutGlobalIdent){
+                            else if(Tool.useSpaceIsStackSpace(virtualRegister)){
                                 if(!virtualRegister.saveTheRegisterArgUse || virtualRegister.needAdjustAddress){
-                                    updateOffsetFp(function,block,instruction,virtualRegister,fpShouldAdd, Distribute.ValueNeedSpace.operand2);
+                                    updateOffset(function,block,instruction,virtualRegister,fpShouldAdd,fpShouldAdd);
                                     if(virtualRegister.saveTheRegisterArgUse)
                                         virtualRegister.needAdjustAddress=false;
                                 }
                             }
                         }
                         else{
-                            updateOffsetFp(function,block,instruction,virtualRegister,0, Distribute.ValueNeedSpace.operand2);
+                            updateOffset(function,block,instruction,virtualRegister,0,fpShouldAdd);
                         }
                     }
                 }
-                if(instruction.res!=null){
-                    if(instruction.res.operand instanceof VirtualRegister virtualRegister&&Tool.useSpaceIsStackSpace(virtualRegister)){
-                        updateOffsetFp(function,block,instruction,virtualRegister,fpShouldAdd, Distribute.ValueNeedSpace.res);
-                    }
-                }
+//                if(instruction.res!=null){
+//                    if(instruction.res.operand instanceof VirtualRegister virtualRegister&&Tool.useSpaceIsStackSpace(virtualRegister)){
+//                        updateOffset(function,block,instruction,virtualRegister,fpShouldAdd, Distribute.ValueNeedSpace.res);
+//                    }
+//                }
                 instruction=instruction.nextInstruction;
             }
             block=block.nextBlock;
@@ -236,14 +236,9 @@ public class AsmGenerate {
     }
 
     /*需要注意使用的临时寄存器不应该是当前指令使用的虚拟寄存器
-        出现的情况
-        （1）在res的位置出现，但是因为结果在所有指令都，一定是寄存器类型，此时他的下一条指令肯定是将寄存器的值加载到栈空间，而这条将寄存器的值加载到栈空间的指令就是可能会进入当前方法的地方，
-                需要在这条指令后方插入恢复寄存器的值的指令
-        （2）在operand1的位置出现，但是第一个操作数也一定是寄存器类型，此时他的上一条指令一定是将这个栈空间的值加载到寄存器，而这条将这个栈空间的值加载到寄存器就是进入当前指令的方法
-                需要在当前指令之后插入恢复寄存器的值的指令
-        （3）在operand2的位置出现，此时他可能是要用栈空间（比图lw，sw），此时需要在当前指令前方插入加载偏移指令，在当前指令之后插入恢复寄存器的值的指令，也有可能跟情况二一样，
+        由于step2方法已经做出了一定的调整，因此他一定位于最后一个操作数上面
      */
-    public void updateOffsetFp(MachineFunction function,MachineBasicBlock block,MachineInstruction instruction,VirtualRegister virtualRegister,int fpShouldAdd,int position){
+    public void updateOffset(MachineFunction function, MachineBasicBlock block, MachineInstruction instruction, VirtualRegister virtualRegister, int fpShouldAdd,int position){
         if(virtualRegister.isPhi&&virtualRegister.step3PhiHasJudge)
             return;
         Imm imm=ImmPool.getImm(fpShouldAdd+virtualRegister.stackPosition);
@@ -255,39 +250,18 @@ public class AsmGenerate {
         else{
             //存放临时寄存器内容的栈空间基址相对于fp的偏移
             int offset;
-            //临时寄存器编号
-            int tmpRegisterId;
             //判断临时寄存器是否有值
             boolean needStoreTmpRegisterV;
             //要修改的位置的use
             Use use;
-            switch (position){
-                case Distribute.ValueNeedSpace.operand1 :
-                    offset=fpShouldAdd+8;
-                    tmpRegisterId=Register.t5;
-                    needStoreTmpRegisterV=Distribute.distribute.containsKey(tmpRegisterId);
-                    use=instruction.operand1;
-                    break;
-                case Distribute.ValueNeedSpace.operand2 :
-                    offset=fpShouldAdd+2*8;
-                    tmpRegisterId=Register.t4;
-                    needStoreTmpRegisterV=Distribute.distribute.containsKey(tmpRegisterId);
-                    use=instruction.operand2;
-                    break;
-                case Distribute.ValueNeedSpace.res :
-                    offset=fpShouldAdd+3*8;
-                    tmpRegisterId=Register.t3;
-                    needStoreTmpRegisterV=Distribute.distribute.containsKey(tmpRegisterId);
-                    use=instruction.res;
-                    break;
-                default :
-                    throw new IllegalStateException("Unexpected value: " + position);
-            }
-            VirtualRegister tmp=new VirtualRegister(function.getVirRegister(),0,pool.get(tmpRegisterId),0,null);
+            offset=position+8;
+            needStoreTmpRegisterV=Distribute.distribute.containsKey(Register.t5);
+            use=instruction.operand2;
+            VirtualRegister tmp=new VirtualRegister(function.getVirRegister(),0,pool.get(Register.t5),0,null);
             //保存原来的值的栈空间
             VirtualRegister storeStackSpace=null;
             if(needStoreTmpRegisterV){
-                storeStackSpace=new VirtualRegister(function.getVirRegister(),0,pool.get(Register.s0),offset, Distribute.distribute.get(tmpRegisterId).value);
+                storeStackSpace=new VirtualRegister(function.getVirRegister(),0,pool.get(Register.s0),offset, Distribute.distribute.get(Register.t5).value);
                 //保存原来的值
                 MachineInstruction storeTmpRegisterV=new MachineInstruction(block,null,AsmOpcode.sd,tmp,storeStackSpace);
                 instruction.insertPreInstruction(storeTmpRegisterV);
@@ -295,10 +269,10 @@ public class AsmGenerate {
             //将偏移的立即数放到寄存器当中
             MachineInstruction getAddress=new MachineInstruction(block,null,AsmOpcode.li,tmp,imm);
             instruction.insertPreInstruction(getAddress);
-            //加上fp指针的地址
-            getAddress=new MachineInstruction(block,tmp,AsmOpcode.add,tmp,pool.get(Register.s0));
+            //加上基址的地址
+            getAddress=new MachineInstruction(block,tmp,AsmOpcode.add,tmp,pool.get(Tool.getRegisterId(virtualRegister)));
             instruction.insertPreInstruction(getAddress);
-            instruction.changeData(tmp,use,position);
+            instruction.changeData(tmp,use,2);
             if(needStoreTmpRegisterV){
                 //恢复临时寄存器原来的值
                 MachineInstruction restoreTmpRegisterV=new MachineInstruction(block,null,AsmOpcode.ld,tmp,storeStackSpace);

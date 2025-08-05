@@ -141,11 +141,10 @@ public class GetElementPtrInst extends Instruction{
         //可能是一个全局标识符标签
         switch (address) {
             case GlobalVariable getGlobalVariable -> {
-                VirtualRegister virtualRegister = new VirtualRegister(function.getVirRegister(), 0, getGlobalVariable);
-                virtualRegister.isAboutGlobalIdent=true;
-                preInstruction = Tool.loadGlobalAddress(block, getGlobalVariable, virtualRegister, preInstruction);
+                //如果需要则更新全局标识符的地址的虚拟寄存器
+                preInstruction=Tool.getGlobalAddressRegister(function,block,getGlobalVariable,preInstruction);
                 //取偏移标签基址偏移位置为0的值
-                storeAddressRegister=new VirtualRegister(function.getVirRegister(), 0, virtualRegister,0,this);
+                storeAddressRegister=new VirtualRegister(function.getVirRegister(), 0, getGlobalVariable.getVirtualRegister(),0,this);
                 storeAddressRegister.isAboutGlobalIdent=true;
             }
             //否则可能是alloc分配的地址空间的基址
@@ -213,6 +212,8 @@ public class GetElementPtrInst extends Instruction{
                     //更新当前存放gep指令结果的虚拟寄存器
                     setVirtualRegister(res);
                     storeAddressRegister.setValue(null);
+                    if(storeAddressRegister.isAboutGlobalIdent)
+                        res.isAboutGlobalIdent=true;
                     //得到gep指令的基址所用的物理寄存器的基址，基址其实要么基于局部数组，要么基于标识符，要么基于参数提供的地址
                     //基于标识符的第一次可以直接获取寄存器，基于局部数组和参数第一次也可以直接获取寄存器
                     MachineInstruction inst=new MachineInstruction(block,res,AsmOpcode.add,AsmGenerate.pool.get(Register.zero),storeAddressRegister);

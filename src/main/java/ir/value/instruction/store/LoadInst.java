@@ -46,18 +46,14 @@ public class LoadInst extends UnaryInstruction {
         setVirtualRegister(store);
         //value如果不是全局标识符那么一定会是gep指令，因为value代表一个地址，load要从value地址指向的空间取数据
         if(value instanceof GlobalVariable globalVariable){
-            //获取全局标识符的标签
-            Label label=Tool.getGlobalVLabel(globalVariable);
-            //存放标签的地址的寄存器
-            VirtualRegister storeAddress;
-            storeAddress=new VirtualRegister(function.getVirRegister(),0,globalVariable);
-            storeAddress.isAboutGlobalIdent=true;
-            //获取标签地址，存在寄存器storeAddress
-            MachineInstruction getLabelAddress=new MachineInstruction(block,null,AsmOpcode.la,storeAddress,label);
+            //如果需要则更新全局标识符的地址的虚拟寄存器
+            preInstruction=Tool.getGlobalAddressRegister(function,block,globalVariable,preInstruction);
             //从storeAddress地址偏移为0的地方中获取值存储到store中
-            load=new MachineInstruction(block,null,registerType==0?AsmOpcode.lw:AsmOpcode.flw,store,storeAddress);
-            //更新指令流的关系
-            Tool.updateInstructionRel(block,preInstruction,getLabelAddress,load);
+            load=new MachineInstruction(block,null,registerType==0?AsmOpcode.lw:AsmOpcode.flw,store,globalVariable.getVirtualRegister());
+            if(preInstruction!=null)
+                preInstruction.setNextInstruction(load);
+            else
+                block.setFirstInstruction(load);
         }
         else{
             //gep指令一定会在load指令之前被分析，因此直接获取它的虚拟寄存器即可

@@ -20,7 +20,7 @@ import ir.*;
 public class TestLexer {
     public static void main(String []args) throws IOException {
         try {
-            String filePath="E:\\compiler\\测试用例\\2025\\functional\\functional_recover\\functional\\21_if_test2.sy";
+            String filePath="E:\\compiler\\测试用例\\2025\\functional\\functional_recover\\functional\\52_scope.sy";
             Path path = Paths.get(filePath);
             InputStream inputStream= Files.newInputStream(path);
             CharStream charStream = CharStreams.fromStream(inputStream);
@@ -38,7 +38,6 @@ public class TestLexer {
             GlobalStore.irBuilder=irBuilder;
             MiddleCodeGenerate middleCodeGenerate=new MiddleCodeGenerate(module,llvmContext,irBuilder,symbolTable,16);
             middleCodeGenerate.visit(tree);
-            module.printInform();
             SimplifyPhi.simplify(module);
             System.out.println("优化phi");
             module.printInform();
