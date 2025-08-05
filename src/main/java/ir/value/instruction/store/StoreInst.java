@@ -61,6 +61,7 @@ public class StoreInst extends Instruction {
             Label label=Tool.getGlobalVLabel(globalVariable);
             //地址一定是整数，要存放全局标识符地址的寄存器
             VirtualRegister storeAddress=new VirtualRegister(function.getVirRegister(),0,globalVariable);
+            storeAddress.isAboutGlobalIdent=true;
             //获取标签地址，存再寄存器storeAddress
             MachineInstruction getLabelAddress=new MachineInstruction(block,null, AsmOpcode.la,storeAddress,label);
             //将数据存储到寄存器storeAddress的存储的地址的偏移量为0的位置

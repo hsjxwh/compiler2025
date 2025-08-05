@@ -6,16 +6,17 @@
   <component name="ChangeListManager">
     <list default="true" id="bbd92a51-fd40-4256-876c-5399bfb96f68" name="更改" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/Distribute.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/AsmGenerate.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/MachineInstruction.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/asm/Tool.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/Tool.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/CallInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/CallInst.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/TestLexer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/TestLexer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/test.s" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/test.s" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/asm/Distribute.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Distribute.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/asm/MachineInstruction.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/MachineInstruction.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/asm/Tool.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/Tool.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/TestLexer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/TestLexer.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/VirtualRegister.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/VirtualRegister.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/asm/identity/AsmOpcode.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/asm/identity/AsmOpcode.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/store/LoadInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/store/LoadInst.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ir/value/instruction/store/StoreInst.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ir/value/instruction/store/StoreInst.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/MachineInstruction.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/Tool.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/asm/identity/AsmOpcode.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/asm/identity/AsmOpcode.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -221,7 +222,7 @@
       <workItem from="1754360391298" duration="6172000" />
       <workItem from="1754373674256" duration="4670000" />
       <workItem from="1754379448154" duration="5031000" />
-      <workItem from="1754384648326" duration="1376000" />
+      <workItem from="1754384648326" duration="2599000" />
     </task>
     <servers />
   </component>
@@ -279,7 +280,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/asm/Tool.java</url>
-          <line>524</line>
+          <line>522</line>
           <option name="timeStamp" value="1327" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
@@ -304,7 +305,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/ir/value/instruction/GetElementPtrInst.java</url>
-          <line>241</line>
+          <line>245</line>
           <option name="timeStamp" value="1399" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">

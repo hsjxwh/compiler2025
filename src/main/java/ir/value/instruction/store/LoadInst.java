@@ -51,6 +51,7 @@ public class LoadInst extends UnaryInstruction {
             //存放标签的地址的寄存器
             VirtualRegister storeAddress;
             storeAddress=new VirtualRegister(function.getVirRegister(),0,globalVariable);
+            storeAddress.isAboutGlobalIdent=true;
             //获取标签地址，存在寄存器storeAddress
             MachineInstruction getLabelAddress=new MachineInstruction(block,null,AsmOpcode.la,storeAddress,label);
             //从storeAddress地址偏移为0的地方中获取值存储到store中

@@ -671,7 +671,7 @@ public class Tool {
             case Compare.SLT -> new MachineInstruction(block,res,AsmOpcode.slt,register1,register2);
             case Compare.SLE -> new MachineInstruction(block,res,AsmOpcode.sgt,register2,register1);
             case Compare.SGT -> new MachineInstruction(block,res,AsmOpcode.sgt,register1,register2);
-            case Compare.SGE -> new MachineInstruction(block,res,AsmOpcode.sge,register1,register2);
+            case Compare.SGE -> new MachineInstruction(block,res,AsmOpcode.slt,register2,register1);
             default -> throw new IllegalArgumentException("没有这种整数比较");
         };
     }

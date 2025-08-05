@@ -36,6 +36,8 @@ public class VirtualRegister extends Operand {
     public static StringBuilder stringBuilder;
     //如果当前指令是关于在调用函数前保护临时、参数寄存器和恢复临时、参数寄存器的指令，那么只需要在保护临时寄存器的地方去调整fp的偏移
     public boolean saveTheRegisterArgUse =false;
+    //如果当前的偏移和寄存器是针对全局标识符的话，step3不用加偏移，因为由la取到的地址就是准确的指令
+    public boolean isAboutGlobalIdent=false;
     //虚拟寄存器需要增加一个value的成员是因为：
     // （1）在第二此扫描的时候才能确定具体的位置，可能存在寄存器，也可能存在栈空间当中，而在指令执行的过程中，也有可能遇到抢夺成功了别人的寄存器或者说寄存器被抢夺的情况，此时value的应该创建一个新的虚拟寄存器对象给value
     // 此时指令需要插入保存源数据到栈空间的指令和存储值到寄存器的指令

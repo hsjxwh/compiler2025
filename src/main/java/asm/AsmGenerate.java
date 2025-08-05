@@ -198,7 +198,7 @@ public class AsmGenerate {
                     continue;
                 }
                 if(instruction.operand1!=null){
-                    if(instruction.operand1.operand instanceof VirtualRegister virtualRegister&&Tool.useSpaceIsStackSpace(virtualRegister)){
+                    if(instruction.operand1.operand instanceof VirtualRegister virtualRegister&&virtualRegister.stackPosition!=0&&(Tool.useSpaceIsStackSpace(virtualRegister)||!virtualRegister.isAboutGlobalIdent)){
                         if(!virtualRegister.isArg)
                             updateOffsetFp(function,block,instruction,virtualRegister,fpShouldAdd, Distribute.ValueNeedSpace.operand1);
                         else
@@ -211,7 +211,7 @@ public class AsmGenerate {
                             if(virtualRegister.getPhysicRegister()==sp){
                                 updateOffsetSp(block,instruction,t6,virtualRegister,spShouldAdd);
                             }
-                            else if(Tool.useSpaceIsStackSpace(virtualRegister)){
+                            else if(Tool.useSpaceIsStackSpace(virtualRegister)||!virtualRegister.isAboutGlobalIdent){
                                 if(!virtualRegister.saveTheRegisterArgUse || virtualRegister.needAdjustAddress){
                                     updateOffsetFp(function,block,instruction,virtualRegister,fpShouldAdd, Distribute.ValueNeedSpace.operand2);
                                     if(virtualRegister.saveTheRegisterArgUse)

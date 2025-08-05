@@ -192,7 +192,7 @@ public class MachineInstruction extends Operand {
                  //类型转换指令
                  AsmOpcode.fcvt_s_w, AsmOpcode.fcvt_w_s,
                  //整数比较
-                 AsmOpcode.slt, AsmOpcode.sge, AsmOpcode.sgt,
+                 AsmOpcode.slt, AsmOpcode.sgt,
                  //浮点比较
                  AsmOpcode.flt_s, AsmOpcode.fle_s, AsmOpcode.feq_s
                  :

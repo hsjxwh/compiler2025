@@ -142,9 +142,11 @@ public class GetElementPtrInst extends Instruction{
         switch (address) {
             case GlobalVariable getGlobalVariable -> {
                 VirtualRegister virtualRegister = new VirtualRegister(function.getVirRegister(), 0, getGlobalVariable);
+                virtualRegister.isAboutGlobalIdent=true;
                 preInstruction = Tool.loadGlobalAddress(block, getGlobalVariable, virtualRegister, preInstruction);
                 //取偏移标签基址偏移位置为0的值
                 storeAddressRegister=new VirtualRegister(function.getVirRegister(), 0, virtualRegister,0,this);
+                storeAddressRegister.isAboutGlobalIdent=true;
             }
             //否则可能是alloc分配的地址空间的基址
             case AllocaInst allocaInst -> {
@@ -171,6 +173,8 @@ public class GetElementPtrInst extends Instruction{
                 else {
                     storeAddressRegister = new VirtualRegister(function.getVirRegister(), 0, baseAddress, baseAddress.stackPosition, this);
                 }
+                if(baseAddress.isAboutGlobalIdent)
+                    storeAddressRegister.isAboutGlobalIdent=true;
             }
             //参数
             case Argument argument -> {
