@@ -1,114 +1,237 @@
+.section .data
+.global a
+.align 2
+a:
+  .word 0
+.global b
+.align 2
+b:
+  .word 0
+.global c
+.align 2
+c:
+  .word 0
+.global d
+.align 2
+d:
+  .word 0
+.global e
+.align 2
+e:
+  .word 0
+
 .section .text
-.global get_one
-get_one:
-.Lentry_get_one:
-	addi sp,sp,-48
-	sd ra,40(sp)
-	sd s0,32(sp)
-	addi s0,sp,32
-.LendBlock_get_one:
-	li a0,1
-	ld s0,32(sp)
-	ld ra,40(sp)
-	addi sp,sp,48
-	ret 
-.global deepWhileBr
-deepWhileBr:
-.Lentry_deepWhileBr:
-	addi sp,sp,-96
-	sd ra,88(sp)
-	sd s0,80(sp)
-	addi s0,sp,80
-	addw t0,a0,a1
-	sw t0,-32(s0)
-.L1_deepWhileBr:
-	li t1,75
-	lw t6,-32(s0)
-	slt t2,t6,t1
-	bnez t2,.L2_deepWhileBr
-	j .L3_deepWhileBr
-.L2_deepWhileBr:
-	li t3,100
-	lw t6,-32(s0)
-	slt t4,t6,t3
-	lw t6,-32(s0)
-	sw t6,-36(s0)
-	bnez t4,.L5_deepWhileBr
-	j .L6_deepWhileBr
-.L5_deepWhileBr:
-	lw t6,-32(s0)
-	addiw t5,t6,42
-	li a2,99
-	sgt a3,t5,a2
-	sw t5,-40(s0)
-	bnez a3,.L8_deepWhileBr
-	j .L9_deepWhileBr
-.L8_deepWhileBr:
-	li t6,0
-	sw a0,-44(s0)
-	mv a0,t6
-	sw t0,-48(s0)
-	sw t1,-52(s0)
-	sw t2,-56(s0)
-	sw t3,-60(s0)
-	sw t4,-64(s0)
-	sw t5,-68(s0)
-	call get_one
-	mv a4,a0
-	lw t5,-68(s0)
-	lw t4,-64(s0)
-	lw t3,-60(s0)
-	lw t2,-56(s0)
-	lw t1,-52(s0)
-	lw t0,-48(s0)
-	lw a0,-44(s0)
-	li a5,1
-	xor a6,a4,a5
-	sw t5,-72(s0)
-	beqz a6,.L11_deepWhileBr
-	j .L12_deepWhileBr
-.L11_deepWhileBr:
-	li a7,168
-	sw a7,-72(s0)
-.L12_deepWhileBr:
-	lw t6,-72(s0)
-	sw t6,-40(s0)
-.L9_deepWhileBr:
-	lw t6,-40(s0)
-	sw t6,-36(s0)
-.L6_deepWhileBr:
-	lw t6,-36(s0)
-	sw t6,-32(s0)
-	j .L1_deepWhileBr
-.L3_deepWhileBr:
-.L0_deepWhileBr:
-.LendBlock_deepWhileBr:
-	lw t6,-32(s0)
-	mv a0,t6
-	ld s0,80(sp)
-	ld ra,88(sp)
-	addi sp,sp,96
-	ret 
 .global main
 main:
 .Lentry_main:
-	addi sp,sp,-48
-	sd ra,40(sp)
-	sd s0,32(sp)
-	addi s0,sp,32
-	li t6,2
-	mv a0,t6
-	li t6,2
-	mv a1,t6
-	call deepWhileBr
+	addi sp,sp,-496
+	sd ra,488(sp)
+	sd s0,480(sp)
+	sd s11,392(sp)
+	sd s10,400(sp)
+	sd s9,408(sp)
+	sd s1,416(sp)
+	sd s8,424(sp)
+	sd s7,432(sp)
+	sd s6,440(sp)
+	sd s5,448(sp)
+	sd s4,456(sp)
+	sd s3,464(sp)
+	sd s2,472(sp)
+	addi s0,sp,480
+	call getint
 	mv t0,a0
-	mv a0,t0
-	sw t0,-32(s0)
-	call putint
-	lw t0,-32(s0)
+	la t1,a
+	sw t0,0(t1)
+	sw t0,-120(s0)
+	sd t1,-128(s0)
+	call getint
+	mv t2,a0
+	ld t1,-128(s0)
+	lw t0,-120(s0)
+	la t3,b
+	sw t2,0(t3)
+	sw t0,-136(s0)
+	sd t1,-144(s0)
+	sw t2,-152(s0)
+	sd t3,-160(s0)
+	call getint
+	mv t4,a0
+	ld t3,-160(s0)
+	lw t2,-152(s0)
+	ld t1,-144(s0)
+	lw t0,-136(s0)
+	la t5,c
+	sw t4,0(t5)
+	sw t0,-168(s0)
+	sd t1,-176(s0)
+	sw t2,-184(s0)
+	sd t3,-192(s0)
+	sw t4,-200(s0)
+	sd t5,-208(s0)
+	call getint
+	mv a0,a0
+	ld t5,-208(s0)
+	lw t4,-200(s0)
+	ld t3,-192(s0)
+	lw t2,-184(s0)
+	ld t1,-176(s0)
+	lw t0,-168(s0)
+	la a1,d
+	sw a0,0(a1)
+	sw t0,-216(s0)
+	sd t1,-224(s0)
+	sw t2,-232(s0)
+	sd t3,-240(s0)
+	sw t4,-248(s0)
+	sd t5,-256(s0)
+	call getint
+	mv a2,a0
+	ld t5,-256(s0)
+	lw t4,-248(s0)
+	ld t3,-240(s0)
+	lw t2,-232(s0)
+	ld t1,-224(s0)
+	lw t0,-216(s0)
+	la a3,e
+	sw a2,0(a3)
+	la a4,b
+	lw a5,0(a4)
+	la a6,c
+	lw a7,0(a6)
+	mulw s1,a5,a7
+	la s2,a
+	lw s3,0(s2)
+	subw s4,s3,s1
+	la s5,a
+	lw s6,0(s5)
+	la s7,c
+	lw s8,0(s7)
+	divw s9,s6,s8
+	la s10,d
+	lw s11,0(s10)
+	sw t0,-268(s0)
+	subw t0,s11,s9
+	sw t0,-168(t0)
+	sw t0,-276(s0)
+	xor t0,s4,t0
+	sw t0,-176(t0)
+	bnez t0,.L1_main
+	j .L4_main
+.L3_main:
+	sw t0,-280(s0)
+	la t0,a
+	sw t2,-288(s0)
+	lw t2,0(t0)
+	sw t2,-188(t2)
+	sw t2,-388(s0)
+	la t2,b
+	sw s1,-300(s0)
+	lw s1,0(t2)
+	sw s1,-200(s1)
+	lw t6,-388(s0)
+	sw s1,-308(s0)
+	addw s1,t6,s1
+	sw s1,-208(s1)
+	sw s1,-408(s0)
+	la s1,c
+	sw a0,-320(s0)
+	lw a0,0(s1)
+	sw a0,-220(a0)
+	lw t6,-408(s0)
+	sw a0,-328(s0)
+	addw a0,t6,a0
+	sw a0,-228(a0)
+	sw a0,-428(s0)
+	la a0,d
+	sw a2,-340(s0)
+	lw a2,0(a0)
+	sw a2,-240(a2)
+	sw a2,-440(s0)
+	la a2,e
+	sw a5,-352(s0)
+	lw a5,0(a2)
+	sw a5,-252(a5)
+	lw t6,-440(s0)
+	sw a5,-360(s0)
+	addw a5,t6,a5
+	sw a5,-260(a5)
+	lw t6,-428(s0)
+	sw a5,-368(s0)
+	xor a5,t6,a5
+	sw a5,-268(a5)
+	sw a5,-468(s0)
+	li a5,0
+	sw a5,-376(s0)
+	lw t6,-468(s0)
+	beqz t6,.L1_main
+	j .L2_main
+.L4_main:
+	sw a7,-380(s0)
+	la a7,a
+	sw s3,-388(s0)
+	lw s3,0(a7)
+	sw s3,-288(s3)
+	sw s3,-488(s0)
+	la s3,b
+	sw s4,-400(s0)
+	lw s4,0(s3)
+	sw s4,-300(s4)
+	lw t6,-488(s0)
+	sw s4,-408(s0)
+	mulw s4,t6,s4
+	sw s4,-308(s4)
+	sw s4,-508(s0)
+	la s4,c
+	sw s6,-420(s0)
+	lw s6,0(s4)
+	sw s6,-320(s6)
+	lw t6,-508(s0)
+	sw s6,-428(s0)
+	divw s6,t6,s6
+	sw s6,-328(s6)
+	sw s6,-528(s0)
+	la s6,e
+	sw s8,-440(s0)
+	lw s8,0(s6)
+	sw s8,-340(s8)
+	sw s8,-540(s0)
+	la s8,d
+	sw s9,-452(s0)
+	lw s9,0(s8)
+	sw s9,-352(s9)
+	lw t6,-540(s0)
+	sw s9,-460(s0)
+	addw s9,t6,s9
+	sw s9,-360(s9)
+	lw t6,-528(s0)
+	sw s9,-468(s0)
+	xor s9,t6,s9
+	sw s9,-368(s9)
+	beqz s9,.L1_main
+	j .L3_main
+.L1_main:
+	sw s9,-476(s0)
+	li s9,1
+	sw s9,-376(s9)
+	sw s9,-376(s0)
+.L2_main:
+.L0_main:
 .LendBlock_main:
-	li a0,0
-	ld s0,32(sp)
-	ld ra,40(sp)
-	addi sp,sp,48
+	lw t6,-376(s0)
+	mv a0,t6
+	ld s2,472(sp)
+	ld s3,464(sp)
+	ld s4,456(sp)
+	ld s5,448(sp)
+	ld s6,440(sp)
+	ld s7,432(sp)
+	ld s8,424(sp)
+	ld s1,416(sp)
+	ld s9,408(sp)
+	ld s10,400(sp)
+	ld s11,392(sp)
+	ld s0,480(sp)
+	ld ra,488(sp)
+	addi sp,sp,496
 	ret 

@@ -71,7 +71,7 @@ public class Tool {
         MachineInstruction storeArg;
         //存放标签地址的寄存器
         VirtualRegister storeLabelAddress;
-        storeLabelAddress=new VirtualRegister(function.getVirRegister(),0,null);
+        storeLabelAddress=new VirtualRegister(function.getVirRegister(),0,globalVariable);
         storeLabelAddressToRegister=new MachineInstruction(block,null,AsmOpcode.la,storeLabelAddress,label);
         //更新指令
         if(preInstruction!=null){
@@ -91,22 +91,14 @@ public class Tool {
             //获取值放到临时寄存器t6
             MachineInstruction getV=new MachineInstruction(block,null,type==0?AsmOpcode.lw:AsmOpcode.flw,t6,storeLabelAddress);
             //更新指令流
-            if(preInstruction!=null){
-                preInstruction.setNextInstruction(getV);
-            }
-            else
-                block.setFirstInstruction(getV);
+            preInstruction.setNextInstruction(getV);
             //然后将值放到目标空间
             storeArg=new MachineInstruction(block,null,type==0?AsmOpcode.sw:AsmOpcode.fsw,t6,register);
             storeArg.argUsingStack=true;
             getV.setNextInstruction(storeArg);
             preInstruction=getV;
         }
-        if(preInstruction!=null){
-            preInstruction.setNextInstruction(storeArg);
-        }
-        else
-            block.setFirstInstruction(storeArg);
+        preInstruction.setNextInstruction(storeArg);
         return storeArg;
     }
 

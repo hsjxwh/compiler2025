@@ -134,10 +134,10 @@ public class Distribute {
         //遍历块的所有指令，给所有未分配虚拟寄存器分配栈空间、寄存器空间
         while(block!=null){
             MachineInstruction instruction=block.getFirstInstruction();
-            useTmp =false;
             //第一条指令不为空则直接遍历
             if(instruction!=null)
                 while(instruction!=null){
+                    useTmp =false;
                     distribute(block,instruction);
                     instruction=instruction.nextInstruction;
                 }
@@ -145,6 +145,7 @@ public class Distribute {
             else{
                 instruction=block.getEndInstruction();
                 while(instruction!=null){
+                    useTmp =false;
                     distribute(block,instruction);
                     if(instruction.preInstruction==null)
                         block.setFirstInstruction(instruction);
@@ -267,8 +268,6 @@ public class Distribute {
 //        if(instruction.isReturnNoPhi){
 //
 //        }
-        //第一个寄存器是否使用临时寄存器
-        boolean operand1UseITmp=false;
         //由于立即数只会出现在第二个操作数，因此第一个操作数如果非null，那么一定会是一个虚拟寄存器
         if(instruction.operand1!=null&&!instruction.isSavingARegister){
             Tool.modifyVirtualRegister(instruction.operand1.operand);
@@ -304,8 +303,13 @@ public class Distribute {
                         virtualRegister.needAdjustAddress=false;
                         return;
                     }
-                    useRegisterAtAsm(block,instruction,virtualRegister,ValueNeedSpace.operand1, virtualRegister.type,Tool.getDataSize(virtualRegister), AsmOpcode.storeValueAfterInst(instruction.opcode),true);
-                    operand1UseITmp=true;
+                    useTmp=(!(instruction.operand2.operand instanceof VirtualRegister virtualRegister1)||(!virtualRegister1.useTmpRegister&&(virtualRegister1.physicRegister==null||virtualRegister1.physicRegister.id!=Register.t6)))&&!(instruction.operand2.operand instanceof PhysicRegister physicRegister&&physicRegister.id==Register.t6);
+                    useRegisterAtAsm(block,instruction,virtualRegister,ValueNeedSpace.operand1, virtualRegister.type,Tool.getDataSize(virtualRegister), AsmOpcode.storeValueAfterInst(instruction.opcode),useTmp);
+                }
+            }
+            else if(instruction.operand1.operand instanceof PhysicRegister physicRegister){
+                if(physicRegister.id==Register.t6){
+                    useTmp=true;
                 }
             }
         }
@@ -318,7 +322,7 @@ public class Distribute {
             else if(instruction.operand2.operand instanceof VirtualRegister virtualRegister&&!virtualRegister.isArg){
                 virtualRegister=Tool.checkUpdateVirtualRegister(instruction,virtualRegister, ValueNeedSpace.operand2);
                 if(asm.Tool.useSpaceIsStackSpace(virtualRegister)&&AsmOpcode.ifOperand2NeedStoreToRegister(instruction.opcode)){
-                    useRegisterAtAsm(block,instruction,virtualRegister,ValueNeedSpace.operand2, virtualRegister.type,Tool.getDataSize(virtualRegister),false,!operand1UseITmp||instruction.operand1.operand instanceof VirtualRegister virtualRegister1&&virtualRegister1.getType()==1);
+                    useRegisterAtAsm(block,instruction,virtualRegister,ValueNeedSpace.operand2, virtualRegister.type,Tool.getDataSize(virtualRegister),false,!useTmp);
                 }
                 else if(virtualRegister.isAllocAddress&&virtualRegister.needAdjustAddress){
                     stackTop-=virtualRegister.allocSize;
@@ -352,6 +356,7 @@ public class Distribute {
                     else
                         virtualRegister.physicRegister=AsmGenerate.pool.get(Register.ft11);
                 }
+                useTmp=true;
             }
             else{
                 //当空闲寄存器为0是，需要获取virtualRegister存储的抢夺寄存器优先系数，比较当前有着所有最小抢占寄存器优先系数的值值的系数查看是否可以抢占寄存器

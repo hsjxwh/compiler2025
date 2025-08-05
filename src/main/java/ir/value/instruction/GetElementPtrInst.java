@@ -143,7 +143,6 @@ public class GetElementPtrInst extends Instruction{
             case GlobalVariable getGlobalVariable -> {
                 VirtualRegister virtualRegister = new VirtualRegister(function.getVirRegister(), 0, getGlobalVariable);
                 preInstruction = Tool.loadGlobalAddress(block, getGlobalVariable, virtualRegister, preInstruction);
-                getGlobalVariable.setVirtualRegister(virtualRegister);
                 //取偏移标签基址偏移位置为0的值
                 storeAddressRegister=new VirtualRegister(function.getVirRegister(), 0, virtualRegister,0,this);
             }
@@ -201,6 +200,7 @@ public class GetElementPtrInst extends Instruction{
             }
             //否则是ssa值或者一条指令的结果2
             else{
+                PhysicRegister t6=AsmGenerate.pool.get(Register.t6);
                 VirtualRegister offset=indexV.getVirtualRegister();
                 //当是基于寄存器进行偏移计算的时候，需要将已经计算好的地址加载到新的空间中，然后和指令结果运算，后续则一直操作这块空间就好
                 if(!indexHasInstRes){
@@ -218,28 +218,33 @@ public class GetElementPtrInst extends Instruction{
                     else{
                         block.setFirstInstruction(inst);
                     }
+                    preInstruction=inst;
                     //加上基址的偏移
                     Imm imm=ImmPool.getImm(storeAddressRegister.stackPosition);
                     if(Tool.immCanUse(Opcode.Add,imm)){
                         res.setStackPosition(storeAddressRegister.stackPosition);
-                        preInstruction=inst;
                     }
                     else{
-                        PhysicRegister t6=AsmGenerate.pool.get(Register.t6);
                         //将立即数的值加载到临时寄存器
                         MachineInstruction loadImm=new MachineInstruction(block,null,AsmOpcode.li,t6,imm);
-                        inst.setNextInstruction(loadImm);
                         //然后再用加法将偏移和基址的地址相加
                         MachineInstruction step2=new MachineInstruction(block,res,AsmOpcode.add,res,t6);
+                        preInstruction.setNextInstruction(loadImm);
                         loadImm.setNextInstruction(step2);
                         preInstruction=step2;
                     }
                     indexHasInstRes=true;
                     storeAddressRegister=res;
                 }
+                //将当前维度索引对应的一个分组大小加载到临时寄存器
+                MachineInstruction getIndexGroupSize=new MachineInstruction(block,null,AsmOpcode.li,t6,ImmPool.getImm(indexType instanceof ArrayType arrayType?arrayType.getSmallestElementSize()*4:4));
+                //计算偏移
+                MachineInstruction getOffset=new MachineInstruction(block,t6,AsmOpcode.mulw,t6,offset);
                 //增加偏移
-                MachineInstruction addOffset=new MachineInstruction(block,storeAddressRegister,AsmOpcode.add,storeAddressRegister,offset);
-                preInstruction.insertPreInstruction(addOffset);
+                MachineInstruction addOffset=new MachineInstruction(block,storeAddressRegister,AsmOpcode.add,storeAddressRegister,t6);
+                preInstruction.setNextInstruction(getIndexGroupSize);
+                getIndexGroupSize.setNextInstruction(getOffset);
+                getOffset.setNextInstruction(addOffset);
                 preInstruction=addOffset;
             }
             if(indexType instanceof ArrayType arrayType){
